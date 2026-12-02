@@ -139,6 +139,7 @@ body.lake #map { width: 132px; height: 141px; }
 .card { box-sizing: border-box; width: 100%; max-width: 540px; max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 12px; background: #0d1d27; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
 .card h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: 0.02em; text-wrap: balance; }
 .card p { margin: 0; color: var(--ink-dim); }
+#notice { z-index: 30; } .nt { margin: 0; line-height: 1.5; color: var(--ink-dim); } .nt b { color: var(--ink); } #noticeOk { align-self: flex-end; padding: 10px 22px; font-size: 16px; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; }
 .keys dt { white-space: nowrap; } .keys dd { margin: 0; color: var(--ink-dim); }
 kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: var(--display); font-weight: 600; font-size: 14px; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--glass-2); color: var(--ink); }
@@ -248,6 +249,14 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 </div>
 <div class="tgt" id="tgt" hidden><span></span></div>
 
+<div class="modal" id="notice" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="noticeH">
+    <h2 id="noticeH">Bevor es losgeht</h2>
+    <p class="nt">Der Segelsimulator ist ein privates Freizeitprojekt zur Unterhaltung und zum Ausprobieren. Bootsverhalten, Geschwindigkeiten, Wind, Wassertiefen und Bahnen sind vereinfacht berechnet und können deutlich von der Wirklichkeit abweichen. Die Ergebnisse ersetzen weder Seekarten, Wetterberichte, Segelanweisungen und Bekanntmachungen noch die eigene seemännische Erfahrung und dürfen nicht als Grundlage für Navigation oder Entscheidungen auf dem Wasser dienen. Die Nutzung geschieht auf eigene Verantwortung.</p>
+    <p class="nt"><b>Nur für dich bestimmt:</b> Den Link hast du persönlich bekommen. Bitte gib ihn nicht an andere weiter.</p>
+    <button type="button" class="btn go" id="noticeOk">Verstanden</button>
+  </div>
+</div>
 <div class="modal" id="keys" hidden>
   <div class="card" role="dialog" aria-labelledby="keysH">
     <h2 id="keysH">So segelst du die Jantje</h2>
@@ -414,6 +423,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       <p>Der Seegang ist ein gerichtetes Nordsee-Spektrum aus 40 Einzelwellen, mit Wassertiefe und Strom. Auftrieb und Wellendruck wirken Spant für Spant auf den Rumpf, so wie er gerade eintaucht. Kiel, Ruder und Segel sind Tragflügel in der örtlichen Strömung. Fahrt, Lage, Rollen und Stampfen ergeben sich daraus, nichts davon ist vorgegeben.</p>
       <p>Brecher entstehen dort, wo ein Kamm zu steil wird. Vor dem Kamm läuft eine Walze aus Weißwasser mit Wellengeschwindigkeit; trifft sie den Rumpf, drückt ihr Impuls auf Bordwand und Aufbau. Ist sie höher als das Freibord oder läuft sie an der Bordwand hoch, kommt Wasser an Deck und ins Cockpit, lastet dort mit seinem Gewicht und läuft wieder ab. Gischt entsteht, wo Spanten einschlagen, die See an die Bordwand klatscht oder eine Walze auftrifft. Nur gezeichnet, nicht gerechnet: die Bug- und Heckwelle des Boots und der Flug der einzelnen Tropfen.</p>
       <p>Im Spiel gilt dieselbe Rechnung. Die Schot ist ein Anschlag: der Wind drückt das Segel bis dorthin aus. Ist sie weiter gefiert, als der Wind einfällt, killt das Segel; ist sie zu dicht, reißt die Strömung ab, das Boot krängt und wird langsam. Nach der Wende steht die Genua kurz back, bis sie übergeholt ist. Schlägt der Baum bei einer Halse ungebremst über, gibt es einen Ruck im Rigg. Die Regatta wird über Grund gewertet: Strom versetzt das Boot gegenüber den verankerten Tonnen.</p>
+      <p><b>Hinweis:</b> Der Segelsimulator ist ein privates Freizeitprojekt zur Unterhaltung und zum Ausprobieren. Bootsverhalten, Geschwindigkeiten, Wind, Wassertiefen und Bahnen sind vereinfacht berechnet und können deutlich von der Wirklichkeit abweichen. Die Ergebnisse ersetzen weder Seekarten, Wetterberichte, Segelanweisungen und Bekanntmachungen noch die eigene seemännische Erfahrung und dürfen nicht als Grundlage für Navigation oder Entscheidungen auf dem Wasser dienen. Die Nutzung geschieht auf eigene Verantwortung. Den Link hast du persönlich bekommen. Bitte gib ihn nicht an andere weiter.</p>
       <p>Zwischenahner Meer: Die acht Tonnen und der Prahm liegen auf den gemessenen Positionen, die Uferlinie stammt aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL). Die Welle folgt aus Windstärke und Anlaufstrecke über den See. Der Wind pendelt um die gewählte Richtung, Böenfelder ziehen als dunkle Flecken mit dem Wind über das Wasser, hinter dem Luvufer liegt Abdeckung. Die Thermik ist nach allgemeiner Wetterkunde für kleine Binnenseen nachgebildet (rechtsdrehende Böen, Löcher, schwacher Seewind zu den Ufern); wo auf dem Zwischenahner Meer die Löcher wirklich liegen, steht in keiner Quelle und ist deshalb nicht ortsgenau. Die Wassertiefe ist ein Modell nach dem Seebericht des Landes (steile Kante, flacher Boden, im Mittel 2,5 m, größte Tiefe 5,7 m) und keine Vermessung: Untiefen und Stege einzelner Ufer fehlen. Die Zeitschätzung der Bahn stammt aus Polaren, die mit derselben Rechnung für jedes Boot ermittelt wurden.</p>
       <p>Regatta-Analyse: Ein Taktiker nach festen Regeln steuert das Boot über die Bahn, er kennt den kommenden Wind nicht. Die Spur ist deshalb eine gut gesegelte Regatta unter den eingestellten Bedingungen, keine mathematisch beste Route. Boote behindern sich nicht gegenseitig, Vorfahrt und Windschatten anderer Boote kommen nicht vor.</p>
       <p>Das Boot ist der Dufour 32 Classic nachgebaut, mit Flachkiel, Pinne, dunkelblauer Sprayhood und dem Radar auf der Stange an Steuerbord. Das Licht kommt von Sonne und Himmel wie in einer Kamera: Schatten, Spiegelungen im Lack und im Wasser, Überstrahlen heller Stellen. Schwächere Geräte nehmen selbsttätig erst die Auflösung, dann die Kantenglättung und die Schatten zurück.</p>
@@ -4033,7 +4043,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   var T0 = performance.now(), JS = globalThis.JS, D2R = Math.PI / 180, KN = JS.KN, $ = function (id) { return document.getElementById(id); };
   var S = { wind: 14, couple: true, hs: 0.8, tp: 4.0, depth: 25, current: 0, swH: 0, swT: 9, swDir: -40, gust: true,
     course: 50, mode: 'sail', throttle: 70, helm: 'hand', reef: -1, view: 'orbit', pause: false,
-    play: 'sim', aTrim: 'crew', aReef: 'crew', keyMode: 'boat', spring: true, len: 'k', laps: 1, pre: 60, seenKeys: false, gfx: 'auto', fleet: 'jantje', lead: 'jantje', bA: '', bB: '', genJ: 'off', genM: 'auto',
+    play: 'sim', aTrim: 'crew', aReef: 'crew', keyMode: 'boat', spring: true, len: 'k', laps: 1, pre: 60, seenKeys: false, notice: 0, gfx: 'auto', fleet: 'jantje', lead: 'jantje', bA: '', bB: '', genJ: 'off', genM: 'auto',
     warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
   try { var sv = JSON.parse(localStorage.getItem('jantje-seegang') || 'null'); if (sv) for (var k in S) if (sv[k] !== undefined && typeof sv[k] === typeof S[k]) S[k] = sv[k]; } catch (e) {}
   S.pause = false; S.warp = 1; S.lkSide = 'bb';
@@ -4548,6 +4558,8 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       else if (e.key === 'ArrowUp' || e.key === '+') { S.anSp = sp[Math.min(4, si + 1)]; uSp(); } else if (e.key === 'ArrowDown' || e.key === '-') { S.anSp = sp[Math.max(0, si - 1)]; uSp(); } else return;
       e.preventDefault(); });
   }
+  var NOTICE = 1; if (S.notice !== NOTICE) $('notice').hidden = false;      /* Hinweis beim ersten Start: nur ein Spiel, nicht weitergeben */
+  $('noticeOk').addEventListener('click', function () { S.notice = NOTICE; save(); $('notice').hidden = true; });
   bindSeg('warp', 'warp', function () { if (S.warp > 1) setMsg('Zeitraffer ' + S.warp + '-fach: Wind, Welle und Boot laufen schneller ab', 3); });
   bindSeg('rev', 'rev', function () { save(); setTimeout(function () { location.reload(); }, 150); });
   function togglePause() { if (AN.on && S.pause && !AN.busy && AN.T >= AN.lim - 0.2) AN.T = 0;      // am Ende angekommen: von vorn
