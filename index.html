@@ -107,7 +107,8 @@ button { cursor: pointer; }
 .nafix { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
 .nafix label { display: grid; gap: 3px; font-size: 13px; color: var(--ink-dim); min-width: 0; }
 .nafix input { background: var(--glass-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--ink); font: inherit; min-width: 0; }
-.nafix input[type=text] { width: 22ch; max-width: 100%; }
+.nafix input[type=text] { width: 22ch; max-width: 100%; } .nafix input[type=number] { width: 9ch; }
+.pgout { display: grid; gap: 10px; min-width: 0; } .pgout ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; } .pgout .res tr.hi td { color: var(--amber); }
 .nasaved { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; } .nasaved button { text-align: left; border: 1px solid var(--line); background: var(--glass-2); border-radius: 9px; padding: 7px 10px; font: inherit; color: var(--ink); min-width: 0; } .nasaved b { display: block; font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: 0.02em; } .nasaved small { display: block; color: var(--ink-dim); font-size: 12.5px; }
 .filebtn { cursor: pointer; text-align: center; position: relative; display: block; } .filebtn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .filebtn:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
 #lkSeqF input { width: 100%; box-sizing: border-box; background: var(--glass-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--ink); font: inherit; }
@@ -376,6 +377,12 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       <p class="hint freeonly">Die Nummern der Tonnen, wie sie am Prahm angezeigt werden, mit Bindestrich. Eine zwischen zwei Tonnen gelegte Tonne schreibst du als „6/7“. Ziel ist immer der Prahm.</p>
       <ol class="legs" id="lkLegs"></ol>
       <p class="hint" id="lkSum"></p>
+    </section>
+    <section class="lakeonly">
+      <h2>Prognose</h2>
+      <p class="hint">Wetter für einen Tag und eine Startzeit laden, auch für vergangene Tage zum Ausprobieren. Daraus kommen Wind, Böen, Thermik und eine Einschätzung, wie verlässlich die Vorhersage ist.</p>
+      <div class="nafix"><label>Datum<input type="date" id="pgDate"></label><label>Start<input type="time" id="pgTime" value="18:00"></label><label>Wasser °C<input type="number" id="pgWater" min="0" max="30" step="0.5" placeholder="geschätzt" inputmode="decimal"></label><button type="button" class="btn" id="pgLoad">Wetter laden</button></div>
+      <div id="pgOut" class="pgout"></div>
     </section>
     <section class="lakeonly">
       <h2>Nachanalyse</h2>
@@ -865,6 +872,39 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     return best;
   }
 
+  /* ---------- Uferbewuchs aus Laser-Höhendaten ----------
+     Quelle: Digitales Oberflächenmodell minus Geländemodell im 1-m-Raster (LGLN Niedersachsen, OpenGeoData, Befliegung April 2021,
+     © GeoBasis-DE/LGLN, CC BY 4.0). Alle 30 m entlang der Uferlinie sechs Werte, je ein Zeichen zur Basis 36:
+     Höhe des Bewuchses in den ersten 70 m hinter dem Ufer (m, oberes Fünftel), Anteil der Fläche über 6 m (x/35), dasselbe für 70 bis 250 m,
+     mittlere Höhe in 250 bis 700 m (halbe Meter) und Geländehöhe über dem Seespiegel in 70 bis 250 m (halbe Meter). */
+  var UFER = 'ffhka4lridb3jvni83jtrq64chsp8403rpa425one499pin39804p38800u3mo04o4ab97t5hge9t5hmgcb5ggca03jg0000ko0000gn0000bi0000fr00009e0000gh0000jp0000fghfb5gk56d6de34i588cfa3hm89638c9a64146754000002000002000000000002000002000002000000000000000003000003275615ic0000jp0000lqrz05otqo05kupd059foff5befdh5ho79a5luadf5lqaea5ef6986ac7997efdcr7uoeh0757dga7gibe972467a746ad88eidj57bc7c069b9g8734ab87ab9b78ljih88ljdi88swkn8804rt7614pq6545ij75jsgm7555ck65gadg658a9e8402ab8403ag84119ca39agja28abf62ddbd72cahi7301lk63bbkm9303gfa368ond3abstd3gkjk9466eg74cmgi949cima3akeg938dcff3kpmpk3mrolj324oih268egb223lhd210mda164jdf168egs1hdeer1fi0301ek00016800006800015400018f67h19aloa2dgmlc267nni37aink2bidhb2fmehb2itded213369200010222000078gv0220bc0220fhf356fhc3ceefe3fgmq93bcmr8356my5368mw52djmv62hmpv9279mo61440000eliu01emgo01isgp31degpi1bjhp017a00007agv029bho72a9fg739b0102ht0000dh4502im0442gfge41aalb51ikog62bm000056il0212qy0424qn04fctn54hbtw9444sxc69cryb624sx9525syi525tvz588qu05hjtyz5dftzz5kossm5cbsim6ik02z7ef00i7bd0008hl0007oo0106240000bb0000fi40062501a810le5900a94acg6768gj3003000000550000ah00009b0000hg0000fg3i03bdbh02789d03794405434406ccmih6he100201000000000055mkd5000000100000780000mxpq639cprm2jjnom2kqmnj2edmt82hflq22goff0145783267670201000057de9299nne20000004500009hkk01gpou01jqpw01jlmz01ehjz01gelx01edltc2giolh314jmj41212z30046z4xm78x4susgr4lrhfw4jqicx468mkx589liv5hmnjs5lwruq5pxswq5puspo6fjlgg6aerg56mjpm66fgeg06a9cf05346i04000000000000dgfew747noz844llz689hgy6ec89r5pscd5468hj0157iz01340000ad0000kn0000molz01cjhi01aec8019cea828b789304789404da350204960404e6ee0355ei0485djokc5acqpd513qvb6b8ruf788rpf8jqtxc7iety96ggmlk7253506ee0003431504890106300006780006560004880005hkid05jwlv04kjmz04mwmx05oznx55cfoxy6acpxz543jz03koqzz5orqzz6mnqzz5osozz5mlozz4moozz4ccoxq4aapxr3abqyr3ihszi4jkrz97jkprc889nm78ecjn68fdis77hdem77vtkk77lpnu68gorw77ktqy77nzpz86pzqza6gkpw8614cdc5jjihb5fjit04imns05gnpkk5jsml45lunq24kpjp24onig64ad2414ab46147b0203461204fd1204hf2554ks7764mwfb34pzbb54ou8874pyje54oygh34mr4644lsba44mzea44my1665ly0275lx7885lz4675my2655kvde45lwdh56kqip02160000an0000140000edcl16jt9b78ls8965km0004990000cg0000ho000016010413im0347nr04fbjm73glgg648gfhd489bga4';
+  var UN = UFER.length / 6, UA = new Float32Array(UN), UB = new Float32Array(UN), UC = new Float32Array(UN), UHA = new Float32Array(UN), UHB = new Float32Array(UN), UZ = new Float32Array(UN), CUM = [], LEN = [], UPER = 0, USTEP, UPOS = [];
+  (function () { var i, k; for (i = 0; i < NS; i++) { var a = SH[i], c = SH[(i + 1) % NS], l = Math.hypot(c[0] - a[0], c[1] - a[1]); CUM.push(UPER); LEN.push(l); UPER += l; } USTEP = UPER / UN;
+    for (k = 0; k < UN; k++) { var v = function (j) { return parseInt(UFER[k * 6 + j], 36); }; UHA[k] = v(0); UHB[k] = v(2); UA[k] = v(0) * (0.35 + 0.65 * v(1) / 35); UB[k] = v(2) * (0.35 + 0.65 * v(3) / 35); UC[k] = v(4) / 2; UZ[k] = v(5) / 2;
+      var d = k * USTEP; i = 0; while (i < NS - 1 && CUM[i + 1] <= d) i++; var f = (d - CUM[i]) / LEN[i], p = SH[i], q = SH[(i + 1) % NS]; UPOS.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]); } })();
+  var HT = { seg: 0, s: 0 };
+  function hit(e, n, deg, o) {                                                          /* wie fetch, merkt sich aber, wo der Strahl nach Luv das Ufer trifft */
+    var ux = Math.sin(deg * D2R), uy = Math.cos(deg * D2R), best = 1e9, i, a, c, dx, dy, den, t, s2;
+    for (i = 0; i < NS; i++) { a = SH[i]; c = SH[(i + 1) % NS]; dx = c[0] - a[0]; dy = c[1] - a[1]; den = ux * dy - uy * dx; if (Math.abs(den) < 1e-9) continue;
+      t = ((a[0] - e) * dy - (a[1] - n) * dx) / den; s2 = ((a[0] - e) * uy - (a[1] - n) * ux) / den; if (t > 0 && s2 >= 0 && s2 <= 1 && t < best) { best = t; o.seg = i; o.s = s2; } }
+    return best; }
+  /* Windschatten hinter dem Luvufer. Zwei Anteile:
+     1. der dichte Schatten direkt hinter der Baumkante, kurz (bis etwa fünf Baumhöhen), umso stärker, je höher und geschlossener der Bewuchs;
+     2. der Übergang vom rauen Land auf das glatte Wasser: der Wind legt über dem See erst allmählich zu (Abklinglänge rund 400 m). Wie viel
+        fehlt, hängt davon ab, worüber die Luft vorher strich: über Wald und Ort mehr als über freies Feld.
+     Mit der Entfernung verwischt die Uferstruktur seitlich. Die Beträge von 2. sind an acht gesegelten Wettfahrten ausgerichtet (Wind aus der
+     Fahrt gegen Abstand zum Luvufer, 300 bis 900 m); näher am Ufer gibt es keine Messung, dort ist 1. eine Annahme aus der Literatur. */
+  function gH(H) { return 1 - Math.exp(-H / 8); }
+  function shelter(e, n, deg, o, uni) {
+    var x = hit(e, n, deg, HT); if (!(x < 1e8)) { if (o) { o.x = 1e9; o.h = 0; o.r = 0; } return 1; }
+    var k0 = Math.round((CUM[HT.seg] + HT.s * LEN[HT.seg]) / USTEP), w = Math.max(1, Math.min(6, Math.round(0.12 * x / USTEP))), w2 = Math.max(2, Math.min(12, Math.round(0.3 * x / USTEP))), i, k, sa = 0, r = 0;
+    for (i = -w; i <= w; i++) { k = ((k0 + i) % UN + UN) % UN; sa += UA[k]; } sa /= 2 * w + 1;
+    for (i = -w2; i <= w2; i++) { k = ((k0 + i) % UN + UN) % UN; r += 0.4 * UA[k] + 0.35 * UB[k] + 0.5 * UC[k]; } r /= 2 * w2 + 1;
+    if (uni) { sa = 8.5; r = 9; }
+    var Hn = Math.max(sa, 0.5), d = 0.45 * gH(Hn) * Math.exp(-x / (4.5 * Hn)) + (0.17 + 0.13 * Math.min(1.3, r / 10)) * Math.exp(-x / 400);
+    if (o) { o.x = x; o.h = sa; o.r = r; o.k = ((k0 % UN) + UN) % UN; }
+    return 1 - Math.min(0.75, d); }
+
   var Lake = { MARKS: MARKS, LAID: LAID, ALL: ALL, SHORE: SH, LINE: LINE, th: 0, cs: 1, sn: 0, drift: 0, driftT: 0, tT: 0, area: SIM.area, shoreDist: shoreDist, depthAt: depthAt, fetch: fetch, adiff: adiff, brg: brg };
   Lake.byId = function (id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; };
   /* Drehung See <-> Rechenwelt (Wind aus −z). Die Abbildung ist ihre eigene Umkehrung. */
@@ -872,8 +912,14 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   Lake.toWorld = function (e, n, o) { o[0] = e * this.cs - n * this.sn; o[1] = -(e * this.sn + n * this.cs); return o; };
   Lake.toGeo = function (x, z, o) { o[0] = x * this.cs - z * this.sn; o[1] = -(x * this.sn + z * this.cs); return o; };
   Lake.depth = function (e, n) { return depthAt(shoreDist(e, n)); };
-  /* Abdeckung hinter dem Luvufer: Bäume und Häuser nehmen dem Wind in Ufernähe bis zur Hälfte, nach gut 500 m ist davon nichts mehr zu merken */
-  Lake.lee = function (e, n) { return 1 - 0.5 * Math.exp(-fetch(e, n, this.th) / 220); };
+  /* Abdeckung hinter dem Luvufer aus dem Uferbewuchs (siehe shelter); Lake.flat = true schaltet auf das alte Einheitsufer zurück */
+  Lake.lee = function (e, n) { return this.flat ? 1 - 0.5 * Math.exp(-fetch(e, n, this.th) / 220) : shelter(e, n, this.th); };
+  /* Windschatten im 60-m-Raster für die Karte, je Windrichtung einmal gerechnet */
+  Lake.leeGrid = function (deg) { deg = deg == null ? this.th : deg; var key = Math.round(deg); if (this._lg && this._lg.key === key) return this._lg;
+    var d = 60, e0 = -1620, n0 = -1230, nx = 53, ny = 56, v = new Float32Array(nx * ny), i, j; for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v[j * nx + i] = shelter(e0 + (i + 0.5) * d, n0 + (j + 0.5) * d, deg);
+    return (this._lg = { key: key, d: d, e0: e0, n0: n0, nx: nx, ny: ny, v: v }); };
+  Lake.leeAt = function (e, n, deg, o, uni) { return shelter(e, n, deg, o, uni); };
+  Lake.ufer = function () { return { n: UN, step: USTEP, pos: UPOS, hA: UHA, hB: UHB, sA: UA, sB: UB, hC: UC, z: UZ }; };
   /* Windsee aus Windstärke und Anlaufstrecke (JONSWAP-Beziehungen für begrenzten Fetch) */
   Lake.seaState = function (kn, e, n) {
     var U = Math.max(1.5, kn * 0.5144), X = Math.max(150, fetch(e || 0, n || 0, this.th)), xt = 9.81 * X / (U * U);
@@ -1018,6 +1064,11 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     function X(e) { return w / 2 + (e - ce) * sc; } function Y(n) { return h / 2 - (n - cn) * sc; }
     c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(22,38,30,0.80)'; c.fillRect(0, 0, w, h);
     c.beginPath(); for (i = 0; i < NS; i++) c[i ? 'lineTo' : 'moveTo'](X(SH[i][0]), Y(SH[i][1])); c.closePath(); c.fillStyle = 'rgba(16,44,58,0.96)'; c.fill(); c.strokeStyle = 'rgba(190,210,200,0.55)'; c.lineWidth = 1.5 * k; c.stroke();
+    if (o.lee !== false) {                                                              // Windschatten: je weniger Wind, desto dunkler; am Ufer der Bewuchs (hoch = kräftig grün)
+      var G = this.leeGrid(), q0; c.save(); c.beginPath(); for (i = 0; i < NS; i++) c[i ? 'lineTo' : 'moveTo'](X(SH[i][0]), Y(SH[i][1])); c.closePath(); c.clip();
+      for (i = 0; i < G.v.length; i++) { q0 = 1 - G.v[i]; if (q0 < 0.035) continue; c.fillStyle = 'rgba(4,10,16,' + Math.min(0.72, q0 * 2.4).toFixed(3) + ')'; c.fillRect(X(G.e0 + (i % G.nx) * G.d) - 0.5, Y(G.n0 + (Math.floor(i / G.nx) + 1) * G.d) - 0.5, G.d * sc + 1, G.d * sc + 1); }
+      c.restore();
+      for (i = 0; i < UN; i++) { var hh2 = UA[i]; if (hh2 < 3) continue; c.fillStyle = 'rgba(' + (hh2 > 14 ? '70,190,90' : '110,160,100') + ',' + Math.min(0.9, 0.25 + hh2 / 26).toFixed(2) + ')'; c.beginPath(); c.arc(X(UPOS[i][0]), Y(UPOS[i][1]), Math.max(1.2, (1.2 + hh2 / 9) * k), 0, 6.3); c.fill(); } }
     // Bahn
     var path = [cs.ctr].concat(cs.seq.map(function (s) { return s.m; }), [cs.ctr]);
     c.strokeStyle = 'rgba(243,179,76,0.85)'; c.lineWidth = 2 * k; c.lineJoin = 'round'; c.beginPath(); path.forEach(function (p, j) { c[j ? 'lineTo' : 'moveTo'](X(p.e), Y(p.n)); }); c.stroke();
@@ -4392,7 +4443,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   var S = { wind: 14, couple: true, hs: 0.8, tp: 4.0, depth: 25, current: 0, swH: 0, swT: 9, swDir: -40, gust: true,
     course: 50, mode: 'sail', throttle: 70, helm: 'hand', reef: -1, view: 'orbit', pause: false,
     play: 'sim', aTrim: 'crew', aReef: 'crew', keyMode: 'boat', spring: true, len: 'k', laps: 1, pre: 60, seenKeys: false, notice: 0, gfx: 'auto', fleet: 'jantje', lead: 'jantje', bA: '', bB: '', genJ: 'off', genM: 'auto',
-    warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSeq: '', lkLaid: null, naRef: null, lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
+    warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSeq: '', lkLaid: null, naRef: null, pgDate: '', pgTime: '18:00', lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
   try { var sv = JSON.parse(localStorage.getItem('jantje-seegang') || 'null'); if (sv) for (var k in S) if (sv[k] !== undefined && typeof sv[k] === typeof S[k]) S[k] = sv[k]; } catch (e) {}
   S.pause = false; S.warp = 1; S.lkSide = 'bb';
   var LK = S.rev === 'zm' ? JS.Lake : null; if (LK) { LK.setWind(S.wdir); document.body.classList.add('lake'); }      // zweites Revier: Zwischenahner Meer
@@ -4903,6 +4954,60 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
       (R.laid || []).forEach(function (m) { ld = ld || {}; ld[m.id] = [Math.round(m.e), Math.round(m.n)]; });
       S.rev = 'zm'; S.play = 'sim'; S.lkB = 'F'; S.lkSeq = R.seq; S.lkLaid = ld; S.wdir = n360(Math.round(R.wdir / 5) * 5); S.wind = Math.max(4, Math.round(R.wkn)); S.lkShift = Math.max(0, Math.min(20, Math.round((R.wdHi - R.wdLo) / 2)));
       S.bA = 'maverick'; S.naRef = { key: 'frei-' + R.seq, date: K.date, total: R.time, legs: R.legs.map(function (l) { return l.time; }) }; save(); setTimeout(function () { location.reload(); }, 120); });
+  }
+
+  /* ---------- Prognose: Wetter des Deutschen Wetterdienstes (über Open-Meteo) für einen frei wählbaren Tag und eine Startzeit ---------- */
+  var PG = { rows: null, date: '', sum: null };
+  function pgIso(d) { return d.toISOString().slice(0, 10); }
+  function pgFetch(date, cb) {
+    var d0 = new Date(Date.parse(date + 'T00:00:00Z') - 5 * 864e5), ll = JS.Lake.lonlat(0, 0, [0, 0]), age = (Date.now() - Date.parse(date + 'T00:00:00Z')) / 864e5;
+    var q = '/v1/forecast?latitude=' + ll[1].toFixed(3) + '&longitude=' + ll[0].toFixed(3) + '&start_date=' + pgIso(d0) + '&end_date=' + date + '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,cloud_cover,shortwave_radiation,precipitation&wind_speed_unit=kn&timezone=GMT&models=';
+    var hosts = age > 60 ? [['historical-forecast-api.open-meteo.com', 'icon_d2'], ['historical-forecast-api.open-meteo.com', 'icon_seamless']] : [['api.open-meteo.com', 'icon_seamless'], ['historical-forecast-api.open-meteo.com', 'icon_seamless']], k = 0;
+    (function next() { if (k >= hosts.length) { cb(null); return; } var h = hosts[k++];
+      fetch('https://' + h[0] + q + h[1]).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { var H = j && j.hourly; if (!H || !H.time) { next(); return; }
+        var rows = H.time.map(function (t, i) { return { ep: Date.parse(t + ':00Z') / 1000, kn: H.wind_speed_10m[i], dir: H.wind_direction_10m[i], gust: H.wind_gusts_10m[i], temp: H.temperature_2m[i], cloud: H.cloud_cover[i], rad: H.shortwave_radiation[i], rain: H.precipitation[i] }; }).filter(function (r) { return r.kn != null && r.dir != null; });
+        if (rows.length < 30) { next(); return; } cb(rows, h[1]); }).catch(function () { next(); }); })();
+  }
+  function pgAt(rows, ep) { var i = 0; while (i < rows.length - 2 && rows[i + 1].ep <= ep) i++; var a = rows[i], b = rows[Math.min(rows.length - 1, i + 1)], f = b.ep > a.ep ? Math.max(0, Math.min(1, (ep - a.ep) / (b.ep - a.ep))) : 0, o = {}, k;
+    for (k in a) o[k] = a[k] + (b[k] - a[k]) * f; o.dir = n360(a.dir + (((b.dir - a.dir) % 360 + 540) % 360 - 180) * f); return o; }
+  function pgEval() {
+    var rows = PG.rows, date = PG.date, hm = ($('pgTime').value || '18:00').split(':'), day = Date.parse(date + 'T00:00:00Z') / 1000, loc = day + hm[0] * 3600 + (+hm[1] || 0) * 60, ep0 = loc - TR.offs(loc), ep1 = ep0 + 4200;
+    var a = pgAt(rows, ep0), b = pgAt(rows, ep1), m = pgAt(rows, (ep0 + ep1) / 2), i, h = '', L = [];
+    var past = rows.filter(function (r) { return r.ep < ep0 - 3600 && r.ep > ep0 - 5 * 86400; }), tw = +$('pgWater').value, est = past.length ? past.reduce(function (s, r) { return s + r.temp; }, 0) / past.length : NaN, wT = tw > 0 ? tw : est;
+    var dayRows = rows.filter(function (r) { return r.ep >= day - 7200 && r.ep < day + 79200; }), tmax = Math.max.apply(0, dayRows.map(function (r) { return r.temp; })), radMax = Math.max.apply(0, dayRows.map(function (r) { return r.rad; }));
+    var turn = ((b.dir - a.dir) % 360 + 540) % 360 - 180, gf = m.gust / Math.max(1, m.kn), light = m.kn < 5.5;
+    /* Thermik: braucht Sonne, wärmeres Land als Wasser und nicht zu viel Grundwind; abends lässt sie nach */
+    var th = 0, why; if (m.rad >= 330 && m.cloud < 55) th = 2; else if (m.rad >= 130 && m.cloud < 85) th = 1; if (th && m.kn > 14) th--; if (th === 2 && wT === wT && m.temp - wT < 2) th = 1;
+    why = Math.round(m.rad) + ' W/m² Sonne, ' + Math.round(m.cloud) + ' % Wolken, Luft ' + fmt(m.temp, 0) + ' °C' + (wT === wT ? ', Wasser ' + fmt(wT, 0) + ' °C' + (tw > 0 ? '' : ' (geschätzt)') : '');
+    var kLake = light ? 1.6 : 1.15, knLake = m.kn * kLake, gl = gf > 2.1 ? 2 : gf > 1.6 ? 1 : 0, sh = Math.max(4, Math.min(20, Math.round(Math.abs(turn) / 2 + (th ? 4 + 3 * th : 3) + (gl ? 2 * gl : 0))));
+    PG.sum = { wdir: n360(Math.round(m.dir / 5) * 5), wind: Math.max(3, Math.round(knLake)), gust: gl, therm: th, shift: sh };
+    h += '<div class="natiles"><div><span>Wind zur Startzeit</span><b>' + deg3(a.dir) + ' · ' + fmt(a.kn, 0) + ' kn</b><small>' + WN16[Math.round(a.dir / 22.5) % 16] + ', Böen ' + fmt(a.gust, 0) + ' kn</small></div>';
+    h += '<div><span>70 Minuten später</span><b>' + deg3(b.dir) + ' · ' + fmt(b.kn, 0) + ' kn</b><small>' + (Math.abs(turn) < 5 ? 'Richtung bleibt' : (turn > 0 ? 'rechts' : 'links') + 'drehend um ' + Math.round(Math.abs(turn)) + '°') + '</small></div>';
+    h += '<div><span>Thermik</span><b>' + ['kaum', 'mäßig', 'kräftig'][th] + '</b><small>' + why + '</small></div>';
+    h += '<div><span>Auf dem Wasser erwartet</span><b>' + fmt(knLake, 0) + ' kn</b><small>Vorhersage mal ' + fmt(kLake, 2) + ' (aus den Nachanalysen)</small></div></div>';
+    h += '<div class="nawrap"><table class="res"><tr><th>Uhrzeit</th><th>Richtung</th><th>Wind</th><th>Böen</th><th>Luft</th><th>Wolken</th><th>Sonne</th></tr>';
+    for (i = -2; i <= 3; i++) { var r = pgAt(rows, Math.floor(ep0 / 3600) * 3600 + i * 3600); h += '<tr' + (i === 0 || i === 1 ? ' class="hi"' : '') + '><td>' + TR.clock(Math.floor(ep0 / 3600) * 3600 + i * 3600) + '</td><td>' + deg3(r.dir) + ' ' + WN16[Math.round(r.dir / 22.5) % 16] + '</td><td>' + fmt(r.kn, 0) + ' kn</td><td>' + fmt(r.gust, 0) + ' kn</td><td>' + fmt(r.temp, 0) + ' °C</td><td>' + Math.round(r.cloud) + ' %</td><td>' + Math.round(r.rad) + '</td></tr>'; }
+    h += '</table></div>';
+    L.push('<b>Böen:</b> ' + (gl === 2 ? 'sehr böig' : gl === 1 ? 'böig' : 'eher gleichmäßig') + ' (Böen das ' + fmt(gf, 1) + '-fache des Mittels).');
+    L.push('<b>Thermik:</b> ' + (th === 2 ? 'Sonne und warmes Land: der Wind wird böig und pendelt, in den Böen dreht er nach rechts. Abends lässt das nach.' : th === 1 ? 'Etwas Sonne: mäßige Thermik mit Drehern, vor allem am frühen Abend.' : 'Kaum Sonne: der Wind kommt gleichmäßiger, Dreher eher aus dem Wetter als aus der Thermik.') + (tmax - (wT || tmax) >= 4 ? ' Tageshöchstwert ' + fmt(tmax, 0) + ' °C, das Land ist deutlich wärmer als der See.' : ''));
+    L.push('<b>Verlässlichkeit:</b> ' + (light ? 'Schwachwind-Vorhersage. In den Nachanalysen 2026 lag der Wetterdienst an solchen Tagen 34 bis 42° daneben, und auf dem Wasser waren 3 bis 6 kn mehr. Richtung und Stärke erst auf dem Wasser festlegen.' : 'Ab etwa 7 kn traf der Wetterdienst 2026 die Richtung auf höchstens 11° genau; auf dem Wasser war meist 1 bis 3 kn mehr.'));
+    if (m.rain > 0.3) L.push('<b>Schauer:</b> ' + fmt(m.rain, 1) + ' mm in der Stunde vorhergesagt. Unter Schauern sind kräftige Böen und Dreher möglich, die keine Rechnung trifft.');
+    var cs = LK.course({ wdir: PG.sum.wdir, lkB: 'DS', lkL: 'auto', lkR: 'auto', lkE: 'auto' });
+    L.push('<b>Wahrscheinliche Luvtonne:</b> ' + (cs.luv.laid ? 'eine gelegte zwischen Tonne ' + cs.luv.id.replace('/', ' und ') : 'Tonne ' + cs.luv.id) + ' (Wind aus ' + deg3(PG.sum.wdir) + ').');
+    h += '<ul>' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    h += '<div class="nafix"><button type="button" class="btn go" id="pgUse">In die Simulation übernehmen</button></div><p class="hint">Setzt Wind ' + deg3(PG.sum.wdir) + ' mit ' + PG.sum.wind + ' kn, Böen, Thermik und Dreher. Die Simulation segelt dann die Bahn bei diesen Bedingungen. Quelle: Open-Meteo, Modell ICON des Deutschen Wetterdienstes; Stand der Vorhersage beim Abruf.</p>';
+    $('pgOut').innerHTML = h;
+    $('pgUse').addEventListener('click', function () { var q = PG.sum; S.rev = 'zm'; S.play = 'sim'; S.wdir = q.wdir; S.wind = q.wind; S.lkGust = q.gust; S.lkTherm = q.therm; S.lkShift = q.shift; S.bA = 'maverick'; if (S.lkB === 'F') S.lkB = 'DS'; save(); setTimeout(function () { location.reload(); }, 120); });
+  }
+  if ($('pgLoad')) {
+    $('pgDate').value = S.pgDate || pgIso(new Date()); $('pgTime').value = S.pgTime || '18:00';
+    ['pgDate', 'pgTime', 'pgWater'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { e.stopPropagation(); }); });
+    $('pgTime').addEventListener('change', function () { S.pgTime = this.value; save(); if (PG.rows) pgEval(); }); $('pgWater').addEventListener('change', function () { if (PG.rows) pgEval(); });
+    $('pgLoad').addEventListener('click', function () { var date = $('pgDate').value; if (!/^\d{4}-\d\d-\d\d$/.test(date)) { $('pgOut').innerHTML = '<p class="hint">Bitte ein Datum wählen.</p>'; return; }
+      S.pgDate = date; save(); $('pgOut').innerHTML = '<p class="hint">Lade Wetter …</p>';
+      if (typeof fetch !== 'function') { $('pgOut').innerHTML = '<p class="hint">Dieser Browser kann kein Wetter laden.</p>'; return; }
+      pgFetch(date, function (rows) { if (!rows) { $('pgOut').innerHTML = '<p class="hint">Für diesen Tag kam kein Wetter. Die Vorhersage reicht etwa sieben Tage voraus. Im claude.ai-Link ist der Abruf gesperrt, er geht in der Web-App und im PC-Programm.</p>'; return; }
+        PG.rows = rows; PG.date = date; try { pgEval(); } catch (e) { if (window.console) console.warn(e); $('pgOut').innerHTML = '<p class="hint">Das Wetter ließ sich nicht auswerten.</p>'; } }); });
   }
 
   /* ---------- Hauptschleife ---------- */
