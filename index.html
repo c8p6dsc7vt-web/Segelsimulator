@@ -110,6 +110,7 @@ button { cursor: pointer; }
 .nafix input[type=text] { width: 22ch; max-width: 100%; } .nafix input[type=number] { width: 9ch; }
 .pgout { display: grid; gap: 10px; min-width: 0; } .pgout ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; } .pgout .res tr.hi td { color: var(--amber); }
 .nasaved { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; } .nasaved button { text-align: left; border: 1px solid var(--line); background: var(--glass-2); border-radius: 9px; padding: 7px 10px; font: inherit; color: var(--ink); min-width: 0; } .nasaved b { display: block; font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: 0.02em; } .nasaved small { display: block; color: var(--ink-dim); font-size: 12.5px; }
+.nah3 { margin: 10px 0 2px; font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: 0.03em; } .strat li { display: block; } .strat li span:first-child { display: block; color: var(--ink-dim); font-size: 12.5px; }
 .filebtn { cursor: pointer; text-align: center; position: relative; display: block; } .filebtn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .filebtn:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
 #lkSeqF input { width: 100%; box-sizing: border-box; background: var(--glass-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--ink); font: inherit; }
 body:not(.freeb) .freeonly, body.freeb .nofree { display: none !important; }
@@ -295,6 +296,8 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     <ul id="naWind"></ul>
     <h3>Schenkel</h3>
     <div class="nawrap" id="naLegs"></div>
+    <h3>Was das Modell empfohlen hätte</h3>
+    <ul id="naStrat"></ul>
     <h3>Ergebnis</h3>
     <ul id="naRank"></ul>
     <h3>Erkennung prüfen</h3>
@@ -376,6 +379,9 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       <div class="field freeonly" id="lkSeqF"><span>Tonnen in der Reihenfolge</span><input type="text" id="lkSeq" inputmode="text" autocomplete="off" spellcheck="false" placeholder="z. B. 4-2-8-4-8" aria-label="Tonnenfolge der freien Bahn"></div>
       <p class="hint freeonly">Die Nummern der Tonnen, wie sie am Prahm angezeigt werden, mit Bindestrich. Eine zwischen zwei Tonnen gelegte Tonne schreibst du als „6/7“. Ziel ist immer der Prahm.</p>
       <ol class="legs" id="lkLegs"></ol>
+      <h3 class="nah3">Strategie nach Wahrscheinlichkeit</h3>
+      <ol class="legs strat" id="lkStrat"></ol>
+      <p class="hint" id="lkStratNote"></p>
       <p class="hint" id="lkSum"></p>
     </section>
     <section class="lakeonly">
@@ -913,11 +919,40 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   Lake.toGeo = function (x, z, o) { o[0] = x * this.cs - z * this.sn; o[1] = -(x * this.sn + z * this.cs); return o; };
   Lake.depth = function (e, n) { return depthAt(shoreDist(e, n)); };
   /* Abdeckung hinter dem Luvufer aus dem Uferbewuchs (siehe shelter); Lake.flat = true schaltet auf das alte Einheitsufer zurück */
-  Lake.lee = function (e, n) { return this.flat ? 1 - 0.5 * Math.exp(-fetch(e, n, this.th) / 220) : shelter(e, n, this.th); };
+  var FO = {};
+  Lake.lee = function (e, n, o) { if (this.flat) return 1 - 0.5 * Math.exp(-fetch(e, n, this.th) / 220); var c = this.S || {}; this.fieldAt(this.field(this.th, c.lkTherm || 0, c.wind || 10), e, n, FO); if (o) o.bend = FO.bl; return FO.f; };
   /* Windschatten im 60-m-Raster für die Karte, je Windrichtung einmal gerechnet */
   Lake.leeGrid = function (deg) { deg = deg == null ? this.th : deg; var key = Math.round(deg); if (this._lg && this._lg.key === key) return this._lg;
     var d = 60, e0 = -1620, n0 = -1230, nx = 53, ny = 56, v = new Float32Array(nx * ny), i, j; for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v[j * nx + i] = shelter(e0 + (i + 0.5) * d, n0 + (j + 0.5) * d, deg);
     return (this._lg = { key: key, d: d, e0: e0, n0: n0, nx: nx, ny: ny, v: v }); };
+  /* ---------- Windfeld für eine Wetterlage ----------
+     Für Windrichtung, Thermikstufe (0 bis 2) und Windstärke je Rasterpunkt ein Faktor auf den freien Wind (f) und eine örtliche
+     Richtungsänderung in Grad (b mit, bl ohne den Seewind des Sees). Bausteine, alle aus dem Thermikmodell für diesen See:
+     1. Windschatten und Übergang Land/Wasser hinter dem Luvufer (shelter, aus den Höhendaten, an Tracks ausgerichtet).
+     2. Randstreifen: Ist das Luvufer hoch und dicht, weicht ein Teil der Luft seitlich aus und läuft dort schneller, wo der Wind
+        parallel zum Ufer weht. Wie stark, hängt von der Sperrwirkung des Luvufers bei dieser Richtung ab (block).
+     3. Luftmasse: Bei westlichen Winden (Meeresluft, flache Grenzschicht) prägen die Ufer das Bild, an Thermiktagen noch mehr.
+        Bei Nordost bis Südost (trockene Festlandsluft, große Thermikzellen) schlagen die Böen über die Ufer hinweg frei aufs Wasser:
+        weniger Windschatten, am meisten Wind in der Seemitte.
+     4. Richtung: im Windschatten dreht der Wind zurück (nach links); an Thermiktagen weht nahe am Ufer ein schwacher Seewind zum Land.
+     Die Größen von 2 bis 4 sind Annahmen aus allgemeiner Meteorologie und (noch) nicht gemessen. */
+  var UTN = [];                                                                         /* je Uferprobe: Tangente und Normale nach außen */
+  (function () { for (var k = 0; k < UN; k++) { var p = UPOS[(k - 1 + UN) % UN], q = UPOS[(k + 1) % UN], tx = q[0] - p[0], ty = q[1] - p[1], l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l; var nx = ty, ny = -tx; if (shoreDist(UPOS[k][0] + nx * 25, UPOS[k][1] + ny * 25) > 0) { nx = -nx; ny = -ny; } UTN.push([tx, ty, nx, ny]); } })();
+  Lake.cont = function (deg) { return Math.max(0, Math.min(1, 0.5 + 0.8 * Math.cos((deg - 80) * D2R))); };      /* 1 = Festlandsluft (um Ost), 0 = Meeresluft (um West) */
+  Lake.block = function (deg) { var ux = Math.sin(deg * D2R), uy = Math.cos(deg * D2R), s = 0, w = 0, k; for (k = 0; k < UN; k++) { var d = UTN[k][2] * ux + UTN[k][3] * uy; if (d > 0.4) { s += d * Math.min(26, UA[k]) / 14; w += d; } } return w ? s / w : 0; };
+  var TLB = [0, 0.5, 1.0];
+  Lake.field = function (deg, th, kn) { th = th || 0; kn = kn || 10; var key = Math.round(deg) + '/' + th + '/' + Math.round(kn / 2); if (this._fd && this._fd.key === key) return this._fd;
+    var d = 60, e0 = -1620, n0 = -1230, nx = 53, ny = 56, f = new Float32Array(nx * ny), b = new Float32Array(nx * ny), bl = new Float32Array(nx * ny), ux = Math.sin(deg * D2R), uy = Math.cos(deg * D2R), ct = this.cont(deg), B = Math.min(1.3, this.block(deg)), U = Math.max(1.5, kn * 0.5144), i, j, k;
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var e = e0 + (i + 0.5) * d, n = n0 + (j + 0.5) * d, def = (1 - shelter(e, n, deg)) * (1 + th / 2 * (0.25 * (1 - ct) - 0.3 * ct)), edge = 0, sd = 1e9, nk = 0;
+      for (k = 0; k < UN; k++) { var dx = UPOS[k][0] - e, dy = UPOS[k][1] - n, q = dx * dx + dy * dy; if (q < sd) { sd = q; nk = k; } if (q < 490000) { var al = Math.abs(UTN[k][0] * ux + UTN[k][1] * uy); if (al > 0.75) { var sv = (al - 0.75) * 4 * Math.exp(-Math.sqrt(q) / 220); if (sv > edge) edge = sv; } } }
+      sd = Math.sqrt(sd);
+      var ff = (1 - def) * (1 + (0.10 + 0.08 * (1 - ct) * th / 2) * B * edge) * (1 + 0.05 * ct * th / 2 * Math.min(1, sd / 700)) * (1 - 0.22 * Math.exp(-sd / 55)), lee = -8 * Math.min(1.5, def / 0.3), br = 0;
+      if (th) { var bv = TLB[th] * Math.exp(-sd / 250), wx = -ux * U * ff + UTN[nk][2] * bv, wy = -uy * U * ff + UTN[nk][3] * bv; br = adiffS(Math.atan2(-wx, -wy) / D2R, deg); }
+      f[j * nx + i] = ff; bl[j * nx + i] = lee; b[j * nx + i] = lee + br; }
+    return (this._fd = { key: key, d: d, e0: e0, n0: n0, nx: nx, ny: ny, f: f, b: b, bl: bl, cont: ct, block: B }); };
+  function adiffS(a, b) { return ((a - b) % 360 + 540) % 360 - 180; }
+  Lake.fieldAt = function (F, e, n, o) { var x = (e - F.e0) / F.d - 0.5, y = (n - F.n0) / F.d - 0.5, i = Math.max(0, Math.min(F.nx - 2, Math.floor(x))), j = Math.max(0, Math.min(F.ny - 2, Math.floor(y))), fx = Math.max(0, Math.min(1, x - i)), fy = Math.max(0, Math.min(1, y - j)), a = j * F.nx + i, c = a + F.nx;
+    function ip(A) { return (A[a] * (1 - fx) + A[a + 1] * fx) * (1 - fy) + (A[c] * (1 - fx) + A[c + 1] * fx) * fy; } o.f = ip(F.f); o.b = ip(F.b); o.bl = ip(F.bl); return o; };
   Lake.leeAt = function (e, n, deg, o, uni) { return shelter(e, n, deg, o, uni); };
   Lake.ufer = function () { return { n: UN, step: USTEP, pos: UPOS, hA: UHA, hB: UHB, sA: UA, sB: UB, hC: UC, z: UZ }; };
   /* Windsee aus Windstärke und Anlaufstrecke (JONSWAP-Beziehungen für begrenzten Fetch) */
@@ -950,8 +985,9 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   Lake.windAt = function (x, z, t, S, o, tw) {
     var U0 = Math.max(0.5, S.wind * 0.5144), lv = S.lkTherm || 0, lee = o.lee == null ? 1 : o.lee;
     pat(x, z - (tw == null ? this.drift : 0.7 * U0 * tw), po);
-    o.sh = S.lkShift * (0.72 * Math.sin(TWO_PI * t / TSH + 0.0012 * x) + 0.28 * Math.sin(TWO_PI * t / (2.9 * TSH) + 1.3));
+    o.sh = S.lkShift * (0.72 * Math.sin(TWO_PI * t / TSH + 0.0012 * x) + 0.28 * Math.sin(TWO_PI * t / (2.9 * TSH) + 1.3)) + (S.lkTurn || 0) * t / 3600;      /* anhaltende Drehung aus der Prognose, Grad je Stunde */
     var u = U0 * (1 + (GA[S.lkGust] || 0) * po.p) * lee, d = o.sh + (GB[S.lkGust] || 0) * po.q;
+    d += o.bend || 0;
     if (!lv) { o.f = u / U0; o.d = d; o.th = 0; return o; }
     therm(x, z - (tw == null ? this.driftT : 0.85 * U0 * tw), tw == null ? t : tw, pt);
     var ua = Math.max(0.12 * U0 + 0.15, u + TS[lv] * pt.g); o.th = pt.c;
@@ -1065,8 +1101,8 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(22,38,30,0.80)'; c.fillRect(0, 0, w, h);
     c.beginPath(); for (i = 0; i < NS; i++) c[i ? 'lineTo' : 'moveTo'](X(SH[i][0]), Y(SH[i][1])); c.closePath(); c.fillStyle = 'rgba(16,44,58,0.96)'; c.fill(); c.strokeStyle = 'rgba(190,210,200,0.55)'; c.lineWidth = 1.5 * k; c.stroke();
     if (o.lee !== false) {                                                              // Windschatten: je weniger Wind, desto dunkler; am Ufer der Bewuchs (hoch = kräftig grün)
-      var G = this.leeGrid(), q0; c.save(); c.beginPath(); for (i = 0; i < NS; i++) c[i ? 'lineTo' : 'moveTo'](X(SH[i][0]), Y(SH[i][1])); c.closePath(); c.clip();
-      for (i = 0; i < G.v.length; i++) { q0 = 1 - G.v[i]; if (q0 < 0.035) continue; c.fillStyle = 'rgba(4,10,16,' + Math.min(0.72, q0 * 2.4).toFixed(3) + ')'; c.fillRect(X(G.e0 + (i % G.nx) * G.d) - 0.5, Y(G.n0 + (Math.floor(i / G.nx) + 1) * G.d) - 0.5, G.d * sc + 1, G.d * sc + 1); }
+      var cS = this.S || {}, G = this.field(this.th, cS.lkTherm || 0, cS.wind || 10), q0; G.v = G.f; c.save(); c.beginPath(); for (i = 0; i < NS; i++) c[i ? 'lineTo' : 'moveTo'](X(SH[i][0]), Y(SH[i][1])); c.closePath(); c.clip();
+      for (i = 0; i < G.v.length; i++) { q0 = 1 - G.v[i]; if (Math.abs(q0) < 0.03) continue; c.fillStyle = q0 > 0 ? 'rgba(4,10,16,' + Math.min(0.72, q0 * 2.4).toFixed(3) + ')' : 'rgba(120,200,255,' + Math.min(0.4, -q0 * 3).toFixed(3) + ')';      /* hell = mehr Wind als frei (Randstreifen, Seemitte) */ c.fillRect(X(G.e0 + (i % G.nx) * G.d) - 0.5, Y(G.n0 + (Math.floor(i / G.nx) + 1) * G.d) - 0.5, G.d * sc + 1, G.d * sc + 1); }
       c.restore();
       for (i = 0; i < UN; i++) { var hh2 = UA[i]; if (hh2 < 3) continue; c.fillStyle = 'rgba(' + (hh2 > 14 ? '70,190,90' : '110,160,100') + ',' + Math.min(0.9, 0.25 + hh2 / 26).toFixed(2) + ')'; c.beginPath(); c.arc(X(UPOS[i][0]), Y(UPOS[i][1]), Math.max(1.2, (1.2 + hh2 / 9) * k), 0, 6.3); c.fill(); } }
     // Bahn
@@ -1077,6 +1113,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       if (n > 1 && kk < n) { c.globalAlpha = 0.38; c.strokeStyle = tr.col; c.lineWidth = 1.6 * k; c.beginPath(); for (j = Math.max(0, kk - 1); j < n; j++) c[j === Math.max(0, kk - 1) ? 'moveTo' : 'lineTo'](X(q[j * 2]), Y(q[j * 2 + 1])); c.stroke(); c.globalAlpha = 1; }
       if (kk > 1) { c.strokeStyle = tr.col; c.lineWidth = 2.4 * k; c.beginPath(); for (j = 0; j < kk; j++) c[j ? 'lineTo' : 'moveTo'](X(q[j * 2]), Y(q[j * 2 + 1])); if (tr.head) c.lineTo(X(tr.head.e), Y(tr.head.n)); c.stroke(); }
     });
+    (o.routes || []).forEach(function (rt) { c.strokeStyle = rt.col || '#57d38c'; c.lineWidth = 2.6 * k; c.setLineDash([7 * k, 5 * k]); c.beginPath(); for (var j = 0; j < rt.p.length; j += 2) c[j ? 'lineTo' : 'moveTo'](X(rt.p[j]), Y(rt.p[j + 1])); c.stroke(); c.setLineDash([]); });
     c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2.5 * k; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(cs.pin.e), Y(cs.pin.n)); c.stroke();
     // Tonnen
     var used = {}; cs.seq.forEach(function (s) { used[s.m.id] = s.role; });
@@ -1185,6 +1222,84 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   };
   Lake.ALL = Lake.ALL || ALL; Lake.MARKS = Lake.MARKS || MARKS;
   JS.Lake = Lake;
+})();
+
+/* ================= Strategie-Rechner =================
+   Segelt jeden Kreuz- und Vorwindschenkel der Bahn schnell auf der Polare durch das Windfeld des Sees (Lake.field), einmal über die
+   linke Seite, einmal durch die Mitte, einmal über rechts, und das für viele mögliche Windverläufe: pendelnde Dreher mit zufälliger
+   Phase und Dauer, eine mögliche anhaltende Drehung, Böen, und ein Windfeld, dessen Stärke um den Modellwert streut (weil Randstreifen,
+   Seemitte und Windschatten Annahmen mit Unsicherheit sind). Ergebnis je Schenkel: mittlere Zeit je Seite, wie oft welche Seite
+   gewinnt, und der Weg der empfohlenen Seite. „Links" und „rechts" gelten in Fahrtrichtung von Tonne zu Tonne.
+   Das ist keine Vorhersage einzelner Böen, sondern eine Wette nach Wahrscheinlichkeit. */
+(function () {
+  var JS = globalThis.JS, L = JS.Lake, D2R = Math.PI / 180, MS = 0.5144;
+  function ad(a, b) { return ((a - b) % 360 + 540) % 360 - 180; }
+  function brg(e, n) { return ((Math.atan2(e, n) / D2R) + 360) % 360; }
+  function rng(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  var ST = {}, FO = {};
+
+  /* Wind eines Verlaufs am Ort (e, n) zur Zeit t: o.dir (kommt aus), o.kn */
+  function wind(W, e, n, t, o) {
+    L.fieldAt(W.F, e, n, FO); var g = Math.sin(6.2832 * t / W.gp + W.gph + 0.004 * (e * W.cx + n * W.cy));
+    o.kn = Math.max(2, W.kn * (1 + (FO.f - 1) * W.fs) * (1 + W.ga * g));
+    o.dir = W.deg + W.turn * t + FO.b * W.fs + W.amp * Math.sin(6.2832 * t / W.per + W.ph + 0.0015 * (e * W.cx + n * W.cy)) + 0.4 * W.amp * Math.sin(6.2832 * t / (W.per * 2.7) + W.ph2) + W.veer * g;
+    return o;
+  }
+  /* Einen Schenkel von A nach B segeln. side: -1 links, 0 Mitte, 1 rechts, 2 auf Dreher. Rückgabe: Zeit, Manöver, Weg */
+  function sail(id, A, B, side, W, t0, keep) {
+    var e = A.e, n = A.n, t = t0, dt = 4, D = Math.hypot(B.e - A.e, B.n - A.n), rb = brg(B.e - A.e, B.n - A.n), rx = Math.sin(rb * D2R), ry = Math.cos(rb * D2R), o = {}, o2 = {}, cur = side > 0 ? 1 : -1, man = 0, last = -99, path = keep ? [e, n] : null, guard = 0, wsum = 0, wn = 0, first = true, cor = Math.max(60, 0.12 * D), stuck = 0;
+    while (guard++ < 1500) {
+      var de = B.e - e, dn = B.n - n, dist = Math.hypot(de, dn); if (dist < 14) break;
+      wind(W, e, n, t, o); var A2 = L.angles(id, o.kn), bb = brg(de, dn), rel = ad(bb, o.dir), a = Math.abs(rel), crs, v, cone = a < A2.upC ? 1 : a > A2.dnC ? 2 : 0;
+      wsum += o.kn; wn++;
+      if (!cone) { crs = bb; v = L.spd(id, o.kn, a); }
+      else { var h = cone === 1 ? A2.upC : A2.dnC, c1 = o.dir - h, c2 = o.dir + h, cl, cr, sw = false, off = (e - A.e) * ry - (n - A.n) * rx;      /* off < 0: links der Linie */
+        if (ad(c1, bb) < ad(c2, bb)) { cl = c1; cr = c2; } else { cl = c2; cr = c1; }
+        if (first && side === 2) cur = Math.abs(ad(cl, rb)) <= Math.abs(ad(cr, rb)) ? -1 : 1; first = false;
+        if (cur < 0 && ad(cr, bb) <= 0) sw = true; else if (cur > 0 && ad(cl, bb) >= 0) sw = true;                               /* Anliegelinie der anderen Seite erreicht */
+        else if (side === 0 && ((cur < 0 && off < -cor) || (cur > 0 && off > cor))) sw = true;
+        else if (side === 2 && t - last > 50) { wind(W, e, n, t - 30, o2); var lag = ad(o2.dir, o.dir), mine = Math.abs(ad((cur < 0 ? cl : cr) + lag, rb)), oth = Math.abs(ad((cur < 0 ? cr : cl) + lag, rb));      /* die Crew merkt einen Dreher erst nach etwa einer halben Minute */ if (oth < mine - 6 && Math.abs(off) < 0.42 * D) sw = true; if ((cur < 0 && off < -0.42 * D) || (cur > 0 && off > 0.42 * D)) sw = true; }
+        if (sw) { cur = -cur; man++; t += cone === 1 ? 5 : 3; last = t; }
+        crs = cur < 0 ? cl : cr; v = cone === 1 ? A2.upV : A2.dnV; }
+      var st = Math.min(v * MS * dt, dist), ne = e + Math.sin(crs * D2R) * st, nn = n + Math.cos(crs * D2R) * st;
+      if (L.shoreDist(ne, nn) < 35 && dist > 80) { if (++stuck > 6) break; cur = -cur; man++; t += 5; last = t; continue; }
+      e = ne; n = nn; t += st / Math.max(0.3, v * MS); if (path && guard % 3 === 0) path.push(e, n);
+    }
+    if (path) path.push(B.e, B.n);
+    return { t: t - t0, man: man, path: path, kn: wn ? wsum / wn : 0 };
+  }
+
+  /* S: Einstellungen (wdir, wind, lkShift, lkGust, lkTherm), cs: Bahn (Lake.course), o: { id, n: Verläufe, turn: erwartete Drehung in Grad je Stunde } */
+  ST.run = function (S, cs, o) {
+    o = o || {}; var id = o.id || 'maverick', N = o.n || 30, th = S.lkTherm || 0, F = L.field(S.wdir, th, S.wind), R = rng(7919 + Math.round(S.wdir) * 13 + Math.round(S.wind) * 101 + th * 7), legs = [], pts = [cs.ctr].concat(cs.seq.map(function (q) { return q.m; }), [cs.ctr]), m, i;
+    var base = Math.max(2, S.lkShift || 0), ga = [0.05, 0.11, 0.18][S.lkGust || 0] + 0.03 * th, turn = (o.turn != null ? o.turn : S.lkTurn || 0) / 3600, cx = Math.sin(S.wdir * D2R), cy = Math.cos(S.wdir * D2R);
+    function member(k) { var e = k < 0;      /* k < 0: der erwartete Verlauf ohne Pendeln, für den gezeichneten Weg */
+      return { F: F, deg: S.wdir, kn: S.wind, cx: cx, cy: cy, fs: e ? 1 : 0.4 + 1.2 * R(), amp: e ? 0 : base * (0.5 + R()), per: (th ? 300 : 220) * (0.7 + 0.9 * R()), ph: 6.2832 * R(), ph2: 6.2832 * R(), turn: e ? turn : turn + (R() - 0.5) * 2 * (5 + 3 * th) / 1200, ga: e ? 0 : ga * (0.6 + 0.8 * R()), gp: 90 + 160 * R(), gph: 6.2832 * R(), veer: e ? 0 : (th ? 3 + 4 * th : 2) * (0.5 + R()) }; }
+    var mem = []; for (m = 0; m < N; m++) mem.push(member(m)); var exp = member(-1), t0 = 0;
+    for (i = 0; i < pts.length - 1; i++) { var A = pts[i], B = pts[i + 1], twa = Math.abs(ad(brg(B.e - A.e, B.n - A.n), S.wdir)), A2 = L.angles(id, S.wind), free = twa >= A2.upC + 4 && twa <= A2.dnC - 4, lg = { i: i, to: i < cs.seq.length ? cs.seq[i].name : 'Ziel', twa: twa, kind: twa < 70 ? 'Kreuz' : twa > 130 ? 'Vorwind' : 'Raum', free: free };
+      if (free) { var d0 = sail(id, A, B, 0, exp, t0, true); lg.t = d0.t; lg.path = d0.path; t0 += d0.t; legs.push(lg); continue; }
+      var T = { L: [], R: [], D: [] }, win = { L: 0, M: 0, R: 0 }, lr = 0;
+      for (m = 0; m < N; m++) { var a = sail(id, A, B, -1, mem[m], t0).t, c = sail(id, A, B, 1, mem[m], t0).t, d = sail(id, A, B, 2, mem[m], t0).t; T.L.push(a); T.R.push(c); T.D.push(d); win[a <= d && a <= c ? 'L' : c <= d ? 'R' : 'M']++; if (a < c) lr++; }
+      var mean = function (x) { return x.reduce(function (p, q) { return p + q; }, 0) / x.length; }, tl = mean(T.L), tr = mean(T.R), td = mean(T.D), tm = td;
+      var eL = sail(id, A, B, -1, exp, t0, true), eM = sail(id, A, B, 0, exp, t0, true), eR = sail(id, A, B, 1, exp, t0, true), side = tl <= tr ? 'L' : 'R', ts = Math.min(tl, tr), pS = (side === 'L' ? lr : N - lr) / N, sd = 0;
+      for (m = 0; m < N; m++) if ((side === 'L' ? T.L[m] : T.R[m]) < T.D[m]) sd++;
+      lg.tL = tl; lg.tR = tr; lg.tD = td; lg.win = win; lg.n = N; lg.side = side; lg.gain = Math.abs(tl - tr); lg.p = pS; lg.knL = eL.kn; lg.knR = eR.kn; lg.eL = eL.t; lg.eR = eR.t;
+      /* klar für eine Seite nur, wenn sie die andere Seite und das Wenden auf Dreher in der Mehrzahl der Verläufe schlägt */
+      lg.rec = ts < td - 4 && sd / N >= 0.6 && lg.gain >= 8 && pS >= 0.6 ? side : td < ts - 4 && 1 - sd / N >= 0.55 ? 'M' : '?';
+      lg.pRec = lg.rec === 'M' ? 1 - sd / N : lg.rec === '?' ? 0 : sd / N; lg.vs = Math.abs(ts - td); lg.lean = lg.gain >= 6 && pS >= 0.58 ? side : '';
+      lg.path = (lg.rec === 'L' ? eL : lg.rec === 'R' ? eR : lg.lean === 'L' ? eL : lg.lean === 'R' ? eR : eM).path; lg.t = Math.min(tl, td, tr);
+      t0 += tm; legs.push(lg); }
+    return { legs: legs, total: t0, block: F.block, cont: F.cont, th: th };
+  };
+  /* Empfehlung in Worten */
+  ST.text = function (lg) {
+    if (lg.free) return 'direkter Kurs, keine Seitenwahl';
+    var sn = function (x) { return x === 'L' ? 'links' : 'rechts'; }, dk = (lg.side === 'L' ? lg.knL - lg.knR : lg.knR - lg.knL), why = dk > 0.15 ? 'dort ' + dk.toFixed(1).replace('.', ',') + ' kn mehr Wind' : 'kürzerer Weg durch Windrichtung und Drehung', pc = function (x) { return Math.round(x * 100) + ' %'; };
+    if (lg.rec === 'L' || lg.rec === 'R') return '<b>' + sn(lg.rec) + '</b>: im Mittel ' + Math.round(lg.gain) + ' s schneller als ' + sn(lg.rec === 'L' ? 'R' : 'L') + ' und ' + Math.round(lg.vs) + ' s schneller als die Mitte, in ' + pc(lg.pRec) + ' der Verläufe vorn (' + why + ')';
+    if (lg.rec === 'M') return '<b>Mitte, auf Dreher wenden</b>: im Mittel ' + Math.round(lg.vs) + ' s schneller als die beste Seite, in ' + pc(lg.pRec) + ' der Verläufe vorn' + (lg.lean ? '. Im Zweifel eher ' + sn(lg.lean) + ' (' + Math.round(lg.gain) + ' s vor ' + sn(lg.lean === 'L' ? 'R' : 'L') + ')' : '');
+    return '<b>offen</b>: links, rechts und Mitte liegen im Mittel höchstens ' + Math.round(Math.max(lg.gain, lg.vs)) + ' s auseinander' + (lg.lean ? ', leichte Neigung nach ' + sn(lg.lean) : '');
+  };
+  JS.Strat = ST;
 })();
 
 /* ================= Rumpfformen: Spanten für Hydrostatik und 3D-Modell, je Boot aus einem Datensatz ================= */
@@ -1948,7 +2063,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 
   /* cfg: { id, gen, rng, run, S: { wind, wdir, lkL, lkR, lkE, lkB, lkShift, lkGust, gust } } */
   function RaceSim(cfg) {
-    var S = this.S = cfg.S, id = this.id = cfg.id; this.run = cfg.run || 0; L.setWind(S.wdir);
+    var S = this.S = cfg.S, id = this.id = cfg.id; this.run = cfg.run || 0; L.S = S; L.setWind(S.wdir);
     var ss = L.seaState(S.wind, 0, 0), sea = this.sea = new JS.Sea(); sea.build({ hs: ss.hs, tp: ss.tp, dir: 0, swH: 0, swT: 9, swDir: 0, depth: 3, current: 0, seed: 7 });
     var H = this.H = JS.Hulls[id], b = this.b = new JS.Boat(sea, H); if (cfg.rng) b.rng = cfg.rng;
     b.wind.on = S.gust !== false; b.wind.kn = S.wind; b.mode = 'sail'; b.helm = 'hand'; b.player = false; b.reefSet = H.par.noReef ? 0 : -1; b.inp.gen = H.par.gen ? (cfg.gen || 'auto') : 'off';
@@ -2050,7 +2165,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 
   RaceSim.prototype.step = function () {
     var b = this.b, S = this.S, t = b.t, p = b.pos;
-    if (t >= this.leeT) { this.leeT = t + 0.5; L.toGeo(p[0], p[2], this.g); this.lee = L.lee(this.g[0], this.g[1]); this.sd = L.shoreDist(this.g[0], this.g[1]); this.dep = L.depthAt(this.sd); }
+    if (t >= this.leeT) { this.leeT = t + 0.5; L.toGeo(p[0], p[2], this.g); this.lee = L.lee(this.g[0], this.g[1], this.o); this.sd = L.shoreDist(this.g[0], this.g[1]); this.dep = L.depthAt(this.sd); }
     this.o.lee = this.lee; L.windAt(p[0], p[2], t + this.off, S, this.o, t + this.off); b.wind.kn = S.wind * this.o.f; b.wind.dir = this.o.d;
     if (t >= this.tick) { this.tick = t + 0.25; this.tactic(0.25); this.detect(0.25); }
     b.step(DT);
@@ -4443,10 +4558,10 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   var S = { wind: 14, couple: true, hs: 0.8, tp: 4.0, depth: 25, current: 0, swH: 0, swT: 9, swDir: -40, gust: true,
     course: 50, mode: 'sail', throttle: 70, helm: 'hand', reef: -1, view: 'orbit', pause: false,
     play: 'sim', aTrim: 'crew', aReef: 'crew', keyMode: 'boat', spring: true, len: 'k', laps: 1, pre: 60, seenKeys: false, notice: 0, gfx: 'auto', fleet: 'jantje', lead: 'jantje', bA: '', bB: '', genJ: 'off', genM: 'auto',
-    warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSeq: '', lkLaid: null, naRef: null, pgDate: '', pgTime: '18:00', lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
+    warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSeq: '', lkLaid: null, lkTurn: 0, naRef: null, pgDate: '', pgTime: '18:00', lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
   try { var sv = JSON.parse(localStorage.getItem('jantje-seegang') || 'null'); if (sv) for (var k in S) if (sv[k] !== undefined && typeof sv[k] === typeof S[k]) S[k] = sv[k]; } catch (e) {}
   S.pause = false; S.warp = 1; S.lkSide = 'bb';
-  var LK = S.rev === 'zm' ? JS.Lake : null; if (LK) { LK.setWind(S.wdir); document.body.classList.add('lake'); }      // zweites Revier: Zwischenahner Meer
+  var LK = S.rev === 'zm' ? JS.Lake : null; if (LK) { LK.S = S; LK.setWind(S.wdir); document.body.classList.add('lake'); }      // zweites Revier: Zwischenahner Meer
   function save() { try { localStorage.setItem('jantje-seegang', JSON.stringify(S)); } catch (e) {} }
 
   /* ---------- Physik ---------- */
@@ -4705,7 +4820,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   function lakeStep(dt) {
     LK.adv(dt, S.wind * KN);
     LK.toGeo(boat.pos[0], boat.pos[2], lk.g); var e = lk.g[0], n = lk.g[1];
-    lk.t -= dt; if (lk.t <= 0) { lk.t = 0.4; lk.lee = LK.lee(e, n); lk.sd = LK.shoreDist(e, n); lk.dep = LK.depthAt(lk.sd);
+    lk.t -= dt; if (lk.t <= 0) { lk.t = 0.4; lk.lee = LK.lee(e, n, lk.o); lk.sd = LK.shoreDist(e, n); lk.dep = LK.depthAt(lk.sd);
       if (boat2) { LK.toGeo(boat2.pos[0], boat2.pos[2], lk.w); lk.lee2 = LK.lee(lk.w[0], lk.w[1]); }
       $('lkNow').textContent = 'Am Boot gerade: ' + Math.round(boat.wind.kn) + ' kn aus ' + deg3(S.wdir + lk.o.d) + ' (Dreher ' + (lk.o.sh >= 0 ? '+' : '−') + Math.round(Math.abs(lk.o.sh)) + '°)' + (lk.lee < 0.97 ? ', ' + Math.round((1 - lk.lee) * 100) + ' % Abdeckung vom Luvufer' : '') + ' · Wassertiefe ' + fmt(lk.dep, 1) + ' m';
       shore(e, n); }
@@ -4881,6 +4996,16 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     R.legs.forEach(function (l, k) { h += '<tr data-leg="' + k + '"' + (k === NA.hi ? ' class="hi"' : '') + '><td>' + naLegName(l, k) + '</td><td>' + TR.dur(l.time) + '</td><td>' + (l.soll === l.soll ? TR.dur(l.soll) : '–') + '</td><td>' + deg3(l.wd) + ' ' + fmt(l.kn, 0) + ' kn</td><td>' + fmt(l.v, 1) + ' kn</td><td>' + (l.pol === l.pol ? Math.round(l.pol * 100) : '–') + '</td><td>' + Math.round(l.sail) + ' m' + (l.sail / l.ideal > 1.04 ? ' <small>+' + Math.round((l.sail / l.ideal - 1) * 100) + ' %</small>' : '') + '</td><td>' + ((l.w ? l.w + ' W ' : '') + (l.h ? l.h + ' H' : '') || '–') + '</td></tr>'; });
     h += '<tr class="sum"><td>Gesamt</td><td>' + TR.dur(R.time) + '</td><td>' + TR.dur(s.soll) + '</td><td></td><td>' + fmt(s.sail / Math.max(1, R.time) * 1.94384, 1) + ' kn</td><td></td><td>' + Math.round(s.sail) + ' m</td><td>' + s.tacks + ' W ' + s.gybes + ' H</td></tr></table>';
     $('naLegs').innerHTML = h;
+    /* Strategie-Rechner auf derselben Bahn mit dem Wind aus dem Track */
+    var Sm = [], thW = wx ? (wx.cloud < 45 && wx.rad > 200 ? (wx.rad > 330 ? 2 : 1) : 0) : 0;
+    try { var S2 = { wdir: R.wdir, wind: Math.max(4, R.wkn), lkTherm: thW, lkShift: Math.max(3, Math.min(20, (R.wdHi - R.wdLo) / 2)), lkGust: 1, lkB: 'F', lkSeq: R.seq, lkLaid: {}, lkTurn: R.time > 600 ? R.wdTrend / (0.75 * R.time / 3600) : 0 };
+      (R.laid || []).forEach(function (m) { S2.lkLaid[m.id] = [m.e, m.n]; });
+      var cs2 = JS.Lake.course(S2), SR = JS.Strat.run(S2, cs2, { id: 'maverick' });
+      if (SR.legs.length === R.legs.length) SR.legs.forEach(function (l, k) { if (l.free) return; var rl = R.legs[k], mine = rl.left > 0.58 ? 'links' : rl.left < 0.42 ? 'rechts' : 'durch die Mitte', want = l.rec === 'L' ? 'links' : l.rec === 'R' ? 'rechts' : l.rec === 'M' ? 'durch die Mitte' : '';
+        Sm.push('<b>' + (k + 1) + '. Schenkel:</b> ' + JS.Strat.text(l).replace(/<\/?b>/g, '') + '. Ihr seid ' + mine + ' gesegelt (' + Math.round(Math.max(rl.left, 1 - rl.left) * 100) + ' % ' + (rl.left >= 0.5 ? 'links' : 'rechts') + ' der Linie)' + (want && want !== mine ? ', das Modell hätte ' + want + ' gewählt.' : want ? ', wie das Modell.' : '.')); });
+      Sm.push('<small>Gerechnet mit dem Wind aus eurem Track, auch mit seiner Drehung über das Rennen' + (thW ? ', und mit Thermik laut Wetterdienst' : '') + '. Das Windfeld über dem See ist ein Modell: Der Windschatten ist an euren Tracks ausgerichtet, Randstreifen und Seemitte sind Annahmen.</small>');
+    } catch (e) { if (window.console) console.warn(e); Sm = ['Die Strategie ließ sich für diese Bahn nicht rechnen.']; }
+    $('naStrat').innerHTML = Sm.map(function (x) { return '<li>' + x + '</li>'; }).join('');
     /* Ergebnis */
     var Rk = [];
     if (rk) { var mine = rk.official || R.time; Rk.push('Platz ' + rk.offRank + ' von ' + rk.n + ' nach berechneter Zeit: gesegelt ' + TR.dur(mine) + ', mit Yardstick ' + rk.ys + ' sind das ' + TR.dur(rk.corr) + '.');
@@ -4980,7 +5105,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     var th = 0, why; if (m.rad >= 330 && m.cloud < 55) th = 2; else if (m.rad >= 130 && m.cloud < 85) th = 1; if (th && m.kn > 14) th--; if (th === 2 && wT === wT && m.temp - wT < 2) th = 1;
     why = Math.round(m.rad) + ' W/m² Sonne, ' + Math.round(m.cloud) + ' % Wolken, Luft ' + fmt(m.temp, 0) + ' °C' + (wT === wT ? ', Wasser ' + fmt(wT, 0) + ' °C' + (tw > 0 ? '' : ' (geschätzt)') : '');
     var kLake = light ? 1.6 : 1.15, knLake = m.kn * kLake, gl = gf > 2.1 ? 2 : gf > 1.6 ? 1 : 0, sh = Math.max(4, Math.min(20, Math.round(Math.abs(turn) / 2 + (th ? 4 + 3 * th : 3) + (gl ? 2 * gl : 0))));
-    PG.sum = { wdir: n360(Math.round(m.dir / 5) * 5), wind: Math.max(3, Math.round(knLake)), gust: gl, therm: th, shift: sh };
+    PG.sum = { wdir: n360(Math.round(m.dir / 5) * 5), wind: Math.max(3, Math.round(knLake)), gust: gl, therm: th, shift: sh, turn: Math.abs(turn) >= 4 ? Math.round(turn * 60 / 70) : 0 };
     h += '<div class="natiles"><div><span>Wind zur Startzeit</span><b>' + deg3(a.dir) + ' · ' + fmt(a.kn, 0) + ' kn</b><small>' + WN16[Math.round(a.dir / 22.5) % 16] + ', Böen ' + fmt(a.gust, 0) + ' kn</small></div>';
     h += '<div><span>70 Minuten später</span><b>' + deg3(b.dir) + ' · ' + fmt(b.kn, 0) + ' kn</b><small>' + (Math.abs(turn) < 5 ? 'Richtung bleibt' : (turn > 0 ? 'rechts' : 'links') + 'drehend um ' + Math.round(Math.abs(turn)) + '°') + '</small></div>';
     h += '<div><span>Thermik</span><b>' + ['kaum', 'mäßig', 'kräftig'][th] + '</b><small>' + why + '</small></div>';
@@ -4997,7 +5122,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     h += '<ul>' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
     h += '<div class="nafix"><button type="button" class="btn go" id="pgUse">In die Simulation übernehmen</button></div><p class="hint">Setzt Wind ' + deg3(PG.sum.wdir) + ' mit ' + PG.sum.wind + ' kn, Böen, Thermik und Dreher. Die Simulation segelt dann die Bahn bei diesen Bedingungen. Quelle: Open-Meteo, Modell ICON des Deutschen Wetterdienstes; Stand der Vorhersage beim Abruf.</p>';
     $('pgOut').innerHTML = h;
-    $('pgUse').addEventListener('click', function () { var q = PG.sum; S.rev = 'zm'; S.play = 'sim'; S.wdir = q.wdir; S.wind = q.wind; S.lkGust = q.gust; S.lkTherm = q.therm; S.lkShift = q.shift; S.bA = 'maverick'; if (S.lkB === 'F') S.lkB = 'DS'; save(); setTimeout(function () { location.reload(); }, 120); });
+    $('pgUse').addEventListener('click', function () { var q = PG.sum; S.rev = 'zm'; S.play = 'sim'; S.wdir = q.wdir; S.wind = q.wind; S.lkGust = q.gust; S.lkTherm = q.therm; S.lkShift = q.shift; S.lkTurn = q.turn; S.bA = 'maverick'; if (S.lkB === 'F') S.lkB = 'DS'; save(); setTimeout(function () { location.reload(); }, 120); });
   }
   if ($('pgLoad')) {
     $('pgDate').value = S.pgDate || pgIso(new Date()); $('pgTime').value = S.pgTime || '18:00';
@@ -5103,7 +5228,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   var WN = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
   function lakeUi() {
     lkCs = LK.course(S); var cv = $('lkChart'), h = '', i, a = lkCs.auto; document.body.classList.toggle('freeb', S.lkB === 'F');
-    LK.chart(cv.getContext('2d'), cv.width, cv.height, { cs: lkCs });
+    LK.chart(cv.getContext('2d'), cv.width, cv.height, { cs: lkCs }); clearTimeout(lakeUi.tm); lakeUi.tm = setTimeout(stratUi, 280);
     $('lkL').options[0].textContent = 'Automatisch: ' + (a.L.laid ? 'zwischen ' + a.L.id.replace('/', ' und ') + ' gelegt' : 'Tonne ' + a.L.id);
     $('lkR').options[0].textContent = 'Automatisch: Tonne ' + a.R.id; $('lkE').options[0].textContent = 'Automatisch: Tonne ' + a.E.id;
     var es = LK.estimate(lkCs, HH.id, S.wind), es2 = boat2 ? LK.estimate(lkCs, boat2.H.id, S.wind) : null, mn = function (s) { return s > 5e4 ? '–' : s < 90 ? Math.round(s / 5) * 5 + ' s' : Math.round(s / 60) + ' min'; };
@@ -5112,9 +5237,22 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     var ss = LK.seaState(S.wind, 0, 0);
     $('lkSum').textContent = (es ? 'Geschätzte Segelzeit bei ' + Math.round(S.wind) + ' kn: ' + HH.name + ' etwa ' + mn(es.total) + (es2 ? ', ' + boat2.H.name + ' etwa ' + mn(es2.total) : '') + ' (gleichmäßiger Wind, ohne Dreher und Böen). ' : '') + 'Bahnlänge ' + fmt(lkCs.total / 1852, 2) + ' sm (' + Math.round(lkCs.total / 10) * 10 + ' m). Start und Ziel über die 70-m-Linie zwischen Prahm und oranger Tonne, quer zum Wind. Welle am Prahm bei ' + Math.round(S.wind) + ' kn: etwa ' + fmt(ss.hs, 2) + ' m, alle ' + fmt(ss.tp, 1) + ' s (Anlauf ' + Math.round(ss.fetch / 10) * 10 + ' m).';
   }
+  /* Strategie: je Kreuz und Vorwindschenkel links, rechts oder Mitte, mit Gewinn und Trefferquote über 30 Windverläufe */
+  function stratUi() {
+    if (!LK || !lkCs || !JS.Strat) return; var R, cv = $('lkChart'), h = '', nt = [];
+    try { R = JS.Strat.run(S, lkCs, { id: HH.id }); } catch (e) { if (window.console) console.warn(e); $('lkStrat').innerHTML = ''; return; }
+    R.legs.forEach(function (l) { if (l.free) return; h += '<li><span>' + (l.i + 1) + '. ' + l.kind + ' ' + (l.to === 'Ziel' ? 'ins Ziel' : 'zur ' + l.to) + '</span><span>' + JS.Strat.text(l) + '</span></li>'; });
+    $('lkStrat').innerHTML = h || '<li><span>Keine Kreuz und kein Vorwindschenkel auf dieser Bahn.</span></li>';
+    if (S.lkTurn) nt.push('Aus der Prognose: Der Wind dreht über das Rennen etwa ' + Math.abs(Math.round(S.lkTurn)) + '° je Stunde nach ' + (S.lkTurn > 0 ? 'rechts' : 'links') + '.');
+    if (S.lkTherm) nt.push('Thermik: In den Böen dreht der Wind nach rechts. In der Bö segelt der Bug mit Wind von Steuerbord höher, im Loch der andere.');
+    nt.push(R.cont < 0.35 ? 'Wind aus westlichen Richtungen: Das Luvufer ist hoch und dicht (Sperrwirkung ' + fmt(R.block, 1) + '). Die Ufer prägen das Windbild, in Ufernähe laufen Streifen mit mehr Wind.' : R.cont > 0.65 ? 'Wind aus östlichen Richtungen: Das Luvufer ist offener (Sperrwirkung ' + fmt(R.block, 1) + '). Der Wind kommt freier aufs Wasser, am meisten in der Seemitte.' : 'Sperrwirkung des Luvufers bei dieser Richtung: ' + fmt(R.block, 1) + '.');
+    nt.push('Gerechnet über 30 mögliche Windverläufe auf der Polare. Gestrichelt in der Karte: der empfohlene Weg. Dunkel: weniger Wind, hell: mehr. Das ist eine Wette nach Wahrscheinlichkeit, keine Vorhersage einzelner Böen.');
+    $('lkStratNote').textContent = nt.join(' ');
+    LK.chart(cv.getContext('2d'), cv.width, cv.height, { cs: lkCs, routes: R.legs.filter(function (l) { return !l.free && l.path; }).map(function (l) { return { p: l.path, col: l.rec === 'L' || l.rec === 'R' ? '#57d38c' : l.rec === 'M' ? '#f3c64c' : 'rgba(255,255,255,0.55)' }; }) });
+  }
   function courseChanged() { if (AN.on) { lakeUi(); anQueue(); return; } if (game.g.state === 'pre' || game.g.state === 'racing') game.abort(); lk.tn = 0; lakeUi(); raceUi(); }
   if (LK) {
-    bindRange('wdir', 'wdir', function (v) { return deg3(v) + ' · ' + WN[Math.round(v / 22.5) % 16]; }, function () {
+    bindRange('wdir', 'wdir', function (v) { return deg3(v) + ' · ' + WN[Math.round(v / 22.5) % 16]; }, function () { S.lkTurn = 0;
       var g0 = LK.toGeo(boat.pos[0], boat.pos[2], [0, 0]), g1 = boat2 ? LK.toGeo(boat2.pos[0], boat2.pos[2], [0, 0]) : null;      // die Boote bleiben, wo sie auf dem See sind
       LK.setWind(S.wdir); LK.toWorld(g0[0], g0[1], lk.w); boat.pos[0] = lk.w[0]; boat.pos[2] = lk.w[1]; if (g1) { LK.toWorld(g1[0], g1[1], lk.w); boat2.pos[0] = lk.w[0]; boat2.pos[2] = lk.w[1]; }
       pox = boat.pos[0]; poz = boat.pos[2]; lk.t = 0; courseChanged(); queueSea(); });
