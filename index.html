@@ -87,6 +87,30 @@ button { cursor: pointer; }
 .act:active { background: var(--amber); color: #1a1205; }
 .crew { margin: 0; padding: 7px 10px; border-radius: 8px; background: var(--glass-2); border-left: 3px solid var(--stbd); }
 .crew.warn { border-left-color: var(--port); color: #ffd9d9; }
+/* ---------- Nachanalyse gesegelter Wettfahrten ---------- */
+.nacard { max-width: 860px; gap: 14px; }
+.nahead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.nahead p { margin: 2px 0 0; }
+.natiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.natiles div { background: var(--glass-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; min-width: 0; }
+.natiles b { display: block; font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+.natiles span { display: block; font-family: var(--display); font-weight: 600; font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-dim); }
+.natiles small { display: block; color: var(--ink-dim); font-size: 12.5px; }
+.nacard h3 { margin: 6px 0 0; font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: 0.02em; }
+.nacard ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; color: var(--ink); max-width: 72ch; }
+.nacard ul small, .nacard p small { color: var(--ink-dim); }
+#naMap { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #0b1820; touch-action: manipulation; }
+.nakey { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-dim); }
+.nakey i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.nawrap { overflow-x: auto; min-width: 0; }
+.nawrap .res tr[data-leg] { cursor: pointer; } .nawrap .res tr.hi td { color: var(--amber); }
+.nafix { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.nafix label { display: grid; gap: 3px; font-size: 13px; color: var(--ink-dim); min-width: 0; }
+.nafix input { background: var(--glass-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--ink); font: inherit; min-width: 0; }
+.nafix input[type=text] { width: 22ch; max-width: 100%; }
+.filebtn { cursor: pointer; text-align: center; position: relative; display: block; } .filebtn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .filebtn:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
+#lkSeqF input { width: 100%; box-sizing: border-box; background: var(--glass-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--ink); font: inherit; }
+body:not(.freeb) .freeonly, body.freeb .nofree { display: none !important; }
 /* ---------- Spiel: zweite Instrumentenreihe, Cockpit (Windanzeige, Schoten, Ruder), Kurskarte ---------- */
 body:not(.game) .gameonly, body.game .simonly, body:not(.race) .raceonly, body.lake .seaonly, body:not(.lake) .lakeonly, body:not(.game):not(.lake) .gamean, body:not(.lake) .anonly, body.game .anonly, body.lake:not(.game) .noan { display: none !important; }
 .xport { align-self: stretch; display: grid; gap: 7px; background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 8px 9px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); min-width: 0; }
@@ -257,6 +281,29 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     <button type="button" class="btn go" id="noticeOk">Verstanden</button>
   </div>
 </div>
+<div class="modal" id="na" hidden>
+  <div class="card nacard" role="dialog" aria-modal="true" aria-labelledby="naH">
+    <div class="nahead"><div><h2 id="naH">Nachanalyse</h2><p id="naSub"></p></div><button type="button" class="btn" id="naClose">Schließen</button></div>
+    <div class="natiles" id="naTiles"></div>
+    <canvas id="naMap" width="1200" height="1000" role="img" aria-label="Karte mit dem gesegelten Track, den gerundeten Tonnen und den Manövern"></canvas>
+    <div class="nakey"><span><i style="background:#57d38c"></i>nah an der Polare</span><span><i style="background:#f3c64c"></i>80 bis 93 %</span><span><i style="background:#ff6b5e"></i>unter 80 %</span><span>○ Wende</span><span>◇ Halse</span><span>Zahlen: Schenkel</span></div>
+    <h3>Wo die Zeit liegt</h3>
+    <ul id="naWhere"></ul>
+    <h3>Wind</h3>
+    <ul id="naWind"></ul>
+    <h3>Schenkel</h3>
+    <div class="nawrap" id="naLegs"></div>
+    <h3>Ergebnis</h3>
+    <ul id="naRank"></ul>
+    <h3>Erkennung prüfen</h3>
+    <p>Start, Ziel und Bahn sind aus dem Track gelesen. Stimmt etwas nicht, hier ändern.</p>
+    <div class="nafix"><label>Startsignal<input type="time" id="naStart" step="1"></label><label>Bahn (Tonnen in der Reihenfolge)<input type="text" id="naSeq" autocomplete="off" spellcheck="false"></label><button type="button" class="btn" id="naRedo">Neu auswerten</button></div>
+    <p id="naWarn"></p>
+    <div class="nafix"><button type="button" class="btn go" id="naSim">Bahn und Wind in die Simulation übernehmen</button></div>
+    <p><small>Die Simulation segelt dann dieselbe Bahn bei dem Wind aus dem Track. In der Auswertung stehen ihre Zeiten neben euren.</small></p>
+    <p><small id="naSrc"></small></p>
+  </div>
+</div>
 <div class="modal" id="keys" hidden>
   <div class="card" role="dialog" aria-labelledby="keysH">
     <h2 id="keysH">So segelst du die Jantje</h2>
@@ -320,12 +367,20 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     <section class="lakeonly">
       <h2>Bahn</h2>
       <canvas id="lkChart" width="560" height="600" role="img" aria-label="Karte des Zwischenahner Meers mit den acht Tonnen, dem Prahm und der gewählten Bahn; Norden ist oben"></canvas>
-      <div class="field"><span>Luvtonne</span><select id="lkL" aria-label="Luvtonne"></select></div>
-      <div class="field"><span>Raumtonne</span><select id="lkR" aria-label="Raumtonne"></select></div>
-      <div class="field"><span>Leetonne</span><select id="lkE" aria-label="Leetonne"></select></div>
-      <div class="field"><span>Bahn</span><div class="seg" id="lkB" role="group" aria-label="Bahn"><button type="button" data-v="D">Dreieck</button><button type="button" data-v="DS">+ Schleife</button><button type="button" data-v="DSD">+ 2. Dreieck</button></div></div>
+      <div class="field nofree"><span>Luvtonne</span><select id="lkL" aria-label="Luvtonne"></select></div>
+      <div class="field nofree"><span>Raumtonne</span><select id="lkR" aria-label="Raumtonne"></select></div>
+      <div class="field nofree"><span>Leetonne</span><select id="lkE" aria-label="Leetonne"></select></div>
+      <div class="field"><span>Bahn</span><div class="seg" id="lkB" role="group" aria-label="Bahn"><button type="button" data-v="D">Dreieck</button><button type="button" data-v="DS">+ Schleife</button><button type="button" data-v="DSD">+ 2. Dreieck</button><button type="button" data-v="F">Frei</button></div></div>
+      <div class="field freeonly" id="lkSeqF"><span>Tonnen in der Reihenfolge</span><input type="text" id="lkSeq" inputmode="text" autocomplete="off" spellcheck="false" placeholder="z. B. 4-2-8-4-8" aria-label="Tonnenfolge der freien Bahn"></div>
+      <p class="hint freeonly">Die Nummern der Tonnen, wie sie am Prahm angezeigt werden, mit Bindestrich. Eine zwischen zwei Tonnen gelegte Tonne schreibst du als „6/7“. Ziel ist immer der Prahm.</p>
       <ol class="legs" id="lkLegs"></ol>
       <p class="hint" id="lkSum"></p>
+    </section>
+    <section class="lakeonly">
+      <h2>Nachanalyse</h2>
+      <p class="hint">Eine gesegelte Wettfahrt auswerten: GPX-Track laden, zum Beispiel aus Waterspeed. Erkannt werden Start, Bahn, Wind, Wenden und Halsen. Dazu kommen Ergebnisliste und Wetterdienst, soweit sie vorliegen. Der Track bleibt auf diesem Gerät.</p>
+      <label class="btn filebtn">GPX-Datei wählen<input type="file" id="naFile" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
+      <p class="hint" id="naState"></p>
     </section>
     <section class="anonly">
       <h2>Auswertung</h2>
@@ -864,17 +919,26 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   var ROLE = { L: 'Luvtonne', R: 'Raumtonne', E: 'Leetonne' }, SEQ = { D: 'LRE', DS: 'LRELE', DSD: 'LRELELRE' };
   function label(m) { return m.laid ? m.id + ' (gelegt)' : m.id; }
   Lake.label = label;
+  /* freie Bahn: „4-2-8-4-8", gelegte Tonnen zwischen zwei festen als „6/7" oder als „L" mit Ort aus laid = { L: [Ost, Nord] } */
+  Lake.parseSeq = function (txt, laid) { if (!txt) return null; var ids = String(txt).match(/L\d?|\d(?:\/\d)?/g), out = [], i, m; if (!ids) return null;
+    for (i = 0; i < ids.length; i++) { m = this.byId(ids[i]); if (!m && laid && laid[ids[i]]) { var q = laid[ids[i]]; m = this._lm = this._lm || {}; m = this._lm[ids[i] + q[0] + '/' + q[1]] = this._lm[ids[i] + q[0] + '/' + q[1]] || { id: ids[i], e: +q[0], n: +q[1], brg: brg(+q[0], +q[1]), dist: Math.hypot(+q[0], +q[1]), laid: true, pos: true }; }
+      if (!m || (out.length && out[out.length - 1] === m)) continue; out.push(m); } return out.length ? out : null; };
   Lake.course = function (S) {
     var th = S.wdir, stb = false, aL = near(ALL, th, []), luv = (S.lkL !== 'auto' && this.byId(S.lkL)) || aL;
     var aE = near(MARKS, luv.brg + 180, [luv]), lee = (S.lkE !== 'auto' && this.byId(S.lkE)) || aE;
     var aR = near(MARKS, luv.brg + (stb ? 90 : -90), [luv, lee]), raum = (S.lkR !== 'auto' && this.byId(S.lkR)) || aR;
     var pin = { e: -LINE * Math.cos(th * D2R), n: LINE * Math.sin(th * D2R) }, ctr = { e: pin.e / 2, n: pin.n / 2 };      // Linie quer zum Wind; die Tonne liegt links, wenn man nach Luv schaut
-    var by = { L: luv, R: raum, E: lee }, pt = SEQ[S.lkB] || SEQ.DS, seq = [], legs = [], i, a = ctr, total = 0;
-    for (i = 0; i < pt.length; i++) seq.push({ m: by[pt[i]], role: ROLE[pt[i]], name: ROLE[pt[i]] + ' ' + by[pt[i]].id });
+    var by = { L: luv, R: raum, E: lee }, pt = SEQ[S.lkB] || SEQ.DS, seq = [], legs = [], i, a = ctr, total = 0, free = S.lkB === 'F' ? this.parseSeq(S.lkSeq, S.lkLaid) : null;
+    if (free) { luv = free[0]; lee = raum = null;                                /* freie Bahn: Tonnen in der gesegelten Reihenfolge, z. B. „4-2-8-4-8" */
+      for (i = 0; i < free.length; i++) { var pv = i ? free[i - 1] : ctr, nx = i < free.length - 1 ? free[i + 1] : ctr, tw = adiff(brg(free[i].e - pv.e, free[i].n - pv.n), th), tn = adiff(brg(nx.e - free[i].e, nx.n - free[i].n), th), rl = tw < 70 ? 'Luvtonne' : tn < 70 ? 'Leetonne' : 'Raumtonne';
+        if (rl === 'Leetonne' && !lee) lee = free[i]; if (rl === 'Raumtonne' && !raum) raum = free[i]; seq.push({ m: free[i], role: rl, name: rl + ' ' + free[i].id }); }
+      lee = lee || free[free.length - 1]; raum = raum || lee; }
+    else for (i = 0; i < pt.length; i++) seq.push({ m: by[pt[i]], role: ROLE[pt[i]], name: ROLE[pt[i]] + ' ' + by[pt[i]].id });
     for (i = 0; i <= seq.length; i++) { var b = i < seq.length ? seq[i].m : ctr, de = b.e - a.e, dn = b.n - a.n, d = Math.hypot(de, dn), bb = brg(de, dn);
       legs.push({ to: i < seq.length ? seq[i].name : 'Ziel am Prahm', dist: d, brg: bb, twa: adiff(bb, th) }); total += d; a = b; }
-    return { th: th, luv: luv, raum: raum, lee: lee, pin: pin, ctr: ctr, seq: seq, legs: legs, total: total, stb: stb, auto: { L: aL, R: aR, E: aE },
-      key: luv.id + '-' + raum.id + '-' + lee.id + '-' + (S.lkB || 'DS') + (stb ? 's' : 'b') };
+    var laids = []; seq.forEach(function (q) { if (q.m.laid && laids.indexOf(q.m) < 0) laids.push(q.m); });
+    return { th: th, luv: luv, raum: raum, lee: lee, pin: pin, ctr: ctr, seq: seq, legs: legs, total: total, stb: stb, auto: { L: aL, R: aR, E: aE }, laids: laids,
+      free: !!free, key: free ? 'frei-' + free.map(function (m) { return m.id; }).join('-') : luv.id + '-' + raum.id + '-' + lee.id + '-' + (S.lkB || 'DS') + (stb ? 's' : 'b') };
   };
   /* Rundungsstrahl je Tonne: von der Tonne nach außen, zwischen ankommendem und abgehendem Schenkel (side −1: Tonne bleibt an Backbord) */
   Lake.rays = function (legs, side) {
@@ -917,6 +981,19 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     var f = Math.max(0, Math.min(1, (kn - w[i]) / (w[i + 1] - w[i]))), A = P.best[i], B = P.best[i + 1]; r = A.map(function (x, k) { return x + (B[k] - x) * f; });
     return { up: r[0], upC: r[1], upV: r[2], dn: r[3], dnC: r[4], dnV: r[5], g: 180 - r[4] };
   };
+  /* Polare für die Auswertung echter Tracks: Fahrt über Grund bei kn Wind auf dem Wegwinkel ang zum Wind (ohne Schläge),
+     beste Fahrt in Richtung ang (mit Schlägen) und Umkehrung: welcher Wind passt zu Fahrt v auf Winkel ang */
+  function row(P, wi, ang) { var v = P.v[wi], a = P.a[wi], n = a.length, i;
+    if (ang <= a[0]) { var q = Math.max(0, ang / a[0]); return v[0] * q * q; }
+    for (i = 0; i < n - 1; i++) if (ang <= a[i + 1]) return v[i] + (v[i + 1] - v[i]) * (ang - a[i]) / (a[i + 1] - a[i]);
+    return v[n - 1]; }
+  function wpos(P, kn) { var w = P.w, i = 0; while (i < w.length - 2 && kn > w[i + 1]) i++; return [i, Math.max(0, Math.min(1, (kn - w[i]) / (w[i + 1] - w[i]))), kn < w[0] ? kn / w[0] : 1]; }
+  Lake.spd = function (id, kn, ang) { var P = POL[id] || POL.jantje, k = wpos(P, kn), a = row(P, k[0], ang), b = row(P, k[0] + 1, ang); return (a + (b - a) * k[1]) * k[2]; };
+  Lake.vmc = function (id, kn, ang) { var P = POL[id] || POL.jantje, k = wpos(P, kn), a = made(P, k[0], ang), b = made(P, k[0] + 1, ang); return { v: (a.v + (b.v - a.v) * k[1]) * k[2], tack: a.tack || b.tack }; };
+  Lake.windFor = function (id, v, ang) { var w, last = 0, s; for (w = 2; w <= 26; w += 0.25) { s = this.spd(id, w, ang); if (s >= v) return { kn: w, sens: (s - last) / 0.25, cap: false }; last = s; } return { kn: 26, sens: 0, cap: true }; };
+  Lake.shore = function () { return SH; };
+  Lake.geo = function (lon, lat, o) { o[0] = (lon - LON0) * KX; o[1] = (lat - LAT0) * KY; return o; };
+  Lake.lonlat = function (e, n, o) { o[0] = LON0 + e / KX; o[1] = LAT0 + n / KY; return o; };
   /* Segelzeit je Schenkel in Sekunden für Boot id bei kn Wind; Schläge kosten pauschal 5 % */
   Lake.estimate = function (cs, id, kn) {
     var P = POL[id]; if (!P) return null; var w = P.w, i = 0, t = [], total = 0;
@@ -947,7 +1024,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     // Tonnen
     var used = {}; cs.seq.forEach(function (s) { used[s.m.id] = s.role; });
     var fs = Math.round((o.zoom ? 26 : 21) * k); c.font = '600 ' + fs + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    MARKS.concat(cs.luv.laid ? [cs.luv] : []).forEach(function (m) {
+    MARKS.concat(cs.laids).forEach(function (m) {
       var u = used[m.id], x = X(m.e), y = Y(m.n), r = (u ? 7 : 4.5) * k, cur = o.leg && o.leg.m === m;
       c.fillStyle = u ? (m.laid ? '#f0641e' : '#f2c21a') : 'rgba(242,194,26,0.45)'; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill();
       if (cur) { c.strokeStyle = '#fff'; c.lineWidth = 2.5 * k; c.beginPath(); c.arc(x, y, r + 5 * k, 0, 6.3); c.stroke(); }
@@ -1045,10 +1122,11 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     o.land.position.set(-ox, 0, -oz); o.land.rotation.y = this.th * D2R;
     function fl(obj, e, n, tilt) { self.toWorld(e, n, w); var s = sea.sample(w[0], w[1], o.s); obj.position.set(w[0] - ox, s.eta, w[1] - oz); obj.rotation.set(-Math.atan(s.sz) * tilt, 0, Math.atan(s.sx) * tilt); }
     for (i = 0; i < o.bs.length; i++) fl(o.bs[i], MARKS[i].e, MARKS[i].n, 0.7);
-    o.laid.visible = !!cs.luv.laid; if (cs.luv.laid) fl(o.laid, cs.luv.e, cs.luv.n, 0.7);
+    o.laid.visible = !!cs.laids.length; if (cs.laids.length) fl(o.laid, cs.laids[0].e, cs.laids[0].n, 0.7);
     fl(o.pin, cs.pin.e, cs.pin.n, 0.7); fl(o.P, 0, 0, 0.25);
     var f = this.fog || (this.fog = o.land.parent.fog); if (f) { f.density = 1 / (2600 - 1500 * over); var g = 0.26 * (1 - 0.75 * over) * 0.5; f.color.setRGB(0.47 + 0.08 * over + g, 0.65 - 0.06 * over + g * 0.93, 0.84 - 0.21 * over + g * 0.8); }
   };
+  Lake.ALL = Lake.ALL || ALL; Lake.MARKS = Lake.MARKS || MARKS;
   JS.Lake = Lake;
 })();
 
@@ -3759,7 +3837,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     if (L) {                                         // See: Tonnen liegen fest, Start und Ziel am Prahm, die Linie quer zum mittleren Wind, Tonnen an Backbord
       var cs = g.cs = L.course(S), lay = L.layout(cs); g.K = lay.K; g.P = lay.P; g.C = lay.C; g.W = g.L = null; g.legs = lay.legs;
       g.touch = [[g.P, 'Linientonne', 0.6], [[0, 1.6], 'Prahm', 4.2]];
-      L.MARKS.concat(cs.luv.laid ? [cs.luv] : []).forEach(function (m) { g.touch.push([L.toWorld(m.e, m.n, [0, 0]), 'Tonne ' + m.id, 0.7]); });
+      L.MARKS.concat(cs.laids).forEach(function (m) { g.touch.push([L.toWorld(m.e, m.n, [0, 0]), 'Tonne ' + m.id, 0.7]); });
       if (!keep) { b.pos[0] = g.C[0] + 70; b.pos[2] = 120; }
     } else {
       this.ground(p);
@@ -4045,13 +4123,256 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   };
 })();
 
+/* ================= Nachanalyse gesegelter Wettfahrten =================
+   Liest einen GPX-Track (Position und Fahrt etwa je Sekunde), findet Start, gerundete Tonnen, Ziel und Manöver und schließt
+   aus den gesegelten Kursen und der Fahrt auf den Wind. Alles in Metern Ost/Nord vom Prahm, Zeiten in Sekunden ab Trackbeginn.
+   Grenzen: Die Windrichtung kommt aus den Wende- und Halsenwinkeln (halber Winkel = Kurs zum Wind), die Windstärke aus der
+   Fahrt über die Polare der Melges. Ein Boot, das unter seinen Möglichkeiten segelt, sieht darin aus wie weniger Wind. */
+(function () {
+  var JS = globalThis.JS, L = JS.Lake, D2R = Math.PI / 180, KN = 1.94384, BOAT = 'maverick';
+  function ad(a, b) { return ((a - b) % 360 + 540) % 360 - 180; }
+  function n360(a) { return ((a % 360) + 360) % 360; }
+  function brg(e, n) { return n360(Math.atan2(e, n) / D2R); }
+  function cmean(a, w) { var s = 0, c = 0, i; for (i = 0; i < a.length; i++) { var k = w ? w[i] : 1; s += k * Math.sin(a[i] * D2R); c += k * Math.cos(a[i] * D2R); } return n360(Math.atan2(s, c) / D2R); }
+  function quant(a, q) { if (!a.length) return NaN; var b = a.slice().sort(function (x, y) { return x - y; }), p = (b.length - 1) * q, i = Math.floor(p); return b[i] + (b[Math.min(b.length - 1, i + 1)] - b[i]) * (p - i); }
+  function clampI(i, n) { return i < 0 ? 0 : i > n - 1 ? n - 1 : i; }
+  var T = {};
+
+  /* ---------- GPX lesen und auf ein Sekundenraster bringen ---------- */
+  T.parse = function (txt) {
+    var re = /<trkpt\b([^>]*)>([\s\S]*?)<\/trkpt>/g, m, src = [], g = [0, 0], name = (txt.match(/<name>([^<]*)<\/name>/) || [])[1] || '';
+    while ((m = re.exec(txt))) {
+      var la = /lat="([^"]+)"/.exec(m[1]), lo = /lon="([^"]+)"/.exec(m[1]), ti = /<time>([^<]+)<\/time>/.exec(m[2]), sp = /<(?:\w+:)?speed>([^<]+)</.exec(m[2]);
+      if (!la || !lo || !ti) continue; var t = Date.parse(ti[1]) / 1000; if (!(t > 0)) continue;
+      L.geo(+lo[1], +la[1], g); src.push([t, g[0], g[1], sp ? +sp[1] * KN : -1]);
+    }
+    src.sort(function (a, b) { return a[0] - b[0]; });
+    if (src.length < 60) return null;
+    var t0 = Math.ceil(src[0][0]), t1 = Math.floor(src[src.length - 1][0]), n = t1 - t0 + 1, E = new Float32Array(n), N = new Float32Array(n), V = new Float32Array(n), gap = new Uint8Array(n), j = 0, i, hasV = src[0][3] >= 0;
+    for (i = 0; i < n; i++) { var tt = t0 + i; while (j < src.length - 2 && src[j + 1][0] < tt) j++;
+      var a = src[j], b = src[j + 1], f = b[0] > a[0] ? Math.max(0, Math.min(1, (tt - a[0]) / (b[0] - a[0]))) : 0;
+      E[i] = a[1] + (b[1] - a[1]) * f; N[i] = a[2] + (b[2] - a[2]) * f; V[i] = hasV ? a[3] + (b[3] - a[3]) * f : 0; if (b[0] - a[0] > 8) gap[i] = 1; }
+    if (!hasV) for (i = 0; i < n; i++) { var p = clampI(i - 2, n), q = clampI(i + 2, n); V[i] = Math.hypot(E[q] - E[p], N[q] - N[p]) / Math.max(1, q - p) * KN; }
+    var far = 0; for (i = 0; i < n; i += 20) if (Math.hypot(E[i], N[i]) > 3500) far++;
+    return { t0: t0, n: n, E: E, N: N, V: V, gap: gap, name: name, date: new Date(t0 * 1000).toISOString().slice(0, 10), onLake: far < n / 40 };
+  };
+
+  /* Ortszeit (Sommer-/Winterzeit Mitteleuropa) als Text und Sekunden ab Trackbeginn aus „HH:MM" */
+  function offs(ep) { var d = new Date(ep * 1000), y = d.getUTCFullYear(), a = Date.UTC(y, 2, 31, 1) / 1000, b = Date.UTC(y, 9, 31, 1) / 1000; a -= new Date(a * 1000).getUTCDay() * 86400; b -= new Date(b * 1000).getUTCDay() * 86400; return ep >= a && ep < b ? 7200 : 3600; }
+  T.clock = function (ep, sec) { var d = new Date((ep + offs(ep)) * 1000).toISOString(); return sec ? d.slice(11, 19) : d.slice(11, 16); };
+  T.offs = offs;
+  T.dur = function (s) { var neg = s < 0; s = Math.round(Math.abs(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (neg ? '−' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+
+  /* ---------- Auswertung. o: { start: Sekunden ab Trackbeginn (sonst gesucht), seq: 'Tonnenfolge' (sonst erkannt), kn: Wind laut Wetterdienst } ---------- */
+  T.analyse = function (K, o) {
+    o = o || {}; var n = K.n, E = K.E, N = K.N, V = K.V, i, j, R = { K: K, warn: [] };
+    function dir(a, b) { a = clampI(a, n); b = clampI(b, n); return brg(E[b] - E[a], N[b] - N[a]); }
+    function dist(a, b) { return Math.hypot(E[b] - E[a], N[b] - N[a]); }
+    var MK = L.MARKS;
+
+    /* Manöver: Kursänderung über 48° zwischen dem Weg davor und danach */
+    var turn = new Float32Array(n), mans = [];
+    for (i = 16; i < n - 16; i++) turn[i] = (dist(i - 14, i - 3) > 6 && dist(i + 3, i + 14) > 6) ? ad(dir(i + 3, i + 14), dir(i - 14, i - 3)) : 0;
+    for (i = 16; i < n - 16; i++) { var at = Math.abs(turn[i]); if (at < 48) continue; var pk = true; for (j = i - 12; j <= i + 12; j++) if (Math.abs(turn[j]) > at || (Math.abs(turn[j]) === at && j < i)) { pk = false; break; }
+      if (pk) mans.push({ t: i, pre: dir(i - 24, i - 6), post: dir(i + 6, i + 24), d: turn[i], e: E[i], n: N[i], typ: '?' }); }
+
+    /* Tonnenpassagen: größte Annäherung unter 110 m, Kurs dabei nach links geändert (Tonnen bleiben an Backbord) */
+    function passes(W) {
+      var out = [];
+      MK.forEach(function (m) { var inn = false, bi = -1, bd = 1e9;
+        for (var k = 0; k <= n; k++) { var d = k < n ? Math.hypot(E[k] - m.e, N[k] - m.n) : 1e9;
+          if (d < 110) { if (!inn) { inn = true; bd = 1e9; } if (d < bd) { bd = d; bi = k; } }
+          else if (inn) { inn = false; var pre = dir(bi - 40, bi - 8), post = dir(bi + 8, bi + 40), dc = ad(post, pre), a = clampI(bi - 5, n), b = clampI(bi + 5, n);
+            var port = (E[b] - E[a]) * (m.n - N[bi]) - (N[b] - N[a]) * (m.e - E[bi]) > 0, ok = dc < -28;      /* die Seite prüfen wir nicht: die Tonnen liegen bis zu 40 m neben ihrer Kartenposition */
+            if (!ok && bd < 60) { var pre2 = dir(bi - 100, bi - 45), post2 = dir(bi + 45, bi + 100), dc2 = ad(post2, pre2); if (dc2 < -45) { ok = true; pre = pre2; post = post2; dc = dc2; } }      /* früh oder weit gerundet */
+            if (ok && W) { var w = W(bi), p1 = Math.abs(ad(pre, w)), p2 = Math.abs(ad(post, w)); if (p1 < 66 && p2 < 66) ok = false; }      /* Wende neben einer Tonne, an der man nur vorbeikreuzt */
+            if (ok) out.push({ id: m.id, m: m, t: bi, d: bd, dc: dc, port: port }); } } });
+      out.sort(function (a, b) { return a.t - b.t; });
+      return out.filter(function (p, k) { return !k || out[k - 1].id !== p.id || p.t - out[k - 1].t > 150; });
+    }
+
+    /* Start: volle fünf Minuten, zu denen das Boot am Prahm war. Erst grob (die letzte, bevor es den Prahm weit verlässt), nach der
+       Tonnensuche genauer: die späteste, vor der das Boot drei Minuten an der Linie gewartet hat und nach der noch zwei Tonnen kommen. */
+    var start = o.start, cand = [];
+    if (start == null) { var first5 = Math.ceil(K.t0 / 300) * 300 - K.t0, c;
+      for (c = first5 - 300; c < n; c += 300) { var hit0 = false; for (i = Math.max(0, c - 60); i < Math.min(n, c + 150); i += 3) if (Math.hypot(E[i], N[i]) < 220 && V[i] > 1) { hit0 = true; break; } if (hit0) cand.push(Math.max(0, c)); }
+      if (o.start0 != null) start = o.start0;
+      else if (cand.length) { var r1 = null; for (i = cand[0] + 60; i < n; i += 5) if (Math.hypot(E[i], N[i]) > 420) { r1 = i; break; } start = cand[0]; if (r1 != null) cand.forEach(function (x) { if (x < r1) start = x; }); }
+      else { start = 0; R.warn.push('Kein Start am Prahm gefunden, gerechnet wird ab Trackbeginn.'); } }
+    R.start = start;
+
+    /* Wind grob: der erste Schenkel ist eine Kreuz. Vorgabe ist die Winkelhalbierende der ersten Wenden, sonst der Weg der ersten Minuten;
+       dann laufend die Winkelhalbierenden aller Wenden und Halsen */
+    var st0 = clampI(start, n), prog = dir(st0, st0 + 240), tc = [];
+    mans.forEach(function (m) { if (m.t < start || m.t > start + 900) return; var hf = Math.abs(ad(m.post, m.pre)) / 2, bs = cmean([m.pre, m.post]); if (hf >= 28 && hf <= 58 && Math.abs(ad(bs, prog)) < 62) tc.push(bs); });
+    var prior0 = tc.length ? cmean(tc.slice(0, 3)) : (o.wdir != null && Math.abs(ad(o.wdir, prog)) < 75 ? o.wdir : prog), smp = [], prior = prior0, up = [], dn = [];
+    mans.forEach(function (m) { if (m.t < start - 240) return; var half = Math.abs(ad(m.post, m.pre)) / 2, bis = cmean([m.pre, m.post]), wT = bis, wG = n360(bis + 180);
+      if (half >= 28 && half <= 58 && Math.abs(ad(wT, prior)) < 42) { m.typ = 'W'; m.wd = wT; m.half = half; up.push(half); }
+      else if (half >= 12 && half <= 62 && Math.abs(ad(wG, prior)) < 42) { m.typ = 'H'; m.wd = wG; m.half = half; dn.push(half); }
+      if (m.wd != null) { smp.push([m.t, m.wd, m.typ === 'W' ? 2.5 : 1.2]); prior = n360(prior + 0.5 * ad(m.wd, prior)); } });
+    var hUp = up.length >= 2 ? quant(up, 0.5) : 43;
+    function series(S, sig, fb) { return function (t) { var s = 0, c = 0, w = 0, best = null, bd = 1e9, k; for (k = 0; k < S.length; k++) { var dt = S[k][0] - t, a = Math.abs(dt); if (a < bd) { bd = a; best = S[k]; } if (a > sig * 4) continue; var g = S[k][2] * Math.exp(-dt * dt / (2 * sig * sig)); s += g * Math.sin(S[k][1] * D2R); c += g * Math.cos(S[k][1] * D2R); w += g; }
+      return w > 0.05 ? n360(Math.atan2(s, c) / D2R) : best ? best[1] : fb; }; }
+    var Wc = series(smp, 240, prior0);
+
+    /* Wind fein: auf der Kreuz ist der Kurs über Grund der Wind plus/minus der halbe Wendewinkel */
+    function nearMan(t, r) { for (var k = 0; k < mans.length; k++) if (Math.abs(mans[k].t - t) < r) return true; return false; }
+    var fine = smp.slice();
+    for (i = Math.max(8, start); i < n - 8; i += 15) { if (nearMan(i, 14) || K.gap[i] || V[i] < 1.5) continue; var cc = dir(i - 7, i + 7), tw = ad(cc, Wc(i)), at2 = Math.abs(tw); if (at2 < 26 || at2 > 60) continue;
+      if (Math.abs(ad(dir(i - 7, i), dir(i, i + 7))) > 14) continue; fine.push([i, n360(cc - (tw > 0 ? 1 : -1) * hUp), 0.6]); }
+    fine.sort(function (a, b) { return a[0] - b[0]; });
+    var Wd = series(fine, 70, prior0); R.Wd = Wd; R.hUp = hUp; R.hDn = dn.length >= 2 ? quant(dn, 0.5) : null;
+
+    /* Tonnen. Erstens Passagen der festen Tonnen (Wenden neben fremden Tonnen fallen heraus). Zweitens die Stellen, an denen das Boot
+       von der Kreuz abfällt oder aus dem Raumgang an den Wind geht: dort liegt eine Luv- oder Leetonne, auch wenn sie gelegt ist oder
+       neben ihrer Kartenposition liegt. Der Ort ist der Punkt, an dem das Boot am weitesten in Luv bzw. Lee war. */
+    function twaOf(a, b, t) { return Math.abs(ad(dir(a, b), Wd(t))); }
+    var PS = passes(Wd).filter(function (p) { return p.t > start + 45; }), tr = [], run = null, t;
+    for (t = start + 60; t < n - 48; t += 3) { var ta = twaOf(t - 45, t - 8, t), tb = twaOf(t + 8, t + 45, t), kind = ta < 62 && tb > 85 ? 1 : ta > 85 && tb < 62 ? -1 : 0;
+      if (dist(clampI(t - 45, n), clampI(t - 8, n)) < 25 || dist(clampI(t + 8, n), clampI(t + 45, n)) < 25) kind = 0;
+      if (kind && run && run.kind === kind && t - run.b <= 15) run.b = t; else if (kind) { run = { kind: kind, a: t, b: t }; tr.push(run); } }
+    var free = [];
+    tr.forEach(function (r) { var tc2 = (r.a + r.b) >> 1, w = Wd(tc2) * D2R, sx = Math.sin(w), sy = Math.cos(w), best = -1e9, bt = tc2, k;
+      for (k = Math.max(start, tc2 - 50); k <= Math.min(n - 1, tc2 + 50); k++) { var sv = r.kind * (E[k] * sx + N[k] * sy); if (sv > best) { best = sv; bt = k; } }
+      if (Math.hypot(E[bt], N[bt]) < 130) return;                                       /* am Prahm: Start, Ziel oder Durchfahrt */
+      var hit = null; PS.forEach(function (p) { if (Math.abs(p.t - bt) < 80 && Math.hypot(p.m.e - E[bt], p.m.n - N[bt]) < 160) hit = p; });
+      if (hit && r.kind > 0 && Math.hypot(hit.m.e - E[bt], hit.m.n - N[bt]) > 90) hit = null;      /* Luvtonne: gerundet wird am höchsten Punkt; liegt der abseits der festen Tonne, war es eine gelegte */
+      if (hit) { hit.kind = r.kind; return; }
+      var fm = null, fd = 90; MK.forEach(function (m) { var d = Math.hypot(m.e - E[bt], m.n - N[bt]); if (d < fd) { fd = d; fm = m; } });
+      if (fm) { PS.push({ id: fm.id, m: fm, t: bt, d: fd, kind: r.kind }); return; }
+      free.push({ id: 'L', m: { id: 'L', e: E[bt], n: N[bt], laid: true, pos: true }, t: bt, d: 0, free: true, kind: r.kind }); });
+    var cl = []; free.forEach(function (f) { var c = null; cl.forEach(function (x) { if (Math.hypot(x.e - f.m.e, x.n - f.m.n) < 170) c = x; }); if (!c) { c = { e: 0, n: 0, k: 0, list: [] }; cl.push(c); } c.e = (c.e * c.k + f.m.e) / (c.k + 1); c.n = (c.n * c.k + f.m.n) / (c.k + 1); c.k++; c.list.push(f); });
+    PS = PS.filter(function (p) { return !free.some(function (f) { return Math.abs(f.t - p.t) < 100 && Math.hypot(f.m.e - p.m.e, f.m.n - p.m.n) < 210; }); });      /* feste Tonne nur gestreift, gerundet wurde die gelegte daneben */
+    PS = PS.concat(free).sort(function (x, y) { return x.t - y.t; });
+
+    /* Ziel: Annäherung an den Prahm, nach der keine Tonne der Bahn mehr kommt (Orte, die vorher schon gerundet wurden, oder feste Tonnen) */
+    var pc = [], inP = false, pb = 1e9, pi = -1, fin = n - 1;
+    for (i = start + 420; i <= n; i++) { var dP = i < n ? Math.hypot(E[i], N[i]) : 1e9; if (dP < 130) { if (!inP) { inP = true; pb = 1e9; } if (dP < pb) { pb = dP; pi = i; } } else if (inP) { inP = false; pc.push(pi); } }
+    if (o.finish != null) { fin = clampI(Math.round(o.finish), n); pc.forEach(function (c) { if (Math.abs(c - o.finish) < 150 && (fin === clampI(Math.round(o.finish), n) || Math.abs(c - o.finish) < Math.abs(fin - o.finish))) fin = c; }); }
+    else if (pc.length) { fin = pc[pc.length - 1];
+      for (i = 0; i < pc.length; i++) { var c0 = pc[i], bef = PS.filter(function (p) { return p.t < c0; }), aft = PS.filter(function (p) { return p.t > c0 + 20; });
+        var real = aft.filter(function (p) { return !p.free || bef.some(function (q) { return q.free && Math.hypot(q.m.e - p.m.e, q.m.n - p.m.n) < 170; }); });
+        if (bef.length >= 2 && !real.length) { fin = c0; break; } } }
+    else R.warn.push('Das Ziel am Prahm ist im Track nicht zu sehen, gerechnet wird bis zum Trackende.');
+    PS = PS.filter(function (p) { return p.t < fin - 20; });
+    cl = cl.filter(function (c) { c.list = c.list.filter(function (f) { return f.t < fin - 20; }); return c.list.length; });
+    cl.forEach(function (c, k) { var mk = { id: cl.length > 1 ? 'L' + (k + 1) : 'L', e: c.e, n: c.n, laid: true, pos: true }; c.list.forEach(function (f) { f.id = mk.id; f.d = Math.hypot(f.m.e - c.e, f.m.n - c.n); f.m = mk; }); });
+    PS = PS.filter(function (p, k) { return !k || PS[k - 1].id !== p.id; });
+    R.laid = cl.map(function (c) { return c.list[0].m; }); R.auto = PS.map(function (p) { return p.id; }).join('-');
+    if (o.start == null && o.start0 == null && cand.length > 1) { var bestS = null;
+      cand.forEach(function (c) { if (c >= fin - 300) return; var a0 = Math.max(0, c - 240), path = 0, k; for (k = a0 + 5; k <= c; k += 5) path += dist(k - 5, k);      /* vor dem Start kreist das Boot an der Linie: viel Weg, wenig Strecke */
+        if (c - a0 > 90 && (dist(a0, c) > 0.5 * path || Math.hypot(E[c], N[c]) > 260)) return; if (PS.filter(function (p) { return p.t > c + 45; }).length >= 2) bestS = c; });
+      if (bestS != null && bestS !== start) { var o2 = {}; Object.keys(o).forEach(function (k) { o2[k] = o[k]; }); o2.start0 = bestS; return T.analyse(K, o2); } }
+    var want = o.seq ? String(o.seq).match(/L\d?|\d(?:\/\d)?/g) : null;
+    if (want) { var used = [], tmin = start + 45;                                       /* vorgegebene Bahn: je Tonne die nächste Annäherung nach der vorigen */
+      want.forEach(function (id) { var m = L.byId(id) || R.laid.filter(function (x) { return x.id === id; })[0] || (o.laid && o.laid[id] ? { id: id, e: o.laid[id][0], n: o.laid[id][1], laid: true, pos: true } : null);
+        if (!m) { R.warn.push('Tonne ' + id + ' ist nicht bekannt.'); return; }
+        var bi = -1, bd = 1e9, inn = false, done = false; for (var k = tmin; k < n && !done; k++) { var d = Math.hypot(E[k] - m.e, N[k] - m.n); if (d < 170) { inn = true; if (d < bd) { bd = d; bi = k; } } else if (inn) done = true; }
+        if (bi >= 0) { used.push({ id: m.id, m: m, t: bi, d: bd }); tmin = bi + 20; } else R.warn.push('Tonne ' + id + ' wurde im Track nicht erreicht.'); });
+      PS = used; }
+    R.marks = PS; R.seq = PS.map(function (p) { return p.id; }).join('-');
+
+    R.finish = fin; R.time = fin - start;
+
+    /* am Wind zählt der Luvgewinn, nicht die Fahrt: die echte Melges läuft etwas höher als die gerechnete */
+    function upVmg(w) { var A = L.angles(BOAT, w); return A.upV * Math.cos(A.upC * D2R) * (w < 6 ? w / 6 : 1); }
+    function dnVmg(w) { var A = L.angles(BOAT, w); return -A.dnV * Math.cos(A.dnC * D2R) * (w < 6 ? w / 6 : 1); }
+    function invUp(vmg) { var w, last = 0, x; for (w = 2; w <= 26; w += 0.25) { x = upVmg(w); if (x >= vmg) return { kn: w, sens: (x - last) / 0.25, cap: false }; last = x; } return { kn: 26, sens: 0, cap: true }; }
+    /* Windstärke aus der Fahrt: je 10 s auf ruhigem Kurs die Polare umkehren, als Tageswind gilt das obere Viertel im Umkreis von drei Minuten */
+    var ws = [];
+    for (i = Math.max(6, start); i < Math.min(n - 6, fin); i += 10) { if (nearMan(i, 16) || K.gap[i]) continue; if (Math.abs(ad(dir(i - 6, i), dir(i, i + 6))) > 10) continue;
+      var ang = Math.abs(ad(dir(i - 6, i + 6), Wd(i))), v = 0; for (j = i - 5; j <= i + 5; j++) v += V[j]; v /= 11; var q = ang < 60 ? invUp(v * Math.cos(ang * D2R)) : L.windFor(BOAT, v, ang); if (q.cap || q.sens < 0.12) continue; ws.push([i, q.kn]); }
+    function Wk(t) { var a = [], k, r = 180; for (k = 0; k < ws.length; k++) if (Math.abs(ws[k][0] - t) <= r) a.push(ws[k][1]); if (a.length < 4) { a = []; for (k = 0; k < ws.length; k++) if (Math.abs(ws[k][0] - t) <= 600) a.push(ws[k][1]); }
+      return a.length ? quant(a, 0.75) : (o.kn || NaN); }
+    var grid = [], g0 = Math.max(0, start - 120), wkC = {};
+    for (i = g0; i <= fin; i += 30) { var kq = Wk(i); wkC[i] = kq; grid.push([i, Wd(i), kq]); }
+    function WkF(t) { var a = Math.max(g0, Math.min(g0 + Math.floor((fin - g0) / 30) * 30, g0 + Math.round((t - g0) / 30) * 30)); return wkC[a]; }
+    R.wind = grid; R.Wk = WkF;
+    var kk = grid.map(function (x) { return x[2]; }).filter(function (x) { return x > 0; }), dd = grid.map(function (x) { return x[1]; });
+    R.wdir = cmean(dd); R.wkn = kk.length ? quant(kk, 0.5) : NaN; R.wknLo = quant(kk, 0.1); R.wknHi = quant(kk, 0.9);
+    var dev = dd.map(function (x) { return ad(x, R.wdir); }); R.wdLo = quant(dev, 0.05); R.wdHi = quant(dev, 0.95);
+    var h = Math.floor(grid.length / 4); R.wdTrend = h >= 2 ? ad(cmean(dd.slice(-h)), cmean(dd.slice(0, h))) : 0; R.wkTrend = h >= 2 ? quant(grid.slice(-h).map(function (x) { return x[2]; }), 0.5) - quant(grid.slice(0, h).map(function (x) { return x[2]; }), 0.5) : 0;
+
+    /* Anteil an der Polare je Sekunde (für Karte und Schenkel) */
+    var pol = new Float32Array(n), twa = new Float32Array(n);
+    for (i = Math.max(4, start); i <= Math.min(n - 5, fin); i++) { var w2 = WkF(i), a2 = Math.abs(ad(dir(i - 4, i + 4), Wd(i))); twa[i] = a2; if (!(w2 > 0)) { pol[i] = 0; continue; }
+      if (a2 < 60) pol[i] = Math.min(1.6, V[i] * Math.cos(a2 * D2R) / Math.max(0.5, upVmg(w2)));                                  /* Kreuz: Luvgewinn gegen den besten der Polare */
+      else if (a2 > 150) pol[i] = Math.min(1.6, -V[i] * Math.cos(a2 * D2R) / Math.max(0.5, dnVmg(w2)));
+      else { var sp = L.spd(BOAT, w2, a2); pol[i] = sp > 0.5 ? Math.min(1.6, V[i] / sp) : 0; } }
+    R.pol = pol; R.twa = twa;
+
+    /* Manöver bewerten: Verlust gegenüber der Fahrt nach Luv bzw. Lee davor und danach */
+    R.mans = mans.filter(function (m) { return m.t > start && m.t < fin && m.typ !== '?'; });
+    R.mans.forEach(function (m) { var w = Wd(m.t) * D2R, sx = Math.sin(w), sy = Math.cos(w), sg = m.typ === 'W' ? 1 : -1;
+      function prog(a, b) { a = clampI(a, n); b = clampI(b, n); return sg * ((E[b] - E[a]) * sx + (N[b] - N[a]) * sy); }
+      var ref = [], r1 = prog(m.t - 45, m.t - 12) / 33, r2 = prog(m.t + 28, m.t + 60) / 32;
+      if (r1 > 0.3) ref.push(r1); if (r2 > 0.3 && m.t + 60 < fin && !mans.some(function (x) { return x !== m && x.t > m.t + 8 && x.t < m.t + 62; })) ref.push(r2);
+      var rv = ref.length ? ref.reduce(function (a, b) { return a + b; }, 0) / ref.length : 0, got = prog(m.t - 12, m.t + 28);
+      m.loss = rv > 0.3 ? (rv * 40 - got) / rv : NaN; m.vmin = 9; for (var k = m.t - 10; k <= m.t + 14; k++) m.vmin = Math.min(m.vmin, V[clampI(k, n)]); m.v0 = V[clampI(m.t - 12, n)]; m.ang = Math.abs(ad(m.post, m.pre)); });
+
+    /* Schenkel */
+    var pts = [{ t: start, e: E[clampI(start, n)], n: N[clampI(start, n)], name: 'Start' }].concat(PS.map(function (p) { return { t: p.t, e: p.m.e, n: p.m.n, name: 'Tonne ' + p.id, id: p.id, d: p.d }; }), [{ t: fin, e: E[fin], n: N[fin], name: 'Ziel' }]);
+    R.legs = [];
+    for (i = 0; i < pts.length - 1; i++) { var A = pts[i], B = pts[i + 1], a0 = A.t, b0 = B.t, de = B.e - A.e, dn2 = B.n - A.n, dl = Math.hypot(de, dn2), bb = brg(de, dn2), mid = (a0 + b0) >> 1;
+      var wd = cmean([Wd(a0 + (b0 - a0) * 0.25), Wd(mid), Wd(a0 + (b0 - a0) * 0.75)]), kn = quant([WkF(a0 + (b0 - a0) * 0.25), WkF(mid), WkF(a0 + (b0 - a0) * 0.75)].filter(function (x) { return x > 0; }), 0.5), ang = Math.abs(ad(bb, wd));
+      var sail = 0, left = 0, cnt = 0, mx = 0, ps = 0, pc = 0, k;
+      for (k = a0 + 1; k <= b0; k++) { sail += Math.hypot(E[k] - E[k - 1], N[k] - N[k - 1]); var lat2 = (E[k] - A.e) * (dn2 / dl) - (N[k] - A.n) * (de / dl); if (lat2 < 0) left++; cnt++; if (Math.abs(lat2) > Math.abs(mx)) mx = lat2; if (pol[k] > 0 && !nearMan(k, 14)) { ps += pol[k]; pc++; } }
+      var vm = kn > 0 ? L.vmc(BOAT, kn, ang) : { v: 0, tack: false }, lm2 = R.mans.filter(function (m) { return m.t > a0 && m.t <= b0; }), loss = 0; lm2.forEach(function (m) { if (m.loss > 0) loss += m.loss; });
+      var soll = vm.v > 0.3 ? dl / (vm.v / KN) : NaN, ideal = vm.tack ? dl * (ang < 90 ? Math.cos(ang * D2R) / Math.cos(Math.max(ang, L.angles(BOAT, kn).upC) * D2R) : Math.cos((180 - ang) * D2R) / Math.cos(Math.min(180 - ang, 180 - L.angles(BOAT, kn).dnC) * D2R)) : dl;
+      R.legs.push({ from: A.name, to: B.name, id: B.id, t0: a0, t1: b0, time: b0 - a0, dist: dl, brg: bb, twa: ang, word: L.legWord(ang), wd: wd, kn: kn, sail: sail, ideal: ideal, v: sail / Math.max(1, b0 - a0) * KN, vmc: dl / Math.max(1, b0 - a0) * KN,
+        soll: soll, tack: vm.tack, left: cnt ? left / cnt : 0.5, lat: mx, pol: pc ? ps / pc : NaN, w: lm2.filter(function (m) { return m.typ === 'W'; }).length, h: lm2.filter(function (m) { return m.typ === 'H'; }).length, manLoss: loss, round: B.d }); }
+    var tw2 = R.mans.filter(function (m) { return m.typ === 'W' && m.loss === m.loss; }), gy = R.mans.filter(function (m) { return m.typ === 'H' && m.loss === m.loss; });
+    R.sum = { sail: R.legs.reduce(function (a, l) { return a + l.sail; }, 0), dist: R.legs.reduce(function (a, l) { return a + l.dist; }, 0), soll: R.legs.reduce(function (a, l) { return a + l.soll; }, 0),
+      tacks: R.mans.filter(function (m) { return m.typ === 'W'; }).length, gybes: R.mans.filter(function (m) { return m.typ === 'H'; }).length,
+      tackLoss: tw2.length ? quant(tw2.map(function (m) { return m.loss; }), 0.5) : NaN, gybeLoss: gy.length ? quant(gy.map(function (m) { return m.loss; }), 0.5) : NaN,
+      manLoss: R.mans.reduce(function (a, m) { return a + (m.loss > 0 ? m.loss : 0); }, 0), tackAng: tw2.length ? quant(tw2.map(function (m) { return m.ang; }), 0.5) : NaN, vmax: 0 };
+    for (i = start; i <= fin; i++) if (V[i] > R.sum.vmax) R.sum.vmax = V[i];
+    return R;
+  };
+
+  /* ---------- Ergebnislisten (Yardstick) und Wetterarchiv der Saison, je Datum ---------- */
+  T.RES = {}; T.WX = {}; T.TYPES = [];
+  T.load = function (res, wx, jahr) {
+    var ls = res.trim().split('\n'); T.TYPES = ls[0].split('|');
+    ls.slice(1).forEach(function (l) { var p = l.trim().split(' '), dm = p[0].split('@'), f = p.slice(1).map(function (x) { var q = x.split('.'); return { me: q[0] === 'M', typ: q[0] === 'M' ? 'Melges 24' : T.TYPES[+q[0]], ys: +q[1], s: +q[2], c: +q[2] * 100 / +q[1] }; });
+      T.RES[jahr + '-' + dm[0]] = { start: dm[1], field: f }; });
+    Object.keys(wx).forEach(function (k) { if (/^\d{4}-/.test(k)) T.WX[k] = wx[k]; });
+  };
+  /* Platz und Abstände nach berechneter Zeit; s = gesegelte Sekunden des eigenen Boots (sonst die aus der Liste) */
+  T.rank = function (date, s, ys) {
+    var r = T.RES[date]; if (!r) return null; var me = r.field.filter(function (x) { return x.me; })[0], oth = r.field.filter(function (x) { return !x.me; }).map(function (x) { return x.c; }).sort(function (a, b) { return a - b; });
+    ys = ys || (me ? me.ys : 90); var off = me ? me.s : null, mine = (s || off) * 100 / ys, rank = 1 + oth.filter(function (c) { return c < mine; }).length;
+    function need(pl) { return oth.length >= pl ? oth[pl - 1] * ys / 100 : null; }                 /* gesegelte Zeit, mit der man Platz pl gehabt hätte */
+    var fast = r.field.slice().sort(function (a, b) { return a.s - b.s; });
+    return { start: r.start, n: r.field.length, official: off, offRank: me ? r.field.indexOf(me) + 1 : null, ys: ys, corr: mine, rank: rank, win: oth[0], need1: need(1), need3: need(3), need5: need(5), fast: fast.slice(0, 4), field: r.field };
+  };
+  /* Wetterdienst zur Regattazeit: Mittel über die Stunden, die der Lauf berührt. ep0/ep1 = Start und Ziel als Unixzeit */
+  T.weather = function (date, ep0, ep1, rows) {
+    rows = rows || T.WX[date]; if (!rows) return null; var day = Date.parse(date + 'T00:00:00Z') / 1000, a = [], k;
+    for (k = 0; k < rows.length; k++) { var t = day + rows[k][0] * 3600; if (t >= ep0 - 1800 && t <= ep1 + 1800) a.push(rows[k]); }
+    if (!a.length) return null;
+    function avg(c) { return a.reduce(function (s, x) { return s + x[c]; }, 0) / a.length; }
+    return { kn: avg(1), dir: cmean(a.map(function (x) { return x[2]; })), gust: Math.max.apply(0, a.map(function (x) { return x[3]; })), temp: avg(4), cloud: avg(5), rad: avg(6), first: a[0], last: a[a.length - 1], rows: a };
+  };
+  /* Wetterarchiv für ein Datum, das nicht mitgeliefert ist (Open-Meteo, Vorhersagemodell ICON-D2 des Deutschen Wetterdienstes) */
+  T.fetchWx = function (date, cb) {
+    if (T.WX[date]) { cb(T.WX[date]); return; } if (typeof fetch !== 'function') { cb(null); return; }
+    var ll = L.lonlat(0, 0, [0, 0]), q = '/v1/forecast?latitude=' + ll[1].toFixed(3) + '&longitude=' + ll[0].toFixed(3) + '&start_date=' + date + '&end_date=' + date + '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,cloud_cover,shortwave_radiation&models=icon_d2&wind_speed_unit=kn&timezone=GMT';
+    function grab(host, next) { fetch('https://' + host + q).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { var h = j && j.hourly; if (!h || !h.time || h.wind_speed_10m[12] == null) { next(); return; }
+      T.WX[date] = h.time.map(function (t, i) { return [i, h.wind_speed_10m[i], h.wind_direction_10m[i], h.wind_gusts_10m[i], h.temperature_2m[i], h.cloud_cover[i], Math.round(h.shortwave_radiation[i])]; }); cb(T.WX[date]); }).catch(function () { next(); }); }
+    grab('historical-forecast-api.open-meteo.com', function () { grab('api.open-meteo.com', function () { cb(null); }); });
+  };
+  JS.Track = T;
+})();
+
+JS.Track.load("20er Jollenkreuzer|15er Jollenkreuzer|Olympia Jollen|505|Open FUN|Melges 24|Hunter F1|Electra|Finn|J/70|FUN|Beneteau First 211|Shark 24|Seascape 18|Forelle|470|Sportina|Lago 26 Touring Swort|Contender|Sportina 680|International Canoe|H-Jolle|sun 2000|D-zero|ILCA 6|Schwertzugvogel|Devoti D-Zero|OK\n04-22@18:00 2.113.2710 10.105.2612 8.111.2794 4.105.2650 2.113.2853 17.96.2425 18.105.2689 21.92.2391 0.97.2525 3.95.2503 M.90.2389 1.113.3089 15.103.2821 7.104.2870 12.115.3198 16.113.3210 19.113.3275 11.112.3254 14.112.3560 22.113.3660\n05-06@18:00 0.97.2870 1.110.3435 17.96.3035 4.105.3327 2.113.3707 M.90.3089 9.93.3201 6.108.3818 7.104.3720 10.105.3792 0.97.3517 16.113.4376 19.113.4552 3.95.3937 12.115.4830 11.112.5545 14.112.6320\n05-13@18:00 0.97.2025 1.101.2194 3.95.2098 0.97.2190 1.110.2502 3.95.2192 8.111.2578 4.105.2477 7.104.2462 23.108.2565 2.113.2736 6.108.2692 M.90.2314 9.93.2395 3.95.2779 14.112.3546 11.112.3644 24.100.3310 12.115.3960\n05-27@18:00 0.97.3362 2.113.3958 1.110.3914 3.95.3392 1.101.3706 10.105.3862 20.93.3434 17.96.3547 8.111.4106 6.108.4037 15.103.3857 10.105.3971 0.97.3713 1.113.4335 4.105.4056 2.113.4366 9.93.3619 3.95.3779 M.90.3623 7.104.4220 11.112.4936 16.113.5155 22.113.5215 14.112.5290\n06-10@18:00 0.97.2614 21.92.2819 3.95.2956 1.110.3445 8.111.3542 1.101.3283 2.113.3722 4.105.3502 0.97.3272 10.105.3602 2.113.3928 10.105.3672 7.104.3690 3.95.3383 3.95.3439 13.103.3764 9.93.3488 M.90.3429 19.113.4328 14.112.4588 16.113.4805 11.112.4770 22.113.5830\n06-24@18:20 0.97.3463 1.101.3729 1.110.4064 0.97.3664 2.113.4450 3.95.3944 15.103.4334 4.105.4471 0.97.4234 7.104.4652 6.108.4880 M.90.4111 3.95.4423 13.103.4855 9.93.4714\n07-22@18:00 1.110.4030 1.101.3757 0.97.3618 21.92.3445 2.113.4405 18.105.4185 3.95.3795 2.113.4541 M.90.3640 4.105.4322 6.108.4564 10.105.4452 13.103.4438 15.103.4573 3.95.4372 11.112.5469 14.112.6307\n08-12@18:05 1.101.3425 0.97.3386 3.95.3396 9.93.3332 2.113.4066 1.110.4139 2.113.4306 8.111.4268 10.105.4125 4.105.4170 4.105.4205 10.105.4238 15.103.4166 0.97.3970 6.108.4426 7.104.4264 3.95.3899 20.93.3881 13.103.4373 0.97.4179 M.90.4086 11.112.6104 12.115.6321\n08-15@14:10 1.110.5245 2.113.5471 0.97.4778 21.92.4552 1.101.5003 4.105.5263 4.105.5342 18.105.5402 6.108.5575 2.113.5836 7.104.5395 10.105.5523 0.97.5134 0.97.5166 3.95.5102 12.115.6444 3.95.5436\n08-26@18:00 0.97.4148 1.101.4368 1.110.4761 21.92.3991 20.93.4344 8.111.5261 0.97.4635 M.90.4316 2.113.5425 3.95.4585 15.103.4981 6.108.5279 4.105.5174 7.104.5195 10.105.5260 3.95.4792 10.105.5392 9.93.4980 13.103.5528 19.113.6563 12.115.6781 4.105.6334 11.112.6847 14.112.7734 16.113.8040\n09-05@12:30 2.113.2594 10.105.2603 1.101.2550 M.90.2380 0.97.2686 13.103.3285 2.113.3842 11.112.4068 12.115.4840", {"2026-04-22":[[14,7.5,17,10.5,15.8,0,676],[15,6.8,5,12.8,15.4,8,559],[16,8,1,13.4,14.4,0,414],[17,7.8,360,14.6,13.1,0,255],[18,6.8,355,14.4,11.4,0,104],[19,5.9,343,11.5,9.1,0,10]],"2026-05-06":[[14,7.8,87,13.8,11.7,100,212],[15,6,86,14,10.8,100,193],[16,3.9,41,10.5,10.8,100,162],[17,3,15,7.2,11.2,100,107],[18,4.9,9,7,11.2,100,36],[19,5.9,349,10.3,10.9,100,12]],"2026-05-13":[[14,4.1,275,11.1,12.2,44,664],[15,1.7,216,8.4,11.8,100,421],[16,1.4,225,8,11.6,96,106],[17,5.7,266,10.9,10.4,98,94],[18,7.7,351,17.7,7.9,100,50],[19,2.7,21,12.1,7.7,99,19]],"2026-05-27":[[14,8.3,351,16.7,17.6,33,733],[15,8.4,356,16.9,17.3,0,637],[16,9.2,356,16.9,16.7,16,508],[17,9.2,356,17.1,15.9,0,359],[18,7.8,359,16.9,14.7,0,202],[19,7.4,360,14,13.4,56,77]],"2026-06-10":[[14,6.4,175,11.9,12.6,100,88],[15,3.5,297,10.7,13.2,100,170],[16,7,341,14.4,13.3,94,221],[17,3,15,11.1,13.2,100,169],[18,4.1,109,7.8,12.7,100,83],[19,1.2,162,7.8,12.5,100,52]],"2026-06-24":[[14,3.8,246,7.8,30.9,7,742],[15,3.2,281,7.6,31.1,41,634],[16,3,315,6.4,31.1,35,491],[17,5.1,356,8.6,30.7,50,358],[18,6.4,25,14.6,27.9,67,219],[19,5.8,21,11.3,25.8,57,86]],"2026-07-22":[[14,12.4,309,25.9,18.8,89,354],[15,9.8,311,23.5,17.7,97,210],[16,9.2,316,20.2,17,98,139],[17,9.4,307,19,16.6,90,115],[18,8.7,310,19.6,15.9,100,112],[19,7.9,301,16.1,15.8,78,28]],"2026-08-12":[[14,5.7,86,8.9,23.6,61,680],[15,5.5,94,9.7,24.4,39,580],[16,5.3,88,10.1,24.5,21,447],[17,5.3,86,9.5,24.2,35,300],[18,5,69,10.5,23.6,4,150],[19,4.3,72,8.7,20.6,0,35]],"2026-08-15":[[11,4.5,2,12.2,21.9,100,309],[12,7.2,347,12.1,22.6,100,441],[13,7,3,14.4,22.4,100,478],[14,8.6,356,16.9,21.9,100,470]],"2026-08-26":[[14,11.3,121,20.8,23.5,98,355],[15,10.2,135,21.6,22.8,99,211],[16,7.6,136,17.9,22.1,94,147],[17,7.4,137,13.4,21.3,99,63],[18,5.1,130,13.4,20.8,94,20],[19,3.6,119,8.7,19.8,74,3]],"2026-09-05":[[9,13.3,258,27.2,17.6,87,372],[10,12.1,270,24.5,17.3,78,118],[11,13.5,275,27.8,18.1,100,394],[12,14.1,282,29.5,18.3,83,345]]}, 2026);
 /* ================= Ablauf, Kamera, Bedienung ================= */
 (function () {
   var T0 = performance.now(), JS = globalThis.JS, D2R = Math.PI / 180, KN = JS.KN, $ = function (id) { return document.getElementById(id); };
   var S = { wind: 14, couple: true, hs: 0.8, tp: 4.0, depth: 25, current: 0, swH: 0, swT: 9, swDir: -40, gust: true,
     course: 50, mode: 'sail', throttle: 70, helm: 'hand', reef: -1, view: 'orbit', pause: false,
     play: 'sim', aTrim: 'crew', aReef: 'crew', keyMode: 'boat', spring: true, len: 'k', laps: 1, pre: 60, seenKeys: false, notice: 0, gfx: 'auto', fleet: 'jantje', lead: 'jantje', bA: '', bB: '', genJ: 'off', genM: 'auto',
-    warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
+    warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSeq: '', lkLaid: null, naRef: null, lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
   try { var sv = JSON.parse(localStorage.getItem('jantje-seegang') || 'null'); if (sv) for (var k in S) if (sv[k] !== undefined && typeof sv[k] === typeof S[k]) S[k] = sv[k]; } catch (e) {}
   S.pause = false; S.warp = 1; S.lkSide = 'bb';
   var LK = S.rev === 'zm' ? JS.Lake : null; if (LK) { LK.setWind(S.wdir); document.body.classList.add('lake'); }      // zweites Revier: Zwischenahner Meer
@@ -4359,7 +4680,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   function anStart() {
     anStop(); clearTimeout(AN.q); AN.run++; AN.T = 0; AN.lim = 0; AN.resKey = ''; lkCs = LK.course(S); game.arm(true);
     if (sea.breakers) sea.breakers.b.forEach(function (x) { x.on = false; });      // in der Aufzeichnung laufen keine Brecher mit
-    var cs = { wind: S.wind, wdir: S.wdir, lkL: S.lkL, lkR: S.lkR, lkE: S.lkE, lkB: S.lkB, lkShift: S.lkShift, lkGust: S.lkGust, lkTherm: S.lkTherm, lkSeed: S.lkSeed, gust: S.gust };
+    var cs = { wind: S.wind, wdir: S.wdir, lkL: S.lkL, lkR: S.lkR, lkE: S.lkE, lkB: S.lkB, lkSeq: S.lkSeq, lkLaid: S.lkLaid, lkShift: S.lkShift, lkGust: S.lkGust, lkTherm: S.lkTherm, lkSeed: S.lkSeed, gust: S.gust };
     function mk(Hx, rng, col) {
       var r = { id: Hx.id, name: Hx.name, col: col, rows: new Float32Array(RS.K * RS.HZ * 900), n: 0, ev: [], sum: [], done: false, tStart: null, tEnd: null, fail: '', trk: new Float32Array(3600), tn: 0, w: null, sim: null, est: LK.estimate(lkCs, Hx.id, S.wind) };
       var cfg = { id: Hx.id, gen: Hx.par.gen ? S[GENKEY[Hx.id]] : 'off', rng: rng, run: AN.run, S: cs }, w = window.NOWORKER ? null : mkWorker();
@@ -4422,10 +4743,11 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     if (key !== AN.resKey) { AN.resKey = key; anTable(); }
   }
   function anTable() {
-    var R = AN.recs, n = lkCs.legs.length, h = '<table class="res"><tr><th>Schenkel</th>' + R.map(function (r) { return '<th><span class="key"><i style="background:' + r.col + '"></i></span>' + r.name + '</th>'; }).join('') + '</tr>', i, st = [];
+    var R = AN.recs, n = lkCs.legs.length, ref = S.naRef && S.naRef.key === lkCs.key && S.naRef.legs && S.naRef.legs.length === n ? S.naRef : null, rd = ref ? ref.date.split('-') : null;
+    var h = '<table class="res"><tr><th>Schenkel</th>' + R.map(function (r) { return '<th><span class="key"><i style="background:' + r.col + '"></i></span>' + r.name + '</th>'; }).join('') + (ref ? '<th>Gesegelt ' + rd[2] + '.' + rd[1] + '.</th>' : '') + '</tr>', i, st = [];
     function cell(r, i) { var s = r.sum[i]; if (!s) return '<td>–</td>'; var t = s.t1 == null ? '…' : clock(s.t1 - s.t0), x = (s.tacks ? s.tacks + ' W' : '') + (s.tacks && s.gybes ? ' ' : '') + (s.gybes ? s.gybes + ' H' : '') + (s.ground ? ' Grund!' : ''); return '<td>' + t + (x ? ' <small>' + x + '</small>' : '') + '</td>'; }
-    for (i = 0; i < n; i++) h += '<tr data-leg="' + i + '"><td>' + (i + 1) + '. ' + lkCs.legs[i].to + '</td>' + R.map(function (r) { return cell(r, i); }).join('') + '</tr>';
-    h += '<tr class="sum"><td>Gesamt</td>' + R.map(function (r) { return '<td>' + (r.tEnd != null ? clock(r.tEnd - r.tStart) : '…') + '</td>'; }).join('') + '</tr></table>';
+    for (i = 0; i < n; i++) h += '<tr data-leg="' + i + '"><td>' + (i + 1) + '. ' + lkCs.legs[i].to + '</td>' + R.map(function (r) { return cell(r, i); }).join('') + (ref ? '<td>' + clock(ref.legs[i]) + '</td>' : '') + '</tr>';
+    h += '<tr class="sum"><td>Gesamt</td>' + R.map(function (r) { return '<td>' + (r.tEnd != null ? clock(r.tEnd - r.tStart) : '…') + '</td>'; }).join('') + (ref ? '<td>' + clock(ref.total) + '</td>' : '') + '</tr></table>';
     $('anRes').innerHTML = h;
     R.forEach(function (r) { st.push(r.fail ? r.name + ': ' + r.fail : r.tEnd != null ? r.name + ' im Ziel nach ' + clock(r.tEnd - r.tStart) + (r.est ? ' (Schätzung ohne Dreher: ' + Math.round(r.est.total / 60) + ' min)' : '') : r.name + ' wird gerechnet, jetzt bei ' + clock(Math.max(0, r.n / RS.HZ - (r.tStart == null ? 15 : r.tStart)))); });
     $('anState').textContent = st.join('. ') + '. W = Wenden, H = Halsen. Ein Klick auf einen Schenkel springt an seinen Anfang.';
@@ -4433,6 +4755,129 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   function anSync() {                                                   // Analyse ein- und ausschalten, wenn Modus oder Revier es verlangen
     var on = !!LK && S.play === 'sim'; if (on === AN.on) return; AN.on = on;
     if (on) anStart(); else { anStop(); clearTimeout(AN.q); boat.wind.gust = 0; boat.reset(boat.heading(), Math.max(2, boat.out.stw)); if (boat2) { boat2.reset(boat.heading(), 3); tether(0, true); } game.abort(true); lk.tn = 0; lk.t = 0; }
+  }
+
+  /* ---------- Nachanalyse: einen gesegelten Track laden und auswerten (track.js). Der Track bleibt im Browser. ---------- */
+  var TR = JS.Track, NA = { K: null, R: null, hi: -1, o: {} }, WN16 = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  function naEsc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function naDate(d) { var p = d.split('-'), wd = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][new Date(d + 'T12:00:00Z').getUTCDay()]; return wd + ', ' + p[2] + '.' + p[1] + '.' + p[0]; }
+  function naDir(d) { return deg3(d) + ' (' + WN16[Math.round(n360(d) / 22.5) % 16] + ')'; }
+  function n360(a) { return ((a % 360) + 360) % 360; }
+  function naPlus(s) { return (s >= 0 ? '+' : '−') + TR.dur(Math.abs(s)); }
+  function naLegName(l, i) { return (i + 1) + '. ' + (l.to === 'Ziel' ? 'Ziel' : l.to.replace('Tonne L', 'gelegte Tonne')) + ' <small>' + l.word + '</small>'; }
+  function naRun(o) {
+    var K = NA.K, res = TR.RES[K.date], q = {}, k; o = o || {}; for (k in o) q[k] = o[k];
+    if (q.start == null && res) { var hm = res.start.split(':'), day = Date.parse(K.date + 'T00:00:00Z') / 1000; q.start = day + hm[0] * 3600 + hm[1] * 60 - TR.offs(K.t0) - K.t0; if (q.start < 0 || q.start > K.n - 300) delete q.start; }
+    if (q.start != null && q.finish == null && res) { var me = res.field.filter(function (x) { return x.me; })[0]; if (me) q.finish = q.start + me.s; }
+    NA.o = o; NA.R = TR.analyse(K, q); NA.hi = -1; naRender();
+    if (!TR.WX[K.date]) TR.fetchWx(K.date, function (rows) { if (rows && NA.K === K) naRender(); });
+  }
+  function naRender() {
+    var K = NA.K, R = NA.R, s = R.sum, ep0 = K.t0 + R.start, ep1 = K.t0 + R.finish, rk = TR.rank(K.date, null), wx = TR.weather(K.date, ep0, ep1), h, i, diff = R.time - s.soll;
+    $('naSub').textContent = naDate(K.date) + ' · Start ' + TR.clock(ep0, 1) + ' · Bahn ' + (R.seq || 'nicht erkannt') + ' · Melges 24';
+    h = '<div><span>Gesegelte Zeit</span><b>' + TR.dur(R.time) + '</b><small>' + (rk && rk.official ? 'Ergebnisliste ' + TR.dur(rk.official) : 'Ziel ' + TR.clock(ep1, 1)) + '</small></div>';
+    h += '<div><span>Platz</span><b>' + (rk ? rk.offRank + ' von ' + rk.n : '–') + '</b><small>' + (rk ? 'berechnet ' + TR.dur(rk.corr) + ' (Yardstick ' + rk.ys + ')' : 'keine Ergebnisliste zu diesem Tag') + '</small></div>';
+    h += '<div><span>Wind aus dem Track</span><b>' + deg3(R.wdir) + ' · ' + fmt(R.wkn, 1) + ' kn</b><small>' + (wx ? 'Wetterdienst ' + deg3(wx.dir) + ' · ' + fmt(wx.kn, 1) + ' kn' : 'aus Kursen und Fahrt') + '</small></div>';
+    h += '<div><span>Gegen die Polare</span><b>' + naPlus(diff) + '</b><small>Bestzeit bei diesem Wind ' + TR.dur(s.soll) + '</small></div>';
+    $('naTiles').innerHTML = h;
+    /* Wo die Zeit liegt */
+    var W = [], legs = R.legs.map(function (l, k) { return { l: l, i: k, d: l.time - l.soll }; }).filter(function (x) { return x.d === x.d; }).sort(function (a, b) { return b.d - a.d; });
+    W.push('Gesegelt ' + TR.dur(R.time) + '. Mit dem Wind, den ihr an euren guten Stellen hattet, rechnet die Polare ' + TR.dur(s.soll) + '. ' + (diff > 0 ? '<b>' + TR.dur(diff) + '</b> liegen also auf der Bahn.' : 'Ihr wart damit schneller als die Polare.'));
+    legs.slice(0, 3).forEach(function (x) { if (x.d < 15) return; var l = x.l, why = [], ex = l.sail / l.ideal - 1;
+      if (ex > 0.04) why.push('Weg ' + Math.round(ex * 100) + ' % länger als nötig (' + Math.round((l.sail - l.ideal) / 10) * 10 + ' m)');
+      if (l.pol < 0.93) why.push((l.twa < 60 ? 'Luvgewinn' : l.twa > 150 ? 'Leegewinn' : 'Fahrt') + ' bei ' + Math.round(l.pol * 100) + ' % der Polare');
+      if (l.manLoss > 5) why.push((l.w + l.h) + ' Manöver, zusammen ' + Math.round(l.manLoss) + ' s');
+      W.push('<b>' + (x.i + 1) + '. Schenkel</b> (' + l.word + ' ' + (l.to === 'Ziel' ? 'ins Ziel' : 'zur ' + l.to.replace('Tonne L', 'gelegten Tonne')) + '): ' + naPlus(x.d) + ' gegenüber der Polare' + (why.length ? '. ' + why.join(', ') + '.' : '.')); });
+    var worst = null; R.mans.forEach(function (m) { if (m.loss === m.loss && (!worst || m.loss > worst.loss)) worst = m; });
+    if (s.tacks + s.gybes) W.push((s.tacks ? s.tacks + ' Wenden, im Mittel ' + fmt(Math.max(0, s.tackLoss), 1) + ' s Verlust (Wendewinkel über Grund ' + Math.round(s.tackAng) + '°)' : 'Keine Wende') + (s.gybes ? '; ' + s.gybes + ' Halsen' + (s.gybeLoss === s.gybeLoss ? ', im Mittel ' + fmt(Math.max(0, s.gybeLoss), 1) + ' s' : '') : '') + '. Zusammen etwa ' + Math.round(s.manLoss) + ' s.' + (worst && worst.loss > 8 ? ' Am teuersten: ' + (worst.typ === 'W' ? 'Wende' : 'Halse') + ' um ' + TR.clock(K.t0 + worst.t, 1) + ' mit ' + Math.round(worst.loss) + ' s.' : ''));
+    var sd = R.legs.map(function (l, k) { return l.twa < 60 && l.time > 120 ? (k + 1) + '. Schenkel ' + Math.round(Math.max(l.left, 1 - l.left) * 100) + ' % ' + (l.left > 0.5 ? 'links' : 'rechts') + ' der Linie (bis ' + Math.round(Math.abs(l.lat) / 10) * 10 + ' m)' : null; }).filter(Boolean);
+    if (sd.length) W.push('Seiten auf der Kreuz: ' + sd.join(', ') + '.');
+    var off = {}; R.marks.forEach(function (p) { if (!p.m.laid && p.d > 22) (off[p.id] = off[p.id] || []).push(Math.round(p.d)); });
+    Object.keys(off).forEach(function (id) { W.push('Tonne ' + id + ': euer Track geht ' + off[id].join(', ') + ' m an der Kartenposition vorbei. Sie lag an dem Tag vermutlich nicht genau dort.'); });
+    (R.laid || []).forEach(function (m) { W.push('Gelegte Tonne ' + (m.id === 'L' ? '' : m.id + ' ') + 'bei ' + Math.round(Math.abs(m.e) / 5) * 5 + ' m ' + (m.e < 0 ? 'westlich' : 'östlich') + ' und ' + Math.round(Math.abs(m.n) / 5) * 5 + ' m ' + (m.n < 0 ? 'südlich' : 'nördlich') + ' des Prahms (aus eurer Rundung gelesen).'); });
+    $('naWhere').innerHTML = W.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    /* Wind */
+    var Wi = [], tr = R.wdTrend, kt = R.wkTrend;
+    Wi.push('Aus dem Track: ' + naDir(R.wdir) + ', ' + fmt(R.wkn, 1) + ' kn (zwischen ' + fmt(R.wknLo, 0) + ' und ' + fmt(R.wknHi, 0) + ' kn). Richtung schwankte zwischen ' + Math.round(Math.abs(R.wdLo)) + '° links und ' + Math.round(Math.abs(R.wdHi)) + '° rechts davon' + (Math.abs(tr) >= 5 ? ', über das Rennen ' + (tr > 0 ? 'rechts' : 'links') + 'drehend um ' + Math.round(Math.abs(tr)) + '°' : '') + (Math.abs(kt) >= 1 ? ', Wind ' + (kt > 0 ? 'zunehmend' : 'abnehmend') + ' um ' + fmt(Math.abs(kt), 1) + ' kn' : '') + '.');
+    if (wx) { var dd = ((R.wdir - wx.dir) % 360 + 540) % 360 - 180, dk = R.wkn - wx.kn;
+      Wi.push('Wetterdienst für die Zeit: ' + naDir(wx.dir) + ', ' + fmt(wx.kn, 1) + ' kn, Böen bis ' + Math.round(wx.gust) + ' kn, ' + Math.round(wx.cloud) + ' % Bewölkung, ' + Math.round(wx.temp) + ' °C. ' + (wx.cloud < 45 && wx.rad > 200 ? 'Sonnig, also ein Tag mit Thermik.' : 'Kaum Sonne, also wenig Thermik.'));
+      Wi.push('Abweichung: Richtung ' + (Math.abs(dd) < 8 ? 'passt (' + Math.round(Math.abs(dd)) + '°)' : Math.round(Math.abs(dd)) + '° ' + (dd > 0 ? 'weiter rechts' : 'weiter links') + ' als vorhergesagt') + ', Stärke auf dem Wasser ' + (Math.abs(dk) < 1 ? 'wie vorhergesagt' : fmt(Math.abs(dk), 1) + ' kn ' + (dk > 0 ? 'mehr' : 'weniger')) + '.'); }
+    else Wi.push('Zu diesem Tag liegt kein Wetterarchiv vor. In der Web-App und im PC-Programm wird es bei Internetverbindung nachgeladen.');
+    Wi.push('<small>Die Richtung kommt aus euren Wende- und Halsenwinkeln, die Stärke aus eurer Fahrt über die Polare der Melges. Segelt das Boot unter seinen Möglichkeiten, sieht das hier aus wie weniger Wind.</small>');
+    $('naWind').innerHTML = Wi.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    /* Schenkel */
+    h = '<table class="res"><tr><th>Schenkel</th><th>Zeit</th><th>Polare</th><th>Wind</th><th>Fahrt</th><th>% Polare</th><th>Weg</th><th>Manöver</th></tr>';
+    R.legs.forEach(function (l, k) { h += '<tr data-leg="' + k + '"' + (k === NA.hi ? ' class="hi"' : '') + '><td>' + naLegName(l, k) + '</td><td>' + TR.dur(l.time) + '</td><td>' + (l.soll === l.soll ? TR.dur(l.soll) : '–') + '</td><td>' + deg3(l.wd) + ' ' + fmt(l.kn, 0) + ' kn</td><td>' + fmt(l.v, 1) + ' kn</td><td>' + (l.pol === l.pol ? Math.round(l.pol * 100) : '–') + '</td><td>' + Math.round(l.sail) + ' m' + (l.sail / l.ideal > 1.04 ? ' <small>+' + Math.round((l.sail / l.ideal - 1) * 100) + ' %</small>' : '') + '</td><td>' + ((l.w ? l.w + ' W ' : '') + (l.h ? l.h + ' H' : '') || '–') + '</td></tr>'; });
+    h += '<tr class="sum"><td>Gesamt</td><td>' + TR.dur(R.time) + '</td><td>' + TR.dur(s.soll) + '</td><td></td><td>' + fmt(s.sail / Math.max(1, R.time) * 1.94384, 1) + ' kn</td><td></td><td>' + Math.round(s.sail) + ' m</td><td>' + s.tacks + ' W ' + s.gybes + ' H</td></tr></table>';
+    $('naLegs').innerHTML = h;
+    /* Ergebnis */
+    var Rk = [];
+    if (rk) { var mine = rk.official || R.time; Rk.push('Platz ' + rk.offRank + ' von ' + rk.n + ' nach berechneter Zeit: gesegelt ' + TR.dur(mine) + ', mit Yardstick ' + rk.ys + ' sind das ' + TR.dur(rk.corr) + '.');
+      var nd = [[1, rk.need1], [3, rk.need3], [5, rk.need5]].filter(function (x) { return x[1] != null && x[1] < mine && x[0] < rk.offRank; }).map(function (x) { return 'Platz ' + x[0] + ': ' + TR.dur(mine - x[1]) + ' schneller'; });
+      if (nd.length) Rk.push('Dafür hätte es gereicht: ' + nd.join(', ') + '.' + (diff > 0 ? ' Gegenüber der Polare lagen ' + TR.dur(diff) + ' auf der Bahn.' : ''));
+      Rk.push('Schnellste Boote nach gesegelter Zeit: ' + rk.fast.map(function (x) { return (x.me ? '<b>Maverick</b>' : naEsc(x.typ)) + ' ' + TR.dur(x.s); }).join(', ') + '.'); }
+    else Rk.push('Zu diesem Tag liegt keine Ergebnisliste vor. Hinterlegt sind die Mittwochsregatten 2026.');
+    $('naRank').innerHTML = Rk.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    $('naStart').value = TR.clock(ep0, 1); $('naSeq').value = R.seq; $('naWarn').textContent = R.warn.join(' ');
+    $('naSrc').textContent = 'Ergebnisse: Manage2Sail, Zwischenahner Segelklub. Wetter: Open-Meteo, Modell ICON-D2 des Deutschen Wetterdienstes. Karte: © OpenStreetMap-Mitwirkende.';
+    naMap();
+  }
+  function naMap() {
+    var cv = $('naMap'), c = cv.getContext('2d'), w = cv.width, hh = cv.height, K = NA.K, R = NA.R, E = K.E, N = K.N, i, a = Math.max(0, R.start - 90), b = R.finish, e0 = 1e9, e1 = -1e9, n0 = 1e9, n1 = -1e9;
+    for (i = a; i <= b; i += 5) { e0 = Math.min(e0, E[i]); e1 = Math.max(e1, E[i]); n0 = Math.min(n0, N[i]); n1 = Math.max(n1, N[i]); }
+    R.marks.forEach(function (p) { e0 = Math.min(e0, p.m.e); e1 = Math.max(e1, p.m.e); n0 = Math.min(n0, p.m.n); n1 = Math.max(n1, p.m.n); });
+    e0 -= 170; e1 += 170; n0 -= 170; n1 += 170; var sc = Math.min(w / (e1 - e0), hh / (n1 - n0)), ce = (e0 + e1) / 2, cn = (n0 + n1) / 2, k = w / 600;
+    function X(e) { return w / 2 + (e - ce) * sc; } function Y(n) { return hh / 2 - (n - cn) * sc; }
+    c.clearRect(0, 0, w, hh); c.fillStyle = '#16261e'; c.fillRect(0, 0, w, hh);
+    var SH = JS.Lake.shore(); c.beginPath(); SH.forEach(function (p, j) { c[j ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1])); }); c.closePath(); c.fillStyle = '#102c3a'; c.fill(); c.strokeStyle = 'rgba(190,210,200,0.5)'; c.lineWidth = 1.5 * k; c.stroke();
+    /* Bahn als dünne Linie, dann der Track: vor dem Start grau, danach nach Anteil an der Polare gefärbt */
+    var path = [[E[R.start], N[R.start]]].concat(R.marks.map(function (p) { return [p.m.e, p.m.n]; }), [[E[b], N[b]]]);
+    c.strokeStyle = 'rgba(243,179,76,0.35)'; c.lineWidth = 1.5 * k; c.setLineDash([6 * k, 6 * k]); c.beginPath(); path.forEach(function (p, j) { c[j ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1])); }); c.stroke(); c.setLineDash([]);
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,255,255,0.3)'; c.lineWidth = 1.5 * k; c.beginPath(); for (i = a; i <= R.start; i += 2) c[i === a ? 'moveTo' : 'lineTo'](X(E[i]), Y(N[i])); c.stroke();
+    var hl = NA.hi >= 0 ? R.legs[NA.hi] : null;
+    for (i = R.start; i < b; i += 3) { var j2 = Math.min(b, i + 3), p = R.pol[i + 1] || 0, on = !hl || (i >= hl.t0 && i < hl.t1);
+      c.globalAlpha = on ? 1 : 0.22; c.strokeStyle = p >= 0.93 ? '#57d38c' : p >= 0.8 ? '#f3c64c' : '#ff6b5e'; c.lineWidth = (on && hl ? 4.2 : 3) * k; c.beginPath(); c.moveTo(X(E[i]), Y(N[i])); c.lineTo(X(E[j2]), Y(N[j2])); c.stroke(); }
+    c.globalAlpha = 1;
+    R.mans.forEach(function (m) { var x = X(m.e), y = Y(m.n), r = 5 * k; c.strokeStyle = '#fff'; c.lineWidth = 1.6 * k; c.fillStyle = '#0b1820'; c.beginPath(); if (m.typ === 'W') c.arc(x, y, r, 0, 6.3); else { c.moveTo(x, y - r * 1.25); c.lineTo(x + r * 1.25, y); c.lineTo(x, y + r * 1.25); c.lineTo(x - r * 1.25, y); c.closePath(); } c.fill(); c.stroke(); });
+    /* Tonnen und Prahm */
+    var fs = Math.round(17 * k), used = {}; R.marks.forEach(function (p) { used[p.m.id] = p.m; });
+    c.font = '600 ' + fs + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    JS.Lake.MARKS.concat(R.laid || []).forEach(function (m) { var u = used[m.id] === m || (!m.laid && used[m.id]), x = X(m.e), y = Y(m.n), r = (u ? 6.5 : 4) * k; if (x < -20 || x > w + 20 || y < -20 || y > hh + 20) return;
+      c.fillStyle = m.laid ? '#f0641e' : u ? '#f2c21a' : 'rgba(242,194,26,0.4)'; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill(); c.fillStyle = u ? '#fff' : 'rgba(255,255,255,0.55)'; c.fillText(m.laid ? 'L' : m.id, x + (m.e > ce ? 1 : -1) * (r + fs * 0.5), y - (m.n > cn ? 1 : -1) * fs * 0.45); });
+    c.fillStyle = '#e9eef2'; c.fillRect(X(0) - 4.5 * k, Y(0) - 4.5 * k, 9 * k, 9 * k);
+    /* Schenkelnummern an der Stelle, an der das Boot zur halben Zeit war */
+    R.legs.forEach(function (l, q) { var t = (l.t0 + l.t1) >> 1, x = X(E[t]), y = Y(N[t]); c.fillStyle = 'rgba(9,21,29,0.82)'; c.beginPath(); c.arc(x, y, fs * 0.62, 0, 6.3); c.fill(); c.fillStyle = q === NA.hi ? '#f3b34c' : '#e9eef2'; c.fillText(String(q + 1), x, y + 1); });
+    /* Windpfeil: zeigt, wohin der Wind weht; Maßstab */
+    var ax = w - 34 * k, ay = 40 * k; c.fillStyle = 'rgba(9,21,29,0.7)'; c.fillRect(w - 70 * k, 0, 70 * k, 98 * k);
+    c.save(); c.translate(ax, ay); c.rotate((R.wdir + 180) * D2R); c.strokeStyle = '#f3b34c'; c.fillStyle = '#f3b34c'; c.lineWidth = 3.5 * k; c.beginPath(); c.moveTo(0, 22 * k); c.lineTo(0, -8 * k); c.stroke(); c.beginPath(); c.moveTo(0, -24 * k); c.lineTo(-9 * k, -6 * k); c.lineTo(9 * k, -6 * k); c.fill(); c.restore();
+    c.fillStyle = '#f3b34c'; c.fillText(deg3(R.wdir), ax, 80 * k); c.fillStyle = 'rgba(255,255,255,0.6)'; c.textAlign = 'left'; c.fillText('N ↑', 10 * k, 16 * k);
+    var bar = 200 * sc; c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2 * k; c.beginPath(); c.moveTo(12 * k, hh - 14 * k); c.lineTo(12 * k + bar, hh - 14 * k); c.stroke(); c.fillText('200 m', 12 * k, hh - 28 * k);
+  }
+  function naOpen() { $('na').hidden = false; $('naClose').focus(); }
+  function naLoad(file) {
+    var st = $('naState'); st.textContent = 'Lese ' + file.name + ' …';
+    var fr = new FileReader(); fr.onerror = function () { st.textContent = 'Die Datei ließ sich nicht lesen.'; };
+    fr.onload = function () { var K = null; try { K = TR.parse(String(fr.result)); } catch (e) { K = null; }
+      if (!K) { st.textContent = 'In der Datei steckt kein lesbarer Track. Erwartet wird GPX mit Zeitstempeln.'; return; }
+      if (!K.onLake) { st.textContent = 'Der Track liegt nicht auf dem Zwischenahner Meer.'; return; }
+      NA.K = K; try { naRun({}); } catch (e) { if (window.console) console.warn(e); st.textContent = 'Der Track ließ sich nicht auswerten.'; return; }
+      st.innerHTML = 'Geladen: ' + naEsc(file.name) + '. '; var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn'; bt.textContent = 'Auswertung öffnen'; bt.addEventListener('click', naOpen); st.appendChild(bt); naOpen(); };
+    fr.readAsText(file);
+  }
+  if ($('naFile')) {
+    $('naFile').addEventListener('change', function () { if (this.files && this.files[0]) naLoad(this.files[0]); this.value = ''; });
+    $('naClose').addEventListener('click', function () { $('na').hidden = true; });
+    $('na').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('na').hidden) { $('na').hidden = true; e.stopPropagation(); } }, true);
+    $('naLegs').addEventListener('click', function (e) { var r = e.target.closest('tr[data-leg]'); if (!r) return; var q = +r.dataset.leg; NA.hi = NA.hi === q ? -1 : q; Array.prototype.forEach.call(this.querySelectorAll('tr[data-leg]'), function (x) { x.classList.toggle('hi', +x.dataset.leg === NA.hi); }); naMap(); });
+    $('naRedo').addEventListener('click', function () { var K = NA.K, v = $('naStart').value.split(':'), o = { seq: $('naSeq').value.trim() || null, laid: {} };
+      (NA.R.laid || []).forEach(function (m) { o.laid[m.id] = [m.e, m.n]; });
+      if (v.length >= 2) { var day = Date.parse(K.date + 'T00:00:00Z') / 1000, st = day + v[0] * 3600 + v[1] * 60 + (+v[2] || 0) - TR.offs(K.t0) - K.t0; if (st >= 0 && st < K.n - 120 && Math.abs(st - NA.R.start) > 1) o.start = st; else if (NA.o.start != null) o.start = NA.o.start; }
+      if (o.seq === NA.R.auto) o.seq = null; try { naRun(o); } catch (e) { $('naWarn').textContent = 'Mit diesen Angaben ließ sich der Track nicht auswerten.'; } });
+    $('naSim').addEventListener('click', function () { var R = NA.R, K = NA.K, ld = null; if (!R.marks.length) { $('naWarn').textContent = 'Ohne erkannte Bahn gibt es nichts zu übernehmen.'; return; }
+      (R.laid || []).forEach(function (m) { ld = ld || {}; ld[m.id] = [Math.round(m.e), Math.round(m.n)]; });
+      S.rev = 'zm'; S.play = 'sim'; S.lkB = 'F'; S.lkSeq = R.seq; S.lkLaid = ld; S.wdir = n360(Math.round(R.wdir / 5) * 5); S.wind = Math.max(4, Math.round(R.wkn)); S.lkShift = Math.max(0, Math.min(20, Math.round((R.wdHi - R.wdLo) / 2)));
+      S.bA = 'maverick'; S.naRef = { key: 'frei-' + R.seq, date: K.date, total: R.time, legs: R.legs.map(function (l) { return l.time; }) }; save(); setTimeout(function () { location.reload(); }, 120); });
   }
 
   /* ---------- Hauptschleife ---------- */
@@ -4527,7 +4972,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   /* Zwischenahner Meer: Windrichtung, Tonnenwahl, Bahn */
   var WN = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
   function lakeUi() {
-    lkCs = LK.course(S); var cv = $('lkChart'), h = '', i, a = lkCs.auto;
+    lkCs = LK.course(S); var cv = $('lkChart'), h = '', i, a = lkCs.auto; document.body.classList.toggle('freeb', S.lkB === 'F');
     LK.chart(cv.getContext('2d'), cv.width, cv.height, { cs: lkCs });
     $('lkL').options[0].textContent = 'Automatisch: ' + (a.L.laid ? 'zwischen ' + a.L.id.replace('/', ' und ') + ' gelegt' : 'Tonne ' + a.L.id);
     $('lkR').options[0].textContent = 'Automatisch: Tonne ' + a.R.id; $('lkE').options[0].textContent = 'Automatisch: Tonne ' + a.E.id;
@@ -4547,7 +4992,9 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       var el = $(q[0]), h = '<option value="auto">Automatisch</option>'; q[1].forEach(function (m) { h += '<option value="' + m.id + '">' + (m.laid ? 'zwischen ' + m.id.replace('/', ' und ') + ' gelegt' : 'Tonne ' + m.id) + '</option>'; });
       el.innerHTML = h; el.value = S[q[0]]; if (el.value !== S[q[0]]) { S[q[0]] = 'auto'; el.value = 'auto'; }
       el.addEventListener('change', function () { S[q[0]] = el.value; courseChanged(); save(); el.blur(); }); });
-    bindSeg('lkB', 'lkB', courseChanged); bindSeg('lkGust', 'lkGust', anQueue); bindSeg('lkTherm', 'lkTherm', anQueue);
+    bindSeg('lkB', 'lkB', courseChanged);
+    $('lkSeq').value = S.lkSeq || ''; $('lkSeq').addEventListener('change', function () { S.lkSeq = this.value.trim(); if (!/L/.test(S.lkSeq)) S.lkLaid = null; courseChanged(); save(); });
+    $('lkSeq').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') this.blur(); }); bindSeg('lkGust', 'lkGust', anQueue); bindSeg('lkTherm', 'lkTherm', anQueue);
     var uDice = function () { $('lkDiceV').textContent = 'Windverlauf Nr. ' + (S.lkSeed + 1); }; uDice();
     $('lkDice').addEventListener('click', function () { S.lkSeed = (S.lkSeed + 1) % 20; uDice(); save(); anQueue(); this.blur(); });
     bindRange('lkShift', 'lkShift', function (v) { return v < 0.5 ? 'keine' : '± ' + Math.round(v) + '° in etwa 4 min'; }, anQueue);
