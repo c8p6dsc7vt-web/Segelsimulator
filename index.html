@@ -1256,6 +1256,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 
   /* Wind eines Verlaufs am Ort (e, n) zur Zeit t: o.dir (kommt aus), o.kn */
   function wind(W, e, n, t, o) {
+    if (W.fn) return W.fn(e, n, t, o);
     L.fieldAt(W.F, e, n, FO); var g = Math.sin(6.2832 * t / W.gp + W.gph + 0.004 * (e * W.cx + n * W.cy));
     o.kn = Math.max(2, W.kn * (1 + (FO.f - 1) * W.fs) * (1 + W.ga * g));
     o.dir = W.deg + W.turn * t + FO.b * W.fs + W.amp * Math.sin(6.2832 * t / W.per + W.ph + 0.0015 * (e * W.cx + n * W.cy)) + 0.4 * W.amp * Math.sin(6.2832 * t / (W.per * 2.7) + W.ph2) + W.veer * g;
@@ -1263,20 +1264,28 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   }
   /* Einen Schenkel von A nach B segeln. side: -1 links, 0 Mitte, 1 rechts, 2 auf Dreher. Rückgabe: Zeit, Manöver, Weg */
   function sail(id, A, B, side, W, t0, keep) {
-    var e = A.e, n = A.n, t = t0, dt = 4, D = Math.hypot(B.e - A.e, B.n - A.n), rb = brg(B.e - A.e, B.n - A.n), rx = Math.sin(rb * D2R), ry = Math.cos(rb * D2R), o = {}, o2 = {}, cur = side > 0 ? 1 : -1, man = 0, last = -99, path = keep ? [e, n, t0] : null, kf = W.k || null, guard = 0, wsum = 0, wn = 0, first = true, cor = Math.max(60, 0.12 * D), stuck = 0;
+    var e = A.e, n = A.n, t = t0, dt = 4, D = Math.hypot(B.e - A.e, B.n - A.n), rb = brg(B.e - A.e, B.n - A.n), rx = Math.sin(rb * D2R), ry = Math.cos(rb * D2R), o = {}, o2 = {}, cur = side > 0 ? 1 : -1, man = 0, last = -99, path = keep ? [e, n, t0] : null, kf = W.k || null, guard = 0, wsum = 0, wn = 0, first = true, cor = Math.max(60, 0.12 * D), stuck = 0, wp = 0, pc = -1;
     while (guard++ < 1500) {
       var de = B.e - e, dn = B.n - n, dist = Math.hypot(de, dn); if (dist < 14) break;
       wind(W, e, n, t, o); var A2 = L.angles(id, o.kn), bb = brg(de, dn), rel = ad(bb, o.dir), a = Math.abs(rel), crs, v, cone = a < A2.upC ? 1 : a > A2.dnC ? 2 : 0;
       wsum += o.kn; wn++;
+      if (side === 3) W.dv = (W.dv || 0) + (ad(o.dir, W.deg) - (W.dv || 0)) * 0.2;
       if (!cone) { crs = bb; v = L.spd(id, o.kn, a); }
       else { var h = cone === 1 ? A2.upC : A2.dnC, c1 = o.dir - h, c2 = o.dir + h, cl, cr, sw = false, off = (e - A.e) * ry - (n - A.n) * rx;      /* off < 0: links der Linie */
         if (ad(c1, bb) < ad(c2, bb)) { cl = c1; cr = c2; } else { cl = c2; cr = c1; }
-        if (first && side === 2) cur = Math.abs(ad(cl, rb)) <= Math.abs(ad(cr, rb)) ? -1 : 1; first = false;
+        if (pc === 0 && wp) cur = (ad(cl, o.dir) < 0 ? -1 : 1) === wp ? -1 : 1;      /* kommt vom Anlieger zurück in die Kreuz: der gesegelte Bug bleibt */
+        if (first && side >= 2) cur = W.c0 && cone === 1 ? W.c0 : Math.abs(ad(cl, rb)) <= Math.abs(ad(cr, rb)) ? -1 : 1; first = false;
         if (cur < 0 && ad(cr, bb) <= 0) sw = true; else if (cur > 0 && ad(cl, bb) >= 0) sw = true;                               /* Anliegelinie der anderen Seite erreicht */
         else if (side === 0 && ((cur < 0 && off < -cor) || (cur > 0 && off > cor))) sw = true;
         else if (side === 2 && t - last > 50) { wind(W, e, n, t - 30, o2); var lag = ad(o2.dir, o.dir), mine = Math.abs(ad((cur < 0 ? cl : cr) + lag, rb)), oth = Math.abs(ad((cur < 0 ? cr : cl) + lag, rb));      /* die Crew merkt einen Dreher erst nach etwa einer halben Minute */ if (oth < mine - 6 && Math.abs(off) < 0.42 * D) sw = true; if ((cur < 0 && off < -0.42 * D) || (cur > 0 && off > 0.42 * D)) sw = true; }
+        else if (side === 3) {      /* wie der Taktiker des Rechenboots (race.js): Anlieger im mittleren Wind, sonst wenden, wenn der geglättete Dreher den Bug um mehr als th verschlechtert */
+          var sd = (cur < 0 ? cl : cr) === c1 ? 1 : -1, dv = W.dv || 0, tdm = ad(W.deg + 0.35 * dv, bb), atm = Math.abs(tdm), sgm = tdm >= 0 ? 1 : -1;
+          if (cone === 1) { if (dist > 60 && t - last > 15 && sgm !== sd && atm >= h + 4) sw = true; else if (t - last > 30 && dist > 90 && a < h - 8 && (atm < 18 || -sd === sgm) && ((sd > 0 && dv < -W.th) || (sd < 0 && dv > W.th))) sw = true; }
+          else { if (dist > 60 && t - last > 15 && sgm !== sd && atm <= h - 4) sw = true; else if (t - last > 30 && dist > 90 && a > h + 8 && (atm > 162 || -sd === sgm) && ((sd > 0 && dv > W.th) || (sd < 0 && dv < -W.th))) sw = true; } }
         if (sw) { cur = -cur; man++; t += cone === 1 ? 5 : 3; last = t; }
         crs = cur < 0 ? cl : cr; v = cone === 1 ? A2.upV : A2.dnV; }
+      var ws = ad(crs, o.dir) < 0 ? -1 : 1; if (wp && ws !== wp && !cone && a < 165) { man++; t += a < 90 ? 5 : 3; last = t; }      /* der Anlieger liegt auf dem anderen Bug: auch das ist eine Wende oder Halse */
+      wp = ws; pc = cone;
       if (kf) v *= kf(o.kn);
       var st = Math.min(v * MS * dt, dist), ne = e + Math.sin(crs * D2R) * st, nn = n + Math.cos(crs * D2R) * st;
       if (L.shoreDist(ne, nn) < 35 && dist > 80) { if (++stuck > 6) break; cur = -cur; man++; t += 5; last = t; continue; }
@@ -1334,11 +1343,19 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   /* Luv- und Leegewinn der Klasse in kn bei kn Wind, mit ihrem Tempo aus den Ergebnissen */
   ST.vmg = function (c, kn) { var A = L.angles(c.pol, kn), k = ST.pace(c, kn) * (kn < 6 ? kn / 6 : 1); return { up: A.upV * Math.cos(A.upC * D2R) * k, dn: -A.dnV * Math.cos(A.dnC * D2R) * k, upC: A.upC, dnC: A.dnC }; };
   /* jede Klasse segelt die Bahn im erwarteten Windfeld; Rückgabe je Klasse Zeit, berechnete Zeit und Weg mit Zeiten */
+  /* Zeiten (t, corr, rank): im erwarteten Wind ohne Pendeln und Böen – ein sauberer Vergleich der Klassen ohne Glück mit einzelnen Drehern.
+     Weg (path, tl): die Mitstreiter segeln im selben Wind wie das Rechenboot der Analyse (Lake.windAt: Pendeln, Böen, Thermik, Abdeckung,
+     Windverlauf Nr.), starten wie dieses auf Steuerbordbug und wenden nach der Regel seines Taktikers. Zeit 0 ist der Start. */
   ST.fleet = function (S, cs) {
-    var th = S.lkTherm || 0, F = L.field(S.wdir, th, S.wind), pts = [cs.ctr].concat(cs.seq.map(function (q) { return q.m; }), [cs.ctr]), out = [];
-    ST.CLASSES.forEach(function (c) { var W = { F: F, deg: S.wdir, kn: S.wind, cx: 0, cy: 0, fs: 1, amp: 0, per: 240, ph: 0, ph2: 0, turn: (S.lkTurn || 0) / 3600, ga: 0, gp: 120, gph: 0, veer: 0, k: function (kn) { return ST.pace(c, kn); } }, t = 0, path = [], i;
-      for (i = 0; i < pts.length - 1; i++) { var r = sail(c.pol, pts[i], pts[i + 1], 2, W, t, true); t += r.t; path = path.concat(r.path); }
-      out.push({ c: c, t: t, corr: t * 100 / c.ys, path: path }); });
+    var th = S.lkTherm || 0, F = L.field(S.wdir, th, S.wind), pts = [cs.ctr].concat(cs.seq.map(function (q) { return q.m; }), [cs.ctr]), out = [], off = 15 + (S.lkSeed || 0) * 977, wo = {}, ww = [0, 0];
+    /* wie beim Rechenboot hat jedes Boot dazu seine eigene kleine Unruhe in der Windrichtung (3° Streuung, 25 s): daran entscheidet sich, wer einen knappen Dreher noch mitnimmt */
+    function own(ci) { var R = rng(4421 + 7919 * ci + 131 * (S.lkSeed || 0)), v = 0, tp = 0; function gauss() { return Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.2832 * R()); }
+      return function (e, n, t, o) { var dt = Math.max(0, t - tp), q = Math.exp(-dt / 25); tp = t; v = v * q + 3 * Math.sqrt(1 - q * q) * gauss();
+        L.toWorld(e, n, ww); wo.lee = L.lee(e, n, wo); L.windAt(ww[0], ww[1], t + off, S, wo, t + off); o.kn = Math.max(2, S.wind * wo.f); o.dir = S.wdir + wo.d + v; return o; }; }
+    ST.CLASSES.forEach(function (c, ci) { var k = function (kn) { return ST.pace(c, kn); }, W0 = { F: F, deg: S.wdir, kn: S.wind, cx: 0, cy: 0, fs: 1, amp: 0, per: 240, ph: 0, ph2: 0, turn: (S.lkTurn || 0) / 3600, ga: 0, gp: 120, gph: 0, veer: 0, k: k },
+        W = { fn: own(ci), deg: S.wdir, dv: 0, th: Math.max(3, 0.4 * (S.lkShift || 0), th ? 4 + 2 * th : 0), k: k }, t = 0, tl = 0, path = [], i;
+      for (i = 0; i < pts.length - 1; i++) { t += sail(c.pol, pts[i], pts[i + 1], 2, W0, t).t; W.c0 = i ? 0 : -1; var r = sail(c.pol, pts[i], pts[i + 1], 3, W, tl, true); tl += r.t; path = path.concat(r.path); }
+      out.push({ c: c, t: t, tl: tl, corr: t * 100 / c.ys, path: path }); });
     var srt = out.slice().sort(function (a, b) { return a.corr - b.corr; }); srt.forEach(function (x, k) { x.rank = k + 1; }); return out;
   };
   ST.posAt = function (path, t, o) { var n = path.length / 3, i = 0; if (t <= path[2]) { o.e = path[0]; o.n = path[1]; return o; } if (t >= path[(n - 1) * 3 + 2]) { o.e = path[(n - 1) * 3]; o.n = path[(n - 1) * 3 + 1]; return o; }
@@ -5305,7 +5322,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
       FL.slice().sort(function (a, b) { return a.corr - b.corr; }).forEach(function (x) { var c = x.c, vg = JS.Strat.vmg(c, S.wind);
         fh += '<tr><td><span class="key"><i style="background:' + c.col + '"></i></span>' + c.name + '</td><td>' + clock(x.t) + '</td><td>' + (x === mav ? '–' : clock(Math.abs(x.t - mav.t)) + (x.t < mav.t ? ' vor' : ' hinter')) + '</td><td>' + fmt(vg.up, 1) + ' kn · ' + Math.round(vg.upC) + '°</td><td>' + fmt(vg.dn, 1) + ' kn · ' + Math.round(vg.dnC) + '°</td><td>' + clock(x.corr) + '</td><td>' + x.rank + '</td><td>' + c.ys + (c.n ? ' <small>(' + Math.round(9000 / c.ys) + ' %)</small>' : '') + '</td></tr>'; });
       $('lkFleet').innerHTML = fh + '</table>';
-      $('lkFleetNote').textContent = 'Erwartete Zeiten auf dieser Bahn bei ' + Math.round(S.wind) + ' kn. Jede Klasse läuft für sich: mit einer eigenen, vereinfachten Polare aus ihren Kenndaten (eigene Winkel, Spinnaker, Gennaker oder keiner, Gleiten) und mit dem Tempo aus ihren eigenen Ergebnissen 2026, der gesegelten Zeit ihres schnellsten Boots – also auch der Meister. Aus eurer Fahrweise ist dabei nichts abgeleitet. „Maverick wie 2026“ ist euer Niveau aus denselben Wettfahrten, „Melges 24 nach Polare“ das, was das Boot kann. Kreuz und Vorwind: Gewinn nach Luv und nach Lee in Knoten und der Winkel zum Wind, den die Klasse dafür fährt. Beim Yardstick steht in Klammern das Tempo, das er gegenüber der Melges erwarten ließe. Eine Abhängigkeit bleibt: Wie viel Wind in den Wettfahrten war, ist aus eurem Track geschätzt. 1 kn daneben verschiebt alle Zeiten gemeinsam um etwa 6 %, die Abstände zwischen den echten Booten kaum. In der Analyse segeln alle als einfache Boote mit.';
+      $('lkFleetNote').textContent = 'Erwartete Zeiten auf dieser Bahn bei ' + Math.round(S.wind) + ' kn. Jede Klasse läuft für sich: mit einer eigenen, vereinfachten Polare aus ihren Kenndaten (eigene Winkel, Spinnaker, Gennaker oder keiner, Gleiten) und mit dem Tempo aus ihren eigenen Ergebnissen 2026, der gesegelten Zeit ihres schnellsten Boots – also auch der Meister. Aus eurer Fahrweise ist dabei nichts abgeleitet. „Maverick wie 2026“ ist euer Niveau aus denselben Wettfahrten, „Melges 24 nach Polare“ das, was das Boot kann. Kreuz und Vorwind: Gewinn nach Luv und nach Lee in Knoten und der Winkel zum Wind, den die Klasse dafür fährt. Beim Yardstick steht in Klammern das Tempo, das er gegenüber der Melges erwarten ließe. Eine Abhängigkeit bleibt: Wie viel Wind in den Wettfahrten war, ist aus eurem Track geschätzt. 1 kn daneben verschiebt alle Zeiten gemeinsam um etwa 6 %, die Abstände zwischen den echten Booten kaum. Die Zeiten gelten für den erwarteten Wind ohne Pendeln. In der Analyse segeln alle als einfache Boote im ausgewürfelten Wind des Rechenboots mit (Windverlauf Nr. ' + ((S.lkSeed || 0) + 1) + '): Start auf Steuerbordbug wie ihr, danach wendet jedes Boot für sich nach der Regel des Rechenboots auf den Dreher und spürt wie dieses seine eigene kleine Unruhe im Wind. Einzelne Dreher können die Abstände dort um etwa eine Minute verschieben.';
     } catch (e2) { if (window.console) console.warn(e2); $('lkFleet').innerHTML = ''; stratUi.fleet = null; }
     LK.chart(cv.getContext('2d'), cv.width, cv.height, { cs: lkCs, routes: R.legs.filter(function (l) { return !l.free && l.path; }).map(function (l) { return { p: l.path, col: l.rec === 'L' || l.rec === 'R' ? '#57d38c' : l.rec === 'M' ? '#f3c64c' : 'rgba(255,255,255,0.55)' }; }) });
   }
@@ -5347,10 +5364,10 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     bindSeg('lkB', 'lkB', courseChanged);
     if ($('lkGh')) { $('lkGh').checked = !!S.ghosts; $('lkGh').addEventListener('change', function () { S.ghosts = this.checked; save(); if (!S.ghosts) ghostClear(); }); }
     $('lkSeq').value = S.lkSeq || ''; $('lkSeq').addEventListener('change', function () { S.lkSeq = this.value.trim(); if (!/L/.test(S.lkSeq)) S.lkLaid = null; courseChanged(); save(); });
-    $('lkSeq').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') this.blur(); }); bindSeg('lkGust', 'lkGust', anQueue); bindSeg('lkTherm', 'lkTherm', anQueue);
+    $('lkSeq').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') this.blur(); }); var windCh = function () { lakeUi(); anQueue(); }; bindSeg('lkGust', 'lkGust', windCh); bindSeg('lkTherm', 'lkTherm', windCh);
     var uDice = function () { $('lkDiceV').textContent = 'Windverlauf Nr. ' + (S.lkSeed + 1); }; uDice();
-    $('lkDice').addEventListener('click', function () { S.lkSeed = (S.lkSeed + 1) % 20; uDice(); save(); anQueue(); this.blur(); });
-    bindRange('lkShift', 'lkShift', function (v) { return v < 0.5 ? 'keine' : '± ' + Math.round(v) + '° in etwa 4 min'; }, anQueue);
+    $('lkDice').addEventListener('click', function () { S.lkSeed = (S.lkSeed + 1) % 20; uDice(); save(); windCh(); this.blur(); });
+    bindRange('lkShift', 'lkShift', function (v) { return v < 0.5 ? 'keine' : '± ' + Math.round(v) + '° in etwa 4 min'; }, windCh);
     // Ablaufleiste der Regatta-Analyse
     $('map').hidden = false; var uSp = bindSeg('xSpeed', 'anSp');
     $('xStart').addEventListener('click', function () { anSeek(0); }); $('xBack').addEventListener('click', function () { anSeek(AN.T - 30); }); $('xFwd').addEventListener('click', function () { anSeek(AN.T + 30); }); $('xEnd').addEventListener('click', function () { anSeek(AN.lim); });
