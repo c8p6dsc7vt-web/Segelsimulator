@@ -87,6 +87,14 @@ button { cursor: pointer; }
 .act:active { background: var(--amber); color: #1a1205; }
 .crew { margin: 0; padding: 7px 10px; border-radius: 8px; background: var(--glass-2); border-left: 3px solid var(--stbd); }
 .crew.warn { border-left-color: var(--port); color: #ffd9d9; }
+/* ---------- Einstellungen: Abschnitte auf- und zuklappen ---------- */
+#settings > section > h2:first-child { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 0; -webkit-tap-highlight-color: transparent; }
+#settings > section > h2:first-child::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid var(--ink-dim); border-bottom: 2px solid var(--ink-dim); transform: rotate(225deg); margin: 4px 4px 0 0; transition: transform 0.15s; }
+#settings > section.shut > h2:first-child::after { transform: rotate(45deg); margin-top: -4px; }
+#settings > section.shut > :not(h2:first-child) { display: none !important; }
+#settings > section.shut { padding-bottom: 2px; }
+#settings > section > h2:first-child:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #settings > section > h2:first-child::after { transition: none; } }
 /* ---------- Nachanalyse gesegelter Wettfahrten ---------- */
 .nacard { max-width: 860px; gap: 14px; }
 .nahead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -352,6 +360,12 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       <p class="hint" id="playHint"></p>
       <div class="field noan"><span>Zeit</span><div class="seg" id="warp" role="group" aria-label="Zeitraffer"><button type="button" data-v="1">Echtzeit</button><button type="button" data-v="2">2-fach</button><button type="button" data-v="4">4-fach</button></div></div>
     </section>
+    <section class="lakeonly">
+      <h2>Prognose</h2>
+      <p class="hint">Wetter für einen Tag und eine Startzeit laden, auch für vergangene Tage zum Ausprobieren. Daraus kommen Wind, Böen, Thermik und eine Einschätzung, wie verlässlich die Vorhersage ist.</p>
+      <div class="nafix"><label>Datum<input type="date" id="pgDate"></label><label>Start<input type="time" id="pgTime" value="18:00"></label><label>Wasser °C<input type="number" id="pgWater" min="0" max="30" step="0.5" placeholder="geschätzt" inputmode="decimal"></label><button type="button" class="btn" id="pgLoad">Wetter laden</button></div>
+      <div id="pgOut" class="pgout"></div>
+    </section>
     <section>
       <h2><span class="seaonly">Wind und Seegang</span><span class="lakeonly">Wind heute</span></h2>
       <div class="chips" id="bftChips" role="group" aria-label="Windstärke">
@@ -382,13 +396,10 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       <h3 class="nah3">Strategie nach Wahrscheinlichkeit</h3>
       <ol class="legs strat" id="lkStrat"></ol>
       <p class="hint" id="lkStratNote"></p>
+      <h3 class="nah3">Mitstreiter nach Polare</h3>
+      <div class="nawrap" id="lkFleet"></div>
+      <p class="hint" id="lkFleetNote"></p>
       <p class="hint" id="lkSum"></p>
-    </section>
-    <section class="lakeonly">
-      <h2>Prognose</h2>
-      <p class="hint">Wetter für einen Tag und eine Startzeit laden, auch für vergangene Tage zum Ausprobieren. Daraus kommen Wind, Böen, Thermik und eine Einschätzung, wie verlässlich die Vorhersage ist.</p>
-      <div class="nafix"><label>Datum<input type="date" id="pgDate"></label><label>Start<input type="time" id="pgTime" value="18:00"></label><label>Wasser °C<input type="number" id="pgWater" min="0" max="30" step="0.5" placeholder="geschätzt" inputmode="decimal"></label><button type="button" class="btn" id="pgLoad">Wetter laden</button></div>
-      <div id="pgOut" class="pgout"></div>
     </section>
     <section class="lakeonly">
       <h2>Nachanalyse</h2>
@@ -1113,7 +1124,8 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
       if (n > 1 && kk < n) { c.globalAlpha = 0.38; c.strokeStyle = tr.col; c.lineWidth = 1.6 * k; c.beginPath(); for (j = Math.max(0, kk - 1); j < n; j++) c[j === Math.max(0, kk - 1) ? 'moveTo' : 'lineTo'](X(q[j * 2]), Y(q[j * 2 + 1])); c.stroke(); c.globalAlpha = 1; }
       if (kk > 1) { c.strokeStyle = tr.col; c.lineWidth = 2.4 * k; c.beginPath(); for (j = 0; j < kk; j++) c[j ? 'lineTo' : 'moveTo'](X(q[j * 2]), Y(q[j * 2 + 1])); if (tr.head) c.lineTo(X(tr.head.e), Y(tr.head.n)); c.stroke(); }
     });
-    (o.routes || []).forEach(function (rt) { c.strokeStyle = rt.col || '#57d38c'; c.lineWidth = 2.6 * k; c.setLineDash([7 * k, 5 * k]); c.beginPath(); for (var j = 0; j < rt.p.length; j += 2) c[j ? 'lineTo' : 'moveTo'](X(rt.p[j]), Y(rt.p[j + 1])); c.stroke(); c.setLineDash([]); });
+    (o.routes || []).forEach(function (rt) { c.strokeStyle = rt.col || '#57d38c'; c.lineWidth = 2.6 * k; c.setLineDash([7 * k, 5 * k]); c.beginPath(); for (var j = 0; j < rt.p.length; j += 3) c[j ? 'lineTo' : 'moveTo'](X(rt.p[j]), Y(rt.p[j + 1])); c.stroke(); c.setLineDash([]); });
+    (o.ghosts || []).forEach(function (g) { var x = X(g.e), y = Y(g.n); c.fillStyle = 'rgba(9,21,29,0.8)'; c.beginPath(); c.arc(x, y, 5.2 * k, 0, 6.3); c.fill(); c.fillStyle = g.col; c.beginPath(); c.arc(x, y, 3.6 * k, 0, 6.3); c.fill(); });
     c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2.5 * k; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(cs.pin.e), Y(cs.pin.n)); c.stroke();
     // Tonnen
     var used = {}; cs.seq.forEach(function (s) { used[s.m.id] = s.role; });
@@ -1247,7 +1259,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   }
   /* Einen Schenkel von A nach B segeln. side: -1 links, 0 Mitte, 1 rechts, 2 auf Dreher. Rückgabe: Zeit, Manöver, Weg */
   function sail(id, A, B, side, W, t0, keep) {
-    var e = A.e, n = A.n, t = t0, dt = 4, D = Math.hypot(B.e - A.e, B.n - A.n), rb = brg(B.e - A.e, B.n - A.n), rx = Math.sin(rb * D2R), ry = Math.cos(rb * D2R), o = {}, o2 = {}, cur = side > 0 ? 1 : -1, man = 0, last = -99, path = keep ? [e, n] : null, guard = 0, wsum = 0, wn = 0, first = true, cor = Math.max(60, 0.12 * D), stuck = 0;
+    var e = A.e, n = A.n, t = t0, dt = 4, D = Math.hypot(B.e - A.e, B.n - A.n), rb = brg(B.e - A.e, B.n - A.n), rx = Math.sin(rb * D2R), ry = Math.cos(rb * D2R), o = {}, o2 = {}, cur = side > 0 ? 1 : -1, man = 0, last = -99, path = keep ? [e, n, t0] : null, kf = W.k || null, guard = 0, wsum = 0, wn = 0, first = true, cor = Math.max(60, 0.12 * D), stuck = 0;
     while (guard++ < 1500) {
       var de = B.e - e, dn = B.n - n, dist = Math.hypot(de, dn); if (dist < 14) break;
       wind(W, e, n, t, o); var A2 = L.angles(id, o.kn), bb = brg(de, dn), rel = ad(bb, o.dir), a = Math.abs(rel), crs, v, cone = a < A2.upC ? 1 : a > A2.dnC ? 2 : 0;
@@ -1261,11 +1273,12 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
         else if (side === 2 && t - last > 50) { wind(W, e, n, t - 30, o2); var lag = ad(o2.dir, o.dir), mine = Math.abs(ad((cur < 0 ? cl : cr) + lag, rb)), oth = Math.abs(ad((cur < 0 ? cr : cl) + lag, rb));      /* die Crew merkt einen Dreher erst nach etwa einer halben Minute */ if (oth < mine - 6 && Math.abs(off) < 0.42 * D) sw = true; if ((cur < 0 && off < -0.42 * D) || (cur > 0 && off > 0.42 * D)) sw = true; }
         if (sw) { cur = -cur; man++; t += cone === 1 ? 5 : 3; last = t; }
         crs = cur < 0 ? cl : cr; v = cone === 1 ? A2.upV : A2.dnV; }
+      if (kf) v *= kf(o.kn);
       var st = Math.min(v * MS * dt, dist), ne = e + Math.sin(crs * D2R) * st, nn = n + Math.cos(crs * D2R) * st;
       if (L.shoreDist(ne, nn) < 35 && dist > 80) { if (++stuck > 6) break; cur = -cur; man++; t += 5; last = t; continue; }
-      e = ne; n = nn; t += st / Math.max(0.3, v * MS); if (path && guard % 3 === 0) path.push(e, n);
+      e = ne; n = nn; t += st / Math.max(0.3, v * MS); if (path && guard % 3 === 0) path.push(e, n, t);
     }
-    if (path) path.push(B.e, B.n);
+    if (path) path.push(B.e, B.n, t);
     return { t: t - t0, man: man, path: path, kn: wn ? wsum / wn : 0 };
   }
 
@@ -1299,6 +1312,31 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     if (lg.rec === 'M') return '<b>Mitte, auf Dreher wenden</b>: im Mittel ' + Math.round(lg.vs) + ' s schneller als die beste Seite, in ' + pc(lg.pRec) + ' der Verläufe vorn' + (lg.lean ? '. Im Zweifel eher ' + sn(lg.lean) + ' (' + Math.round(lg.gain) + ' s vor ' + sn(lg.lean === 'L' ? 'R' : 'L') + ')' : '');
     return '<b>offen</b>: links, rechts und Mitte liegen im Mittel höchstens ' + Math.round(Math.max(lg.gain, lg.vs)) + ' s auseinander' + (lg.lean ? ', leichte Neigung nach ' + sn(lg.lean) : '');
   };
+  /* ---------- Mitstreiter nach Polare ----------
+     Für die anderen Klassen gibt es keine eigenen Polaren. Ihr Tempo ist aus den Ergebnislisten 2026 gelesen: gesegelte Zeit des
+     jeweils schnellsten Boots der Klasse im Verhältnis zur Bestzeit der Melges-Polare auf derselben Bahn bei demselben Wind,
+     als Gerade über die Windstärke (c bei 9 kn, b je Knoten; n Wettfahrten). Zwischen 6 und 13 kn belegt, darüber hinaus festgehalten.
+     Gleiche Winkel wie die Melges; ob eine Klasse am Wind oder raumschots stärker ist, steckt darin nicht. */
+  ST.CLASSES = [
+    { id: 'mel', name: 'Melges 24 nach Polare', ys: 90, c: 1, b: 0, n: 0, col: '#ffffff' },
+    { id: 'mav', name: 'Maverick wie 2026', ys: 90, c: 0.87, b: 0.012, n: 8, col: '#f3b34c' },
+    { id: 'jk20', name: '20er Jollenkreuzer', ys: 97, c: 0.95, b: -0.030, n: 8, col: '#ff6b5e' },
+    { id: 'jk15', name: '15er Jollenkreuzer', ys: 101, c: 0.84, b: 0, n: 8, col: '#ff9d6e' },
+    { id: 'lago', name: 'Lago 26', ys: 96, c: 0.89, b: 0.016, n: 3, col: '#63d2ff' },
+    { id: 'j70', name: 'J/70', ys: 93, c: 0.84, b: 0.042, n: 5, col: '#57d38c' },
+    { id: 'fun', name: 'FUN', ys: 105, c: 0.79, b: 0.020, n: 7, col: '#c59bff' },
+    { id: 'ojo', name: 'O-Jolle', ys: 113, c: 0.75, b: 0.020, n: 8, col: '#e8e36a' }];
+  ST.pace = function (c, kn) { return Math.max(0.55, Math.min(1.05, c.c + c.b * (Math.max(6, Math.min(13, kn)) - 9))); };
+  /* jede Klasse segelt die Bahn im erwarteten Windfeld; Rückgabe je Klasse Zeit, berechnete Zeit und Weg mit Zeiten */
+  ST.fleet = function (S, cs) {
+    var th = S.lkTherm || 0, F = L.field(S.wdir, th, S.wind), pts = [cs.ctr].concat(cs.seq.map(function (q) { return q.m; }), [cs.ctr]), out = [];
+    ST.CLASSES.forEach(function (c) { var W = { F: F, deg: S.wdir, kn: S.wind, cx: 0, cy: 0, fs: 1, amp: 0, per: 240, ph: 0, ph2: 0, turn: (S.lkTurn || 0) / 3600, ga: 0, gp: 120, gph: 0, veer: 0, k: function (kn) { return ST.pace(c, kn); } }, t = 0, path = [], i;
+      for (i = 0; i < pts.length - 1; i++) { var r = sail('maverick', pts[i], pts[i + 1], 2, W, t, true); t += r.t; path = path.concat(r.path); }
+      out.push({ c: c, t: t, corr: t * 100 / c.ys, path: path }); });
+    var srt = out.slice().sort(function (a, b) { return a.corr - b.corr; }); srt.forEach(function (x, k) { x.rank = k + 1; }); return out;
+  };
+  ST.posAt = function (path, t, o) { var n = path.length / 3, i = 0; if (t <= path[2]) { o.e = path[0]; o.n = path[1]; return o; } if (t >= path[(n - 1) * 3 + 2]) { o.e = path[(n - 1) * 3]; o.n = path[(n - 1) * 3 + 1]; return o; }
+    var lo = 0, hi = n - 1; while (hi - lo > 1) { i = (lo + hi) >> 1; if (path[i * 3 + 2] <= t) lo = i; else hi = i; } var a = lo * 3, b = hi * 3, f = (t - path[a + 2]) / Math.max(1e-6, path[b + 2] - path[a + 2]); o.e = path[a] + (path[b] - path[a]) * f; o.n = path[a + 1] + (path[b + 1] - path[a + 1]) * f; return o; };
   JS.Strat = ST;
 })();
 
@@ -4558,7 +4596,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   var S = { wind: 14, couple: true, hs: 0.8, tp: 4.0, depth: 25, current: 0, swH: 0, swT: 9, swDir: -40, gust: true,
     course: 50, mode: 'sail', throttle: 70, helm: 'hand', reef: -1, view: 'orbit', pause: false,
     play: 'sim', aTrim: 'crew', aReef: 'crew', keyMode: 'boat', spring: true, len: 'k', laps: 1, pre: 60, seenKeys: false, notice: 0, gfx: 'auto', fleet: 'jantje', lead: 'jantje', bA: '', bB: '', genJ: 'off', genM: 'auto',
-    warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSeq: '', lkLaid: null, lkTurn: 0, naRef: null, pgDate: '', pgTime: '18:00', lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
+    warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSeq: '', lkLaid: null, lkTurn: 0, menu: '', naRef: null, pgDate: '', pgTime: '18:00', lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
   try { var sv = JSON.parse(localStorage.getItem('jantje-seegang') || 'null'); if (sv) for (var k in S) if (sv[k] !== undefined && typeof sv[k] === typeof S[k]) S[k] = sv[k]; } catch (e) {}
   S.pause = false; S.warp = 1; S.lkSide = 'bb';
   var LK = S.rev === 'zm' ? JS.Lake : null; if (LK) { LK.S = S; LK.setWind(S.wdir); document.body.classList.add('lake'); }      // zweites Revier: Zwischenahner Meer
@@ -4855,7 +4893,8 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     if (boat2) { LK.toGeo(boat2.pos[0], boat2.pos[2], g); boats.push({ e: g[0], n: g[1], hdg: boat2.heading() + S.wdir, col: '#63d2ff' }); }
     if (AN.on) AN.recs.forEach(function (r, i) { tracks.push({ p: r.trk, n: r.tn, k: Math.min(r.tn, Math.floor(AN.T) + 1), col: r.col, head: boats[i] }); });
     else tracks.push({ p: lk.trk, n: lk.tn, col: '#ffffff', head: boats[0] });
-    LK.chart(cv.getContext('2d'), cv.width, cv.height, { cs: lkCs, zoom: zoom, boats: boats, tracks: tracks, leg: gg.state === 'racing' ? gg.legs[gg.leg] : null, wind: S.wdir + boat.wind.dir });
+    var ghosts = null; if (AN.on && stratUi.fleet && AN.recs[0] && AN.recs[0].tStart != null) { var tr = AN.T - AN.recs[0].tStart, po = {}; ghosts = stratUi.fleet.slice(1).map(function (x) { JS.Strat.posAt(x.path, tr, po); return { e: po.e, n: po.n, col: x.c.col }; }); }
+    LK.chart(cv.getContext('2d'), cv.width, cv.height, { cs: lkCs, zoom: zoom, boats: boats, tracks: tracks, ghosts: ghosts, lee: false, leg: gg.state === 'racing' ? gg.legs[gg.leg] : null, wind: S.wdir + boat.wind.dir });
   }
 
   /* ---------- Regatta-Analyse auf dem See: das Boot segelt die Bahn selbst (race.js), hier wird die Aufzeichnung abgespielt ---------- */
@@ -5135,6 +5174,14 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
         PG.rows = rows; PG.date = date; try { pgEval(); } catch (e) { if (window.console) console.warn(e); $('pgOut').innerHTML = '<p class="hint">Das Wetter ließ sich nicht auswerten.</p>'; } }); });
   }
 
+  /* ---------- Einstellungen: Abschnitte auf- und zuklappen; offen sind anfangs nur die ersten, der Stand wird gemerkt ---------- */
+  (function () { var secs = Array.prototype.slice.call(document.querySelectorAll('#settings > section')), open = S.menu ? S.menu.split(',') : ['Revier', 'Modus', 'Wind', 'Bahn'];
+    function keyOf(sec) { var h = sec.querySelector('h2'), t = (h.querySelector('.lakeonly') || h).textContent.trim(); return t.split(/[ ,]/)[0]; }
+    function store() { S.menu = secs.filter(function (x) { return !x.classList.contains('shut'); }).map(keyOf).join(',') || '-'; save(); }
+    secs.forEach(function (sec) { var h = sec.querySelector('h2'); if (!h || h !== sec.firstElementChild) return; var k = keyOf(sec), on = open.indexOf(k) >= 0; sec.classList.toggle('shut', !on); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', on ? 'true' : 'false');
+      function tog() { var sh = sec.classList.toggle('shut'); h.setAttribute('aria-expanded', sh ? 'false' : 'true'); store(); if (!sh && LK && sec.querySelector('#lkChart')) lakeUi(); }
+      h.addEventListener('click', tog); h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); tog(); } }); }); })();
+
   /* ---------- Hauptschleife ---------- */
   var last = performance.now(), acc = 0, HSTEP = 1 / 120, slow = 0, tier = 0, pox = boat.pos[0], poz = boat.pos[2];
   function frame(now) {
@@ -5248,6 +5295,12 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     nt.push(R.cont < 0.35 ? 'Wind aus westlichen Richtungen: Das Luvufer ist hoch und dicht (Sperrwirkung ' + fmt(R.block, 1) + '). Die Ufer prägen das Windbild, in Ufernähe laufen Streifen mit mehr Wind.' : R.cont > 0.65 ? 'Wind aus östlichen Richtungen: Das Luvufer ist offener (Sperrwirkung ' + fmt(R.block, 1) + '). Der Wind kommt freier aufs Wasser, am meisten in der Seemitte.' : 'Sperrwirkung des Luvufers bei dieser Richtung: ' + fmt(R.block, 1) + '.');
     nt.push('Gerechnet über 30 mögliche Windverläufe auf der Polare. Gestrichelt in der Karte: der empfohlene Weg. Dunkel: weniger Wind, hell: mehr. Das ist eine Wette nach Wahrscheinlichkeit, keine Vorhersage einzelner Böen.');
     $('lkStratNote').textContent = nt.join(' ');
+    try { var FL = JS.Strat.fleet(S, lkCs), mel = FL[0], fh = '<table class="res"><tr><th>Klasse</th><th>Zeit hier</th><th>berechnet</th><th>Platz</th><th>Tempo bei 6 / 9 / 12 kn</th><th>Yardstick</th></tr>'; stratUi.fleet = FL;
+      FL.slice().sort(function (a, b) { return a.corr - b.corr; }).forEach(function (x) { var c = x.c, pc = function (w) { return Math.round(JS.Strat.pace(c, w) * 100); };
+        fh += '<tr><td><span class="key"><i style="background:' + c.col + '"></i></span>' + c.name + '</td><td>' + clock(x.t) + '</td><td>' + clock(x.corr) + '</td><td>' + x.rank + '</td><td>' + pc(6) + ' / ' + pc(9) + ' / ' + pc(12) + ' %</td><td>' + c.ys + (c.n ? ' <small>(' + Math.round(9000 / c.ys) + ' %)</small>' : '') + '</td></tr>'; });
+      $('lkFleet').innerHTML = fh + '</table>';
+      $('lkFleetNote').textContent = 'Erwartete Zeiten auf dieser Bahn bei ' + Math.round(S.wind) + ' kn. Für die anderen Klassen gibt es keine eigenen Polaren. Ihr Tempo stammt aus den Ergebnislisten 2026: die gesegelte Zeit des jeweils schnellsten Boots der Klasse im Verhältnis zur Bestzeit der Melges-Polare auf derselben Bahn. Tempo heißt: Anteil an der Fahrt der Melges-Polare. In Klammern beim Yardstick steht, welches Tempo er erwarten ließe. „Maverick wie 2026“ ist euer eigenes Niveau aus den acht Tracks. In der Analyse laufen die Klassen als farbige Punkte auf der kleinen Karte mit.';
+    } catch (e2) { if (window.console) console.warn(e2); $('lkFleet').innerHTML = ''; stratUi.fleet = null; }
     LK.chart(cv.getContext('2d'), cv.width, cv.height, { cs: lkCs, routes: R.legs.filter(function (l) { return !l.free && l.path; }).map(function (l) { return { p: l.path, col: l.rec === 'L' || l.rec === 'R' ? '#57d38c' : l.rec === 'M' ? '#f3c64c' : 'rgba(255,255,255,0.55)' }; }) });
   }
   function courseChanged() { if (AN.on) { lakeUi(); anQueue(); return; } if (game.g.state === 'pre' || game.g.state === 'racing') game.abort(); lk.tn = 0; lakeUi(); raceUi(); }
