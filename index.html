@@ -4078,22 +4078,28 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     tq.fillStyle = '#2e241c'; tq.fillRect(0, 0, 64, 3); tq.fillRect(0, 32, 64, 3);
     var teak = std(0xffffff, 0.86, 0, { map: tex(tc, AN, true) });
     function uvD(p) { return [p[0] * 9, p[2] * 9]; } function uvT(p) { return [p[0] * 4, p[2] * 9]; }
-    function cab(x) { var c = H.cabin(x); if (c) return c; return x > 1 ? [0, Math.max(0.02, 0.24 * (1 - (x - CB[1]) / 0.6))] : [0, 0.93]; }
+    function cab(x) { var c = H.cabin(x); if (c) return [c[0] * Math.min(1, Math.sqrt(Math.max(0, CB[1] - x) / 0.30)), c[1]]; return x > 1 ? [0, Math.max(0.02, 0.24 * (1 - (x - CB[1]) / 0.6))] : [0, 0.93]; }
     function co(x) { return Math.min(0.98, bh(x) - 0.28); }                                   // Außenkante des Sülls: läuft aus der Aufbauseite nach achtern
     var SD = 0.46;                                                                            // Tiefe der Plicht unter Deck
     function profC(x) { var ys = ysf(x), b = bh(x), c = co(x); return [[b, ys], [b - 0.05, ys + 0.035], [c, ys + 0.045], [c - 0.05, ys + 0.21], [c - 0.10, ys + 0.25], [c - 0.17, ys + 0.21], [c - 0.21, ys - 0.07], [0.33, ys - 0.07], [0.31, ys - SD], [0, ys - SD]]; }
     function profD(x) { var ys = ysf(x), b = bh(x), c = cab(x), w = Math.max(0.01, Math.min(c[1], b - 0.14)), kk = Math.min(1, c[0] / 0.12), y0 = ys + 0.045;
       return [[b, ys], [Math.max(b - 0.05, Math.min(b, w + 0.07)), ys + 0.035], [Math.min(b, w + 0.06), y0], [Math.max(0.008, w - 0.13 * kk), y0 + 0.78 * c[0]], [Math.max(0.005, w - 0.30 * kk), y0 + c[0]], [0, y0 + c[0] + 0.07 * kk]]; }
+    // Aufbau im Querschnitt als glatte Kurve (statt Seite, Fase und Dach als drei ebene Bänder): unten fast senkrecht, oben flach gewölbt; schrumpft zur Nase hin ohne Knick mit
+    function cabP(x, t, off) { var p = profD(x), c = cab(x), kk = Math.min(1, c[0] / 0.12), W = p[2][0], y0 = p[2][1], h = c[0], u = 1 - t, b1 = 3 * t * u * u, b2 = 3 * t * t * u, b3 = t * t * t;
+      return [W * (u * u * u + 0.97 * b1 + 0.50 * b2) + (off || 0), y0 + 1.05 * h * b1 + (h + 0.035 * kk) * b2 + (h + 0.07 * kk) * b3]; }
     function strip(prof, xa, xb, n, j0, mat, uv) { [1, -1].forEach(function (sg) { var rows = [], q; for (q = 0; q <= n; q++) { var x = xa + (xb - xa) * q / n, p = prof(x); rows.push([[x, p[j0][1], sg * p[j0][0]], [x, p[j0 + 1][1], sg * p[j0 + 1][0]]]); } hull.add(loft(rows, mat, uv || uvD)); }); }
     var XA = xT(ysf(L0 + 0.3)), XB = L1 - 0.03, ys0 = ysf(XA);
-    [gel, nonskid, gel, gel, nonskid].forEach(function (m, j0) { strip(profD, XCK, XB, 44, j0, m); });
+    var XN = [], rt = []; for (i = 0; i <= 32; i++) XN.push(lerp(XCK, CB[1] - 0.7, i / 32)); for (i = 1; i <= 12; i++) XN.push(CB[1] - 0.7 * Math.pow(1 - i / 12, 2)); for (i = 1; i <= 8; i++) XN.push(lerp(CB[1], XB, i / 8));      // Spanten zur Nase hin dicht, damit ihr Grundriss rund wird
+    [1, -1].forEach(function (sg) { var r0 = [], r1 = [], rs = []; XN.forEach(function (x) { var p = profD(x), a = [], k, c1; r0.push([[x, p[0][1], sg * p[0][0]], [x, p[1][1], sg * p[1][0]]]); r1.push([[x, p[1][1], sg * p[1][0]], [x, p[2][1], sg * p[2][0]]]);
+        for (k = 0; k <= 8; k++) { c1 = cabP(x, 0.5 * k / 8); a.push([x, c1[1], sg * c1[0]]); } rs.push(a); }); hull.add(loft(r0, gel, uvD)); hull.add(loft(r1, nonskid, uvD)); hull.add(loft(rs, gel, uvD)); });
+    XN.forEach(function (x) { var a = [], k, c1; for (k = -8; k <= 8; k++) { c1 = cabP(x, 1 - 0.5 * Math.abs(k) / 8); a.push([x, c1[1], (k < 0 ? -1 : 1) * c1[0]]); } rt.push(a); }); hull.add(loft(rt, nonskid, uvD));      // Dach in einem Stück über die Mitte
     [[gel], [nonskid], [gel], [gel], [gel], [gel], [nonskid], [gel], [nonskid]].forEach(function (m, j0) { strip(profC, XA, XCK, 24, j0, m[0], m[1]); });
     // Aufbauseite: drei kleine, dunkle Fenster mit runden Enden (klein achtern, länger im Salon, klein vor dem Mast)
-    function sideBand(xa, xb, t0, t1, mat, off, round) { [1, -1].forEach(function (sg) { var rows = [], n = Math.max(6, Math.round((xb - xa) / 0.06)); for (i = 0; i <= n; i++) { var s = i / n, x = lerp(xa, xb, s), p = profD(x), hh = round ? Math.pow(Math.sin(PI * s), 0.28) : 1, tm = 0.5 * (t0 + t1), a = [];
-          [tm - 0.5 * (t1 - t0) * hh, tm + 0.5 * (t1 - t0) * hh].forEach(function (t) { a.push([x, lerp(p[2][1], p[3][1], t), sg * (lerp(p[2][0], p[3][0], t) + off)]); }); rows.push(a); } var w = loft(rows, mat); w.userData.noShadow = true; hull.add(w); }); }
-    [[mx - 1.72, mx - 1.42], [mx - 0.72, mx - 0.15], [mx + 0.58, mx + 0.82]].forEach(function (w) { sideBand(w[0], w[1], 0.32, 0.74, acryl, 0.008, true); });
+    function sideBand(xa, xb, t0, t1, mat, off, round) { [1, -1].forEach(function (sg) { var rows = [], n = Math.max(6, Math.round((xb - xa) / 0.05)); for (i = 0; i <= n; i++) { var s = i / n, x = lerp(xa, xb, s), hh = round ? Math.pow(Math.sin(PI * s), 0.28) : 1, tm = 0.5 * (t0 + t1), a = [];
+          [-0.5, -0.17, 0.17, 0.5].forEach(function (f) { var q = cabP(x, tm + f * (t1 - t0) * hh, off); a.push([x, q[1], sg * q[0]]); }); rows.push(a); } var w = loft(rows, mat); w.userData.noShadow = true; hull.add(w); }); }
+    [[mx - 1.72, mx - 1.42], [mx - 0.72, mx - 0.15], [mx + 0.58, mx + 0.82]].forEach(function (w) { sideBand(w[0], w[1], 0.085, 0.215, acryl, 0.008, true); });
     function roofY(x) { return profD(x)[5][1]; }
-    function hatch(x, lx, lz) { var sl = Math.atan2(roofY(x + 0.05) - roofY(x - 0.05), 0.1), a = box(lx + 0.06, 0.02, lz + 0.06, alu, x, roofY(x) - 0.004, 0), b = box(lx, 0.024, lz, acryl, x, roofY(x) - 0.002, 0); a.rotation.z = b.rotation.z = sl; hull.add(a); hull.add(b); }      // liegt auf der Neigung des Aufbaus
+    function hatch(x, lx, lz) { var sl = Math.atan2(roofY(x + 0.05) - roofY(x - 0.05), 0.1), a = box(lx + 0.06, 0.02, lz + 0.06, alu, x, roofY(x) + 0.004, 0), b = box(lx, 0.024, lz, acryl, x, roofY(x) + 0.006, 0), c = box(lx + 0.14, 0.07, lz + 0.14, gel, x, roofY(x) - 0.036, 0); a.rotation.z = b.rotation.z = c.rotation.z = sl; hull.add(a); hull.add(b); hull.add(c); }      // liegt mit flachem Sockel auf der Neigung des gewölbten Aufbaus
     hatch(mx + 1.12, 0.46, 0.46); hatch(mx + 0.42, 0.40, 0.40);                                // große Vorschiffsluke auf der abfallenden Front vor dem Mast, kleine Luke hinter dem Mast
     (function () { var xa = L1 - 1.02, xb = L1 - 0.42, n = 10, f = [], k;                     // Ankerkastendeckel: weiße Klappe mit schmaler Fuge, folgt dem Vorschiff
       for (k = 0; k <= n; k++) { var x = lerp(xa, xb, k / n), w = Math.max(0.06, Math.min(0.30, bh(x) - 0.16)), y = profD(x)[5][1] + 0.004; f.push([x, y, w]); }

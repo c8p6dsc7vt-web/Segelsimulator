@@ -1,5 +1,5 @@
-// Offline-Speicher der Web-App. Stand 20261206-1312 – ändert sich mit jeder Fassung, dadurch holt sich die App die neue Fassung.
-const CACHE = 'segelsimulator-20261206-1312', FILES = ["./", "index.html", "three.min.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "fonts/barlow-condensed-latin-500-normal.woff2", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-latin-400-normal.woff2", "fonts/barlow-latin-500-normal.woff2", "fonts/barlow-latin-600-normal.woff2"];
+// Offline-Speicher der Web-App. Stand 20261206-1829 – ändert sich mit jeder Fassung, dadurch holt sich die App die neue Fassung.
+const CACHE = 'segelsimulator-20261206-1829', FILES = ["./", "index.html", "three.min.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "fonts/barlow-condensed-latin-500-normal.woff2", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-latin-400-normal.woff2", "fonts/barlow-latin-500-normal.woff2", "fonts/barlow-latin-600-normal.woff2"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Netz zuerst (neueste Fassung), nach 4 s oder ohne Netz aus dem Speicher
