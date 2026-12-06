@@ -437,10 +437,10 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     </section>
     <section>
       <h2>Boote</h2>
-      <div class="seg" id="bA" role="group" aria-label="Gesteuertes Boot"><button type="button" data-v="jantje">Jantje</button><button type="button" data-v="maverick">Maverick</button><button type="button" data-v="landsend">Land’s End</button></div>
-      <p class="hint">Jantje: Dufour 32 Classic. Maverick: Melges 24. Land’s End: Bavaria 30 Cruiser (Flachkiel 1,40 m, Lattengroß). Dieses Boot wird gesteuert und verfolgt.</p>
+      <div class="seg" id="bA" role="group" aria-label="Gesteuertes Boot"><button type="button" data-v="jantje">Jantje</button><button type="button" data-v="maverick">Maverick</button><button type="button" data-v="landsend">Land’s End</button><button type="button" data-v="motte">Motte</button></div>
+      <p class="hint">Jantje: Dufour 32 Classic. Maverick: Melges 24. Land’s End: Bavaria 30 Cruiser (Flachkiel 1,40 m, Lattengroß). Motte: Oceanis 281 von 1998 (Kiel 1,22 m, Pinne, toppgetakelt). Dieses Boot wird gesteuert und verfolgt.</p>
       <h2 style="margin-top:14px">Zum Vergleich</h2>
-      <div class="seg" id="bB" role="group" aria-label="Vergleichsboot"><button type="button" data-v="">Allein</button><button type="button" data-v="jantje">Jantje</button><button type="button" data-v="maverick">Maverick</button><button type="button" data-v="landsend">Land’s End</button></div>
+      <div class="seg" id="bB" role="group" aria-label="Vergleichsboot"><button type="button" data-v="">Allein</button><button type="button" data-v="jantje">Jantje</button><button type="button" data-v="maverick">Maverick</button><button type="button" data-v="landsend">Land’s End</button><button type="button" data-v="motte">Motte</button></div>
       <p class="hint">Das zweite Boot segelt in derselben See mit eigener Fahrt; die Werte stehen links. Ist eines weit enteilt, startet das schnellere wieder hinter dem langsameren. Mit „… wechseln“ oder Taste X steuerst du das andere. Die Ansicht lädt beim Umschalten neu.</p>
       <div id="genBox"><h2 style="margin-top:14px">Gennaker</h2>
       <div class="seg" id="gen" role="group" aria-label="Gennaker"><button type="button" data-v="off">Aus</button><button type="button" data-v="auto">Automatik</button><button type="button" data-v="on">Gesetzt</button></div>
@@ -1064,7 +1064,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 
   /* ---------- Zeitschätzung aus Polaren: Fahrt über Grund und Wegwinkel zum Wind, gerechnet mit test/pol.js in der Welle des Sees
      (Jantje ohne Gennaker, Maverick mit Gennaker-Automatik). Kreuz- und Vorwindschenkel mit dem besten Luv- bzw. Leegewinn. ---------- */
-  var POL = {jantje: {"w":[6,9,12,16,20,25],"h":[34,37,40,43,46,50,55,62,75,90,105,120,130,140,148,156,164,172],"v":[[2.68,2.9,3.12,3.33,3.52,3.7,3.85,4.02,4.21,4.2,3.99,3.7,3.11,2.76,2.64,2.62,2.59,2.43],[3.73,4.03,4.33,4.57,4.78,4.96,5.16,5.36,5.56,5.6,5.44,5.25,4.35,3.8,3.81,3.81,3.76,3.5],[4.57,4.88,5.2,5.42,5.56,5.73,5.92,6.16,6.37,6.48,6.39,6.29,5.51,4.87,4.9,4.89,4.81,4.51],[5.13,5.4,5.6,5.77,5.94,6.16,6.32,6.56,6.97,7.1,7.07,6.85,6.61,6.12,6.11,6.07,6.01,5.69],[5.33,5.57,5.77,5.95,6.15,6.31,6.49,6.77,7.06,7.13,7.19,7.13,7.21,6.86,6.95,6.95,6.84,6.48],[5.38,5.63,5.84,6.05,6.22,6.38,6.6,6.88,7.07,7.13,7.18,7.32,7.31,7.23,7.29,7.38,7.22,6.86]],"a":[[39.6,42.4,45.1,47.8,50.6,54.2,58.8,65.2,77.4,91.7,106,120.4,130.2,140.4,148.5,156.4,164.3,172],[40,42.7,45.3,48.1,50.9,54.3,58.8,65.2,77.4,91.5,105.9,120.4,130.3,140.7,148.6,156.4,164.3,172.1],[40.3,43.1,45.7,48.5,51.1,54.5,59,65.3,77.3,91.5,105.8,120.1,130.1,140.6,148.5,156.4,164.4,172],[41,43.6,46.3,48.8,51.3,54.7,59.2,65.4,77.2,91.4,105.6,119.9,129.9,140.7,148.4,156.4,164.4,172.2],[41.7,44.3,46.7,49.2,51.6,55.1,59.5,65.7,77.6,91.6,106,120.1,129.8,140.8,148.6,156.1,164.5,171.9],[42.5,45,47.2,49.6,52,55.6,59.9,65.9,77.9,91.9,106,120.9,131,141,148.6,156.4,164.2,172.4]]}, maverick: {"w":[6,9,12,16,20,25],"h":[34,37,40,43,46,50,55,62,75,90,105,120,130,140,148,156,164,172],"v":[[3.79,4.16,4.51,4.82,5.07,5.35,5.6,5.77,5.9,5.84,6.34,5.97,5.59,4.82,4.41,3.95,3.63,3.09],[5.48,5.82,6.08,6.27,6.39,6.53,6.68,6.87,7,6.93,7.68,7.22,6.78,6.46,5.97,5.69,5.34,4.56],[5.97,6.2,6.37,6.49,6.61,6.77,6.96,7.23,7.77,8.11,8.43,9.35,8.25,7.64,7.15,6.88,6.58,5.91],[6.08,6.31,6.46,6.59,6.74,6.92,7.16,7.51,8.2,9.34,10.53,10.9,12.18,10.41,8.99,8.47,7.87,7.06],[6.06,6.31,6.46,6.61,6.75,6.96,7.23,7.63,8.27,10.25,12.49,11.49,13.34,14.79,12.2,11.12,9.84,8.32],[6.02,6.3,6.45,6.62,6.75,6.96,7.26,7.64,8.72,11,13.81,16.52,15.57,14.7,14.86,15.13,13.59,10.76]],"a":[[36.7,39.5,42.4,45.3,48.2,52.1,57,63.8,76.4,90.9,106.8,121.3,130.8,140.3,148.1,156,163.9,171.9],[36.9,39.9,42.8,45.7,48.6,52.5,57.4,64.1,76.6,91,107.3,121.2,130.5,140.2,148.1,156,163.9,171.8],[37.1,39.9,42.8,45.7,48.6,52.5,57.3,64,76.5,91,107.1,121.3,130.6,140.2,148.1,155.9,163.8,171.8],[37.4,40.2,43.1,45.9,48.7,52.5,57.2,63.9,76.5,90.8,105.3,120.7,130.4,140,148.1,155.8,163.8,171.6],[38,40.7,43.5,46.2,49,52.8,57.4,64.1,76.7,90.7,105,120.4,130,140,148,155.8,163.7,171.5],[39.2,42.1,44.8,47.3,49.8,53.4,58.1,64.5,76.6,90.8,105.1,119.8,129.8,139.8,147.7,155.7,163.7,171.6]]}, landsend: {"w":[6,9,12,16,20,25],"h":[34,37,40,43,46,50,55,62,75,90,105,120,130,140,148,156,164,172],"v":[[2.54,2.77,2.96,3.15,3.33,3.49,3.63,3.78,3.96,3.96,3.77,3.56,2.98,2.64,2.56,2.54,2.51,2.38],[3.55,3.84,4.11,4.38,4.54,4.71,4.89,5.11,5.34,5.38,5.22,5.01,4.25,3.66,3.68,3.69,3.65,3.42],[4.36,4.69,4.96,5.22,5.36,5.51,5.7,5.93,6.2,6.29,6.22,6.12,5.4,4.73,4.75,4.75,4.69,4.45],[4.92,5.21,5.42,5.58,5.74,5.95,6.19,6.41,6.79,7,7,6.63,6.48,5.89,5.91,5.94,5.88,5.64],[5.09,5.37,5.56,5.74,5.92,6.15,6.33,6.59,6.97,7.07,7.13,7.08,7.12,6.77,6.77,6.73,6.76,6.46],[5.12,5.38,5.58,5.79,5.98,6.2,6.4,6.65,6.99,7.07,7.14,7.31,7.19,7.13,7.21,7.17,7.17,6.84]],"a":[[39.5,42.2,45,47.7,50.5,54,58.6,65.1,77.3,91.6,105.9,120.4,130.2,140.5,148.4,156.3,164.2,172],[40,42.6,45.3,47.9,50.7,54.2,58.7,65.1,77.2,91.5,105.8,120.3,130.1,140.6,148.5,156.3,164.3,172],[40.3,42.9,45.6,48.3,50.8,54.3,58.8,65.1,77.1,91.3,105.6,120.1,130.1,140.7,148.5,156.4,164.3,172.1],[41,43.5,46.2,48.6,51.1,54.6,58.9,65.1,77,91,105.5,119.9,129.9,140.5,148.5,156.3,164.1,171.8],[41.8,44.3,46.7,49.1,51.5,55,59.3,65.5,77.3,91.6,105.5,120.3,130.5,140.6,148.6,156.4,164,171.5],[42.9,45.1,47.4,49.6,52,55.5,59.8,65.9,77.8,91.8,106.1,120.8,130.5,141,148.3,156.5,164.4,172.1]]}};
+  var POL = {jantje: {"w":[6,9,12,16,20,25],"h":[34,37,40,43,46,50,55,62,75,90,105,120,130,140,148,156,164,172],"v":[[2.68,2.9,3.12,3.33,3.52,3.7,3.85,4.02,4.21,4.2,3.99,3.7,3.11,2.76,2.64,2.62,2.59,2.43],[3.73,4.03,4.33,4.57,4.78,4.96,5.16,5.36,5.56,5.6,5.44,5.25,4.35,3.8,3.81,3.81,3.76,3.5],[4.57,4.88,5.2,5.42,5.56,5.73,5.92,6.16,6.37,6.48,6.39,6.29,5.51,4.87,4.9,4.89,4.81,4.51],[5.13,5.4,5.6,5.77,5.94,6.16,6.32,6.56,6.97,7.1,7.07,6.85,6.61,6.12,6.11,6.07,6.01,5.69],[5.33,5.57,5.77,5.95,6.15,6.31,6.49,6.77,7.06,7.13,7.19,7.13,7.21,6.86,6.95,6.95,6.84,6.48],[5.38,5.63,5.84,6.05,6.22,6.38,6.6,6.88,7.07,7.13,7.18,7.32,7.31,7.23,7.29,7.38,7.22,6.86]],"a":[[39.6,42.4,45.1,47.8,50.6,54.2,58.8,65.2,77.4,91.7,106,120.4,130.2,140.4,148.5,156.4,164.3,172],[40,42.7,45.3,48.1,50.9,54.3,58.8,65.2,77.4,91.5,105.9,120.4,130.3,140.7,148.6,156.4,164.3,172.1],[40.3,43.1,45.7,48.5,51.1,54.5,59,65.3,77.3,91.5,105.8,120.1,130.1,140.6,148.5,156.4,164.4,172],[41,43.6,46.3,48.8,51.3,54.7,59.2,65.4,77.2,91.4,105.6,119.9,129.9,140.7,148.4,156.4,164.4,172.2],[41.7,44.3,46.7,49.2,51.6,55.1,59.5,65.7,77.6,91.6,106,120.1,129.8,140.8,148.6,156.1,164.5,171.9],[42.5,45,47.2,49.6,52,55.6,59.9,65.9,77.9,91.9,106,120.9,131,141,148.6,156.4,164.2,172.4]]}, maverick: {"w":[6,9,12,16,20,25],"h":[34,37,40,43,46,50,55,62,75,90,105,120,130,140,148,156,164,172],"v":[[3.79,4.16,4.51,4.82,5.07,5.35,5.6,5.77,5.9,5.84,6.34,5.97,5.59,4.82,4.41,3.95,3.63,3.09],[5.48,5.82,6.08,6.27,6.39,6.53,6.68,6.87,7,6.93,7.68,7.22,6.78,6.46,5.97,5.69,5.34,4.56],[5.97,6.2,6.37,6.49,6.61,6.77,6.96,7.23,7.77,8.11,8.43,9.35,8.25,7.64,7.15,6.88,6.58,5.91],[6.08,6.31,6.46,6.59,6.74,6.92,7.16,7.51,8.2,9.34,10.53,10.9,12.18,10.41,8.99,8.47,7.87,7.06],[6.06,6.31,6.46,6.61,6.75,6.96,7.23,7.63,8.27,10.25,12.49,11.49,13.34,14.79,12.2,11.12,9.84,8.32],[6.02,6.3,6.45,6.62,6.75,6.96,7.26,7.64,8.72,11,13.81,16.52,15.57,14.7,14.86,15.13,13.59,10.76]],"a":[[36.7,39.5,42.4,45.3,48.2,52.1,57,63.8,76.4,90.9,106.8,121.3,130.8,140.3,148.1,156,163.9,171.9],[36.9,39.9,42.8,45.7,48.6,52.5,57.4,64.1,76.6,91,107.3,121.2,130.5,140.2,148.1,156,163.9,171.8],[37.1,39.9,42.8,45.7,48.6,52.5,57.3,64,76.5,91,107.1,121.3,130.6,140.2,148.1,155.9,163.8,171.8],[37.4,40.2,43.1,45.9,48.7,52.5,57.2,63.9,76.5,90.8,105.3,120.7,130.4,140,148.1,155.8,163.8,171.6],[38,40.7,43.5,46.2,49,52.8,57.4,64.1,76.7,90.7,105,120.4,130,140,148,155.8,163.7,171.5],[39.2,42.1,44.8,47.3,49.8,53.4,58.1,64.5,76.6,90.8,105.1,119.8,129.8,139.8,147.7,155.7,163.7,171.6]]}, landsend: {"w":[6,9,12,16,20,25],"h":[34,37,40,43,46,50,55,62,75,90,105,120,130,140,148,156,164,172],"v":[[2.54,2.77,2.96,3.15,3.33,3.49,3.63,3.78,3.96,3.96,3.77,3.56,2.98,2.64,2.56,2.54,2.51,2.38],[3.55,3.84,4.11,4.38,4.54,4.71,4.89,5.11,5.34,5.38,5.22,5.01,4.25,3.66,3.68,3.69,3.65,3.42],[4.36,4.69,4.96,5.22,5.36,5.51,5.7,5.93,6.2,6.29,6.22,6.12,5.4,4.73,4.75,4.75,4.69,4.45],[4.92,5.21,5.42,5.58,5.74,5.95,6.19,6.41,6.79,7,7,6.63,6.48,5.89,5.91,5.94,5.88,5.64],[5.09,5.37,5.56,5.74,5.92,6.15,6.33,6.59,6.97,7.07,7.13,7.08,7.12,6.77,6.77,6.73,6.76,6.46],[5.12,5.38,5.58,5.79,5.98,6.2,6.4,6.65,6.99,7.07,7.14,7.31,7.19,7.13,7.21,7.17,7.17,6.84]],"a":[[39.5,42.2,45,47.7,50.5,54,58.6,65.1,77.3,91.6,105.9,120.4,130.2,140.5,148.4,156.3,164.2,172],[40,42.6,45.3,47.9,50.7,54.2,58.7,65.1,77.2,91.5,105.8,120.3,130.1,140.6,148.5,156.3,164.3,172],[40.3,42.9,45.6,48.3,50.8,54.3,58.8,65.1,77.1,91.3,105.6,120.1,130.1,140.7,148.5,156.4,164.3,172.1],[41,43.5,46.2,48.6,51.1,54.6,58.9,65.1,77,91,105.5,119.9,129.9,140.5,148.5,156.3,164.1,171.8],[41.8,44.3,46.7,49.1,51.5,55,59.3,65.5,77.3,91.6,105.5,120.3,130.5,140.6,148.6,156.4,164,171.5],[42.9,45.1,47.4,49.6,52,55.5,59.8,65.9,77.8,91.8,106.1,120.8,130.5,141,148.3,156.5,164.4,172.1]]}, motte: {"w":[6,9,12,16,20,25],"h":[34,37,40,43,46,50,55,62,75,90,105,120,130,140,148,156,164,172],"v":[[2.4,2.62,2.82,3,3.18,3.33,3.46,3.61,3.77,3.77,3.59,3.43,2.83,2.52,2.48,2.46,2.43,2.27],[3.36,3.65,3.93,4.18,4.34,4.49,4.67,4.89,5.08,5.12,4.97,4.85,4.09,3.56,3.57,3.57,3.52,3.3],[4.17,4.47,4.76,5,5.12,5.27,5.44,5.67,5.9,5.98,5.9,5.81,5.14,4.59,4.59,4.62,4.57,4.23],[4.72,5,5.18,5.34,5.5,5.71,5.9,6.12,6.49,6.71,6.76,6.2,6.16,5.74,5.73,5.74,5.76,5.38],[4.86,5.12,5.3,5.47,5.65,5.86,6.03,6.28,6.66,6.84,6.97,6.83,6.74,6.5,6.56,6.58,6.4,6.16],[4.84,5.1,5.3,5.48,5.68,5.88,6.08,6.32,6.68,6.87,7,7.1,6.82,6.93,6.94,6.88,6.7,6.63]],"a":[[40.5,43.1,45.8,48.6,51.2,54.7,59.2,65.6,77.6,91.8,106,120.4,130.2,140.7,148.5,156.4,164.3,172],[41,43.6,46.2,48.8,51.4,54.9,59.3,65.5,77.6,91.7,105.9,120.3,130.2,140.7,148.6,156.5,164.4,172.1],[41.3,44,46.6,49.2,51.7,55.1,59.4,65.6,77.5,91.5,105.8,120.1,130.2,140.7,148.6,156.5,164.4,172.1],[42.2,44.6,47.2,49.6,52,55.3,59.7,65.8,77.4,91.3,105.5,120.2,130.3,140.9,148.6,156.5,164.2,172],[43.1,45.5,47.8,50.2,52.5,55.8,60.1,66.1,77.7,91.6,105.6,120,130.3,140.9,148.1,156.8,164.3,171.5],[44.5,46.6,48.7,50.9,53.1,56.5,60.7,66.6,78.3,92,106,120.7,130.5,141.1,149.2,156.4,164.6,171.5]]}};
   /* Polaren der anderen Klassen: vereinfacht aus ihren Kenndaten gerechnet (tools/vpp.js), auf die Melges des Simulators abgeglichen */
   /*KLASSEN*/ var PK = {"w":[6,9,12,16,20,25],"h":[34,37,40,43,46,50,55,62,75,90,105,120,130,140,148,156,164,172],"p":{"j70":{"v":[[3.69,3.97,4.24,4.47,4.67,4.86,4.98,5.09,5.4,5.79,5.79,5.6,5.29,4.74,4.32,3.93,3.65,3.46],[4.9,5.21,5.48,5.68,5.79,5.91,6.07,6.14,6.61,7.04,7.12,6.73,6.34,5.99,5.64,5.37,5.05,4.86],[5.6,5.79,6.03,6.14,6.26,6.42,6.57,6.8,7.04,7.43,8.05,7.78,7.27,6.88,6.57,6.34,6.14,5.95],[5.72,5.95,6.14,6.26,6.38,6.53,6.77,7.04,7.5,8.16,8.83,9.95,9.21,8.28,7.78,7.47,7.23,7.08],[5.68,5.95,6.14,6.3,6.45,6.65,6.88,7.19,7.7,8.63,9.99,12.25,13.22,12.91,10.23,9.1,8.59,8.32],[5.56,5.83,6.1,6.26,6.45,6.69,6.96,7.35,7.97,9.14,12.13,14.54,15.67,16.6,16.41,14.04,12.48,11.59]],"a":[[36.9,39.8,42.6,45.5,48.4,52.3,57.1,63.9,77.3,92,106.6,121.1,130.8,140.5,148.4,156.2,164.1,172.1],[37.6,40.4,43.3,46.2,49.1,52.9,57.6,64.4,78,92.6,106.9,121.3,130.9,140.6,148.5,156.3,164.2,172.1],[38.2,41,43.7,46.6,49.4,53.2,58.1,64.8,77.3,92.5,107.1,121.5,131.2,140.8,148.6,156.4,164.2,172.1],[38.3,41,43.8,46.6,49.5,53.3,58.1,64.8,77.4,92,106.8,121.4,131.3,141,148.7,156.5,164.3,172.1],[38.7,41.3,44,46.8,49.6,53.4,58.1,64.8,77.4,91.8,106.5,121,130.8,140.7,148.7,156.5,164.3,172.2],[39.1,41.7,44.2,47,49.8,53.5,58.2,64.9,77.4,91.7,106,120.7,130.6,140.5,148.4,156.3,164.2,172.1]]},"jk20":{"v":[[3.81,4.2,4.51,4.82,5.09,5.37,5.6,5.79,5.91,6.34,6.42,6.14,5.83,5.13,4.59,4.2,3.93,3.77],[5.33,5.75,6.07,6.34,6.65,6.77,6.92,7.04,7.31,7.85,8.05,7.7,7.19,6.69,6.22,5.87,5.6,5.44],[6.07,6.34,6.61,6.77,6.92,7.12,7.35,7.66,8.2,8.48,9.49,9.56,8.51,7.85,7.47,7.12,6.92,6.8],[6.14,6.45,6.69,6.88,7.08,7.31,7.58,7.97,8.79,9.64,11.31,13.34,14.15,10.46,9.29,8.79,8.51,8.32],[6.07,6.42,6.69,6.92,7.12,7.43,7.74,8.16,9.14,11.39,14.19,15.98,16.76,17.38,14,11.98,11.12,10.69],[5.83,6.18,6.57,6.84,7.08,7.43,7.81,8.4,9.56,13.49,16.25,18.27,19.28,20.02,20.3,17.19,15.75,15.01]],"a":[[37.3,40,42.8,45.6,48.5,52.4,57.2,64,76.6,91.9,106.6,121.1,130.8,140.5,148.4,156.3,164.2,172.1],[37.7,40.5,43.3,46.2,49.1,52.9,57.7,64.4,77.8,92.4,106.9,121.3,130.9,140.6,148.4,156.3,164.2,172.1],[38.1,40.8,43.5,46.3,49.2,53,57.8,64.6,77.2,92.2,106.7,121.3,131,140.7,148.5,156.4,164.2,172.1],[38.3,40.9,43.6,46.4,49.2,53,57.8,64.5,77,91.6,106.3,120.9,130.7,140.7,148.6,156.5,164.3,172.2],[38.6,41.1,43.8,46.6,49.4,53.1,57.8,64.5,77,91.2,105.8,120.6,130.6,140.5,148.4,156.4,164.3,172.1],[39.3,41.7,44.2,46.8,49.6,53.2,57.9,64.5,76.9,90.9,105.6,120.5,130.4,140.4,148.3,156.3,164.2,172.1]]},"jk15":{"v":[[3.77,4.08,4.43,4.67,4.9,5.21,5.37,5.44,5.6,6.1,6.14,5.99,5.52,4.94,4.51,4.12,3.89,3.73],[5.17,5.52,5.79,6.1,6.26,6.38,6.49,6.65,7.04,7.58,7.7,7.27,6.84,6.34,5.99,5.68,5.48,5.37],[5.91,6.14,6.34,6.49,6.65,6.84,7.08,7.39,7.97,8.32,9.68,9.91,8.2,7.5,7.12,6.88,6.69,6.57],[6.03,6.26,6.45,6.65,6.84,7.04,7.31,7.7,8.63,10.11,13.02,14,14.7,11.08,9.18,8.63,8.32,8.16],[6.03,6.26,6.49,6.69,6.92,7.15,7.47,8.01,9.1,12.13,14.97,16.49,17.15,17.77,14.46,12.44,11.43,10.93],[5.79,6.14,6.42,6.65,6.92,7.19,7.58,8.24,10.07,14.42,16.84,18.7,19.71,20.37,20.49,17.38,15.94,15.2]],"a":[[36.8,39.6,42.4,45.3,48.2,52.1,56.9,63.7,77.1,91.7,106.4,121,130.7,140.5,148.3,156.2,164.1,172.1],[37.2,40,42.9,45.8,48.7,52.6,57.4,64.1,77.5,92.2,106.7,121.1,130.8,140.6,148.4,156.3,164.2,172.1],[37.6,40.4,43.2,46.1,48.9,52.7,57.5,64.3,76.9,91.9,106.4,121.1,130.9,140.7,148.5,156.3,164.2,172.1],[37.7,40.5,43.3,46.1,48.9,52.8,57.5,64.3,76.8,91.2,105.7,120.7,130.6,140.6,148.5,156.4,164.3,172.1],[38,40.7,43.4,46.2,49,52.8,57.6,64.2,76.7,90.9,105.6,120.5,130.5,140.4,148.3,156.3,164.2,172.1],[38.5,41,43.7,46.4,49.2,52.9,57.6,64.2,76.4,90.7,105.5,120.4,130.4,140.3,148.3,156.2,164.1,172.1]]},"lago":{"v":[[3.89,4.24,4.59,4.9,5.17,5.48,5.72,5.91,6.03,6.57,6.69,6.34,6.03,5.33,4.67,4.16,3.81,3.58],[5.44,5.87,6.18,6.49,6.73,6.92,7.04,7.19,7.39,7.97,8.36,7.97,7.5,6.84,6.34,5.87,5.48,5.25],[6.03,6.3,6.57,6.77,6.92,7.12,7.39,7.7,8.24,8.55,9.49,10.19,8.94,8.05,7.54,7.12,6.8,6.57],[6.1,6.42,6.69,6.88,7.08,7.31,7.62,8.01,8.79,9.6,11.39,12.87,13.76,10.93,9.41,8.71,8.24,8.01],[6.03,6.38,6.69,6.88,7.12,7.39,7.74,8.2,9.14,11,13.53,15.24,16.14,16.72,14.04,11.59,10.34,9.8],[5.68,6.1,6.49,6.8,7.08,7.43,7.81,8.36,9.49,12.6,15.4,17.46,18.47,19.17,19.63,16.76,14.81,13.72]],"a":[[37.1,39.8,42.6,45.5,48.3,52.2,57.1,63.8,76.5,91.8,106.5,121.1,130.8,140.5,148.4,156.2,164.1,172.1],[37.4,40.2,43.1,46,48.9,52.7,57.5,64.3,77.5,92.1,106.8,121.2,130.9,140.6,148.4,156.3,164.2,172.1],[37.7,40.4,43.2,46,48.9,52.7,57.5,64.3,76.9,91.9,106.5,121.2,131,140.7,148.5,156.3,164.2,172.1],[37.9,40.5,43.3,46.1,48.9,52.7,57.5,64.2,76.8,91.5,106,120.8,130.7,140.7,148.6,156.4,164.2,172.1],[38.2,40.8,43.4,46.2,49,52.8,57.5,64.2,76.7,91.2,105.7,120.6,130.5,140.5,148.4,156.4,164.2,172.1],[39,41.3,43.8,46.5,49.2,52.9,57.6,64.2,76.7,90.9,105.6,120.4,130.4,140.4,148.3,156.3,164.2,172.1]]},"fun":{"v":[[3.38,3.69,3.93,4.16,4.39,4.51,4.63,4.7,5.05,5.37,5.37,5.21,4.82,4.43,4.08,3.81,3.65,3.54],[4.59,4.86,5.13,5.33,5.4,5.52,5.6,5.72,6.22,6.49,6.53,6.22,5.95,5.6,5.37,5.17,5.02,4.94],[5.4,5.68,5.87,6.03,6.1,6.22,6.3,6.42,6.73,7.19,7.47,7.08,6.8,6.49,6.3,6.14,6.07,5.99],[5.6,5.79,5.99,6.1,6.22,6.38,6.57,6.84,7.27,7.74,8.4,8.75,8.13,7.66,7.39,7.23,7.12,7.08],[5.6,5.79,6.03,6.14,6.3,6.45,6.69,7,7.43,8.24,9.1,10.42,11.43,9.88,9.1,8.75,8.55,8.44],[5.44,5.72,5.99,6.14,6.3,6.49,6.77,7.12,7.66,8.71,10.26,12.09,13.34,14.54,13.3,12.36,11.86,11.51]],"a":[[37.2,39.9,42.8,45.6,48.5,52.3,57.1,63.9,77.4,92,106.5,121,130.7,140.5,148.4,156.2,164.2,172.1],[37.7,40.6,43.4,46.3,49.2,53,57.7,64.4,78.2,92.6,106.9,121.2,130.9,140.6,148.5,156.3,164.2,172.1],[38.6,41.4,44.2,47,49.9,53.7,58.4,65,78.4,92.9,107.3,121.5,131.1,140.8,148.6,156.4,164.3,172.1],[38.9,41.6,44.3,47.1,50,53.8,58.5,65.2,77.8,92.7,107.1,121.7,131.4,141,148.8,156.6,164.4,172.2],[39.2,41.8,44.5,47.3,50.1,53.9,58.6,65.2,77.8,92.2,106.9,121.4,131.1,141,148.8,156.6,164.4,172.2],[39.8,42.3,44.8,47.5,50.3,54,58.7,65.3,77.8,92.1,106.6,121.1,130.9,140.7,148.6,156.5,164.3,172.2]]},"hjo":{"v":[[3.81,4.16,4.51,4.74,5.02,5.29,5.44,5.6,5.91,6.61,6.69,6.45,6.18,5.56,4.98,4.47,4.12,3.97],[5.29,5.64,5.95,6.18,6.42,6.57,6.73,6.88,7.19,7.97,8.71,9.02,7.89,7,6.49,6.1,5.83,5.64],[5.91,6.14,6.38,6.57,6.73,6.96,7.19,7.62,8.51,9.06,10.69,12.01,12.71,9.25,8.05,7.47,7.15,7],[5.99,6.22,6.45,6.69,6.88,7.15,7.5,8.05,9.6,11.82,13.3,14.81,15.4,15.75,12.79,10.61,9.76,9.33],[5.91,6.18,6.45,6.69,6.92,7.23,7.7,8.4,10.65,13.06,15.4,16.84,17.61,18.2,18.27,14.77,13.3,12.64],[5.56,5.95,6.26,6.57,6.88,7.23,7.78,8.67,11.59,14.46,17.03,19.01,20.02,20.72,21.15,19.71,17.53,16.6]],"a":[[36,38.9,41.7,44.6,47.6,51.5,56.4,63.2,76.8,91.5,106.2,120.9,130.6,140.4,148.3,156.2,164.1,172.1],[36.3,39.2,42.1,45,48,51.8,56.7,63.5,76.8,91.4,106.2,120.9,130.7,140.5,148.3,156.2,164.1,172.1],[36.5,39.4,42.2,45.1,48,51.9,56.7,63.5,76.2,91.2,105.8,120.6,130.5,140.5,148.4,156.3,164.2,172.1],[36.7,39.5,42.3,45.1,48,51.9,56.7,63.5,76,90.7,105.5,120.4,130.4,140.4,148.3,156.2,164.2,172.1],[36.9,39.6,42.4,45.2,48.1,51.9,56.7,63.4,75.9,90.6,105.4,120.4,130.3,140.3,148.2,156.2,164.1,172.1],[37.4,40,42.7,45.5,48.2,52,56.7,63.4,75.8,90.5,105.4,120.3,130.3,140.2,148.2,156.2,164.1,172.1]]},"ojo":{"v":[[2.76,3.11,3.42,3.65,3.81,4,4.16,4.32,4.51,4.51,4.35,4.04,3.69,3.42,3.3,3.19,3.11,3.07],[4,4.35,4.7,4.86,4.98,5.13,5.33,5.48,5.64,5.6,5.52,5.25,4.94,4.74,4.63,4.55,4.43,4.39],[4.9,5.25,5.44,5.6,5.75,5.91,6.1,6.3,6.53,6.57,6.42,6.07,5.83,5.68,5.6,5.52,5.44,5.4],[5.05,5.33,5.52,5.68,5.87,6.07,6.34,6.69,7.5,9.1,8.51,7.39,7.04,6.84,6.73,6.65,6.57,6.53],[4.94,5.25,5.48,5.68,5.91,6.14,6.45,6.92,7.85,10.46,12.48,12.09,9.84,8.98,8.63,8.44,8.13,8.01],[4.63,5.02,5.37,5.6,5.83,6.14,6.49,7.08,8.32,11.7,14.04,15.82,15.12,13.49,12.71,12.25,11.78,11.55]],"a":[[36.1,38.9,41.7,44.6,47.4,51.3,56.2,63.1,75.8,90.6,105.4,120.3,130.3,140.2,148.2,156.1,164.1,172],[36.3,39.1,41.9,44.8,47.7,51.6,56.4,63.3,76,90.8,105.5,120.4,130.3,140.3,148.2,156.1,164.1,172],[36.6,39.5,42.3,45.2,48.1,51.9,56.8,63.6,76.2,90.9,105.7,120.5,130.4,140.3,148.3,156.2,164.1,172.1],[36.8,39.6,42.4,45.3,48.1,52,56.8,63.6,76.2,90.8,105.7,120.6,130.5,140.4,148.3,156.2,164.2,172.1],[37.1,39.8,42.5,45.4,48.2,52,56.8,63.6,76.2,90.7,105.4,120.4,130.4,140.4,148.3,156.2,164.2,172.1],[37.8,40.2,42.8,45.6,48.4,52.1,56.9,63.6,76.1,90.6,105.4,120.3,130.3,140.3,148.2,156.2,164.1,172.1]]}}}; /*KLASSEN-ENDE*/
   if (PK.p) Object.keys(PK.p).forEach(function (k) { POL['k_' + k] = { w: PK.w, h: PK.h, v: PK.p[k].v, a: PK.p[k].a }; });
@@ -1500,7 +1500,17 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     par: { mass: 4600, GM: 1.15, kV: 0.185, ky: -1.00, keelAdd: 1400, k: [1.55, 2.32, 2.28], rigI: 3800, LWL: 8.25, wetL: 5.8, wetS: 21.5, app: 0.012, frt: null,
       trimM: [0.030, 0.15, 0.36], keelA: 1.40, keelSl: 3.2, keelK: 0.14, keelY: -0.92, rudA: 0.48, wa: [5.4, 11.5, 14.5, 2.0, 2.5], jibX: 1.65,
       aM: 24.2, aG: 24.6, awRef: [0.9, 6.0], jibY: 1.3, mw: [2, 3], thrust: [2000, 6000], crewRM: 0, noReef: false } };
-  JS.makeHull = make; JS.HullData = { jantje: JANTJE, maverick: MAVERICK, landsend: LANDSEND }; JS.Hulls = { jantje: make(JANTJE), maverick: make(MAVERICK), landsend: make(LANDSEND) }; JS.Hull = JS.Hulls.jantje;
+  /* Motte, Beneteau Oceanis 281 (Finot, gebaut 1994–2001, hier Bj. 1998): Rumpf 8,35 m (über alles 8,70 m), Wasserlinie 7,38 m, Breite 2,93 m, Kiel mit Bombe 1,22 m,
+     3,0 t leer (davon 0,79 t Gusseisen), toppgetakelt mit einem gepfeilten Salingpaar: I 10,16 m, J 3,05 m, P 9,0 m, E 3,45 m, Groß 17 m², Rollgenua 21,6 m², Pinne.
+     Breiter, fülliger Fahrtenrumpf mit negativem Spiegel und Badeplattform, langer runder Aufbau. Spantform aus den Hauptmaßen und Fotos geschätzt (kein Linienriss). */
+  var MOTTE = { tr: 0.36, id: 'motte', name: 'Motte', type: 'Oceanis 281 · 8,35 m', L0: -4.175, L1: 4.175, XM: -0.85, BMAX: 1.465, TC: 0.41, XT: -0.2, WLF: 3.66, WLA: -3.72,
+    sh: [0.98, 0.19], bow: 1.9, stern: 0.19, stem: [2.5, 3.71, 0.07], rise: 0.08, sa: [2.9, 1.6, 0.5], sb: [2.2, 0.95, 0.15], cab: [-1.60, 3.05, 0.45, 0.11, 0.31, 0.93, 0.30, 6],
+    rig: { mastX: 1.00, boomY: 2.45, P: 9.0, E: 3.45, I: 10.16, J: 3.05, stemX: 4.05 },
+    keel: { x0: -0.30, x1: 0.80, yTop: -0.38, yBot: -1.22 }, rudder: { x: -3.42, yTop: 0.0, yBot: -1.12, chord: 0.38 },
+    par: { mass: 3350, GM: 1.05, kV: 0.135, ky: -0.88, keelAdd: 950, k: [1.38, 2.08, 2.04], rigI: 2400, LWL: 7.38, wetL: 5.2, wetS: 17.6, app: 0.011, frt: null,
+      trimM: [0.030, 0.15, 0.36], keelA: 1.02, keelSl: 3.1, keelK: 0.15, keelY: -0.82, rudA: 0.42, wa: [4.6, 9.6, 12.0, 1.9, 2.3], jibX: 1.50,
+      aM: 17.0, aG: 21.6, awRef: [0.8, 5.3], jibY: 1.25, mw: [1.9, 2.6], thrust: [1800, 5400], crewRM: 0, noReef: false } };
+  JS.makeHull = make; JS.HullData = { jantje: JANTJE, maverick: MAVERICK, landsend: LANDSEND, motte: MOTTE }; JS.Hulls = { jantje: make(JANTJE), maverick: make(MAVERICK), landsend: make(LANDSEND), motte: make(MOTTE) }; JS.Hull = JS.Hulls.jantje;
 })();
 
 /* ================= Bewegungsmodell der Jantje: sechs Freiheitsgrade im Seegang =================
@@ -4014,6 +4024,253 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
   JS.buildCruiser = buildCruiser;
 })();
 
+/* ================= 3D-Modell der Motte (Beneteau Oceanis 281, Bj. 1998) nach Fotos des Bootstyps =================
+   Weißer Rumpf mit schwarzem Unterwasserschiff, dunklem Wasserpass und doppelter Zierlinie, in der vor dem Mast ein Rumpffenster sitzt; negativer Spiegel mit Stufe und Badeleiter, gelochte Alu-Fußleiste;
+   langer, runder Aufbau mit drei kleinen Fenstern je Seite und zwei Luken vor dem Mast, graue Sprayhood, Pinne mit Ausleger,
+   Topprigg mit einem gepfeilten Salingpaar, Groß mit grauem Lazy-Bag, Rollgenua mit grauem UV-Schutz, Bundesflagge am Heck. Ohne Werftzeichen, nur der Bootsname.
+   Gleiche Schnittstelle wie die anderen Modelle: group, update(b, dt), place(b, ox, oz), crew (Rudergänger), state */
+(function () {
+  var JS = (globalThis.JS = globalThis.JS || {}), D2R = Math.PI / 180, PI = Math.PI;
+  function sat(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function buildMotte(renderer, H) {
+    var M = JS.M3, std = M.std, phys = M.phys, loft = M.loft, tube = M.tube, setTube = M.setTube, mesh = M.mesh, bent = M.bent, box = M.box, cyl = M.cyl, canvas = M.canvas, tex = M.tex;
+    var AN = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1, i, j, k;
+    var boat = new THREE.Group(), hull = new THREE.Group(); boat.add(hull);
+    var L0 = H.L0, L1 = H.L1, mx = H.mastX, CB = (JS.HullData[H.id] || {}).cab || [-1.25, 3.1], XCK = CB[0], NX = 60, NG = 14, NAVY = 0x27324a;
+    var gel = phys({ color: 0xf5f5f1, roughness: 0.30, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.16 }), anti = std(0x121316, 0.82), navy = std(NAVY, 0.5), cloth = std(0x80868c, 0.92), white = std(0xf2f2ee, 0.6);
+    var steel = std(0xc9ccd0, 0.28, 0.9), alu = std(0xb9bec4, 0.38, 0.85), black = std(0x15161a, 0.6), wire = std(0x9aa0a6, 0.35, 0.9), ropeW = std(0xe6e3d8, 0.9), ropeR = std(0xb23a2a, 0.9), ropeB = std(0x2f5fa8, 0.9), yellow = std(0xe9b50f, 0.7);
+    var acryl = phys({ color: 0x0b0d10, roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
+    function ysf(x) { return H.sheerY(x); }
+    function bh(x) { return H.deckHalf(Math.min(L1 - 0.03, Math.max(L0 + 0.02, x))) * 0.99; }
+    function eAt(x, y) { var lo = 0, hi = 1, q; for (q = 0; q < 22; q++) { var m = 0.5 * (lo + hi); if (H.skin(x, m)[0] < y) lo = m; else hi = m; } return 0.5 * (lo + hi); }
+    function xs(n) { return Math.min(L1 - 0.02, Math.max(L0 + 0.02, L0 + (L1 - L0) * (0.5 - 0.5 * Math.cos(PI * n / NX)))); }
+    // Spiegel: oben weiter vorn als unten (Neigung nach vorn)
+    var RK = 0.42, YT = 0.10;
+    function xT(y) { return L0 + 0.02 + RK * Math.max(0, y - YT); }
+    function skinT(x, e) { var p = H.skin(x, e), xx = x, q; if (x < xT(p[0])) for (q = 0; q < 4; q++) { xx = xT(p[0]); p = H.skin(xx, e); } return [xx, p[0], p[1]]; }
+
+    /* ---------- Rumpf: blaues Unterwasserschiff, weiße Trennlinie, blauer Wasserpass, weiße Bordwand ---------- */
+    [1, -1].forEach(function (sg) {
+      [[-9, 0.045, anti, NG], [0.045, 0.065, white, 1], [0.065, 0.115, navy, 2], [0.115, 9, gel, NG]].forEach(function (bd) { var rows = [];
+        for (i = 0; i <= NX; i++) { var x = xs(i), e0 = bd[0] < -1 ? 0 : eAt(x, bd[0]), e1 = bd[1] > 5 ? 1 : eAt(x, bd[1]), a = []; for (j = 0; j <= bd[3]; j++) { var p = skinT(x, lerp(e0, e1, j / bd[3])); a.push([p[0], p[1], sg * p[2]]); } rows.push(a); }
+        hull.add(loft(rows, bd[2])); });
+    });
+    var ta = [], tb = []; for (j = 0; j <= 20; j++) { var pt = skinT(L0 + 0.02, j / 20); ta.push([pt[0], pt[1], pt[2]]); tb.push([pt[0], pt[1], -pt[2]]); }
+    hull.add(loft([ta, tb], gel));
+    function band(mat, xa, xb, dTop, dBot, uv, n) {            // Zierstreifen und Schriftfelder, der Bordwand folgend (dTop/dBot: Abstand unter dem Schandeck)
+      [1, -1].forEach(function (sg) { var m = typeof mat === 'function' ? mat(sg) : mat, rows = [], q, nn = n || 40; for (q = 0; q <= nn; q++) { var x = xa + (xb - xa) * q / nn, a = []; for (k = 0; k <= 4; k++) { var p = H.skin(x, eAt(x, ysf(x) - lerp(dBot, dTop, k / 4))); a.push([x, p[0], (p[1] + 0.004) * sg]); } rows.push(a); }
+        var me = loft(rows, m, uv ? function (p, ii, jj) { return [sg > 0 ? ii / nn : 1 - ii / nn, jj / 4]; } : null); me.userData.noShadow = true; hull.add(me); });
+    }
+    function decalMat(cv) { return std(0xffffff, 0.45, 0, { map: tex(cv, AN), transparent: true, alphaTest: 0.02, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); }
+    var lineM = std(NAVY, 0.5, 0, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    band(lineM, L0 + 0.60, L1 - 0.30, 0.128, 0.142, false, 60); band(lineM, L0 + 0.60, L1 - 0.30, 0.160, 0.174, false, 60);                                   // doppelte Zierlinie unter dem Schandeck
+    var pcv = canvas(128, 40), pq = pcv.getContext('2d'); pq.fillStyle = '#0b0d11'; pq.beginPath(); pq.moveTo(20, 0); pq.lineTo(108, 0); pq.arc(108, 20, 20, -PI / 2, PI / 2); pq.lineTo(20, 40); pq.arc(20, 20, 20, PI / 2, 1.5 * PI); pq.fill();
+    band(std(0xffffff, 0.12, 0, { map: tex(pcv, AN), transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), mx + 0.62, mx + 1.10, 0.085, 0.215, true, 8);      // Rumpffenster in der Zierlinie, etwas vor dem Mast
+    band(function (sg) { var c = canvas(512, 128), q = c.getContext('2d'); q.fillStyle = '#27324a'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '600 100px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      q.fillText(H.name || '', 256, 68, 480); return decalMat(c); }, L0 + 0.85, L0 + 1.75, 0.215, 0.44, true, 12);                                              // Bootsname am Achterschiff unter der Zierlinie
+
+    /* ---------- Deck, runder Aufbau, Cockpit mit Teak ---------- */
+    var nc = canvas(64, 64), nq = nc.getContext('2d'), sd = 7; nq.fillStyle = '#e3e4e1'; nq.fillRect(0, 0, 64, 64);
+    for (i = 0; i < 8; i++) for (j = 0; j < 8; j++) { sd = (sd * 1664525 + 1013904223) >>> 0; nq.fillStyle = 'rgba(' + (165 + (sd >>> 26)) + ',' + (167 + (sd >>> 26)) + ',' + (166 + (sd >>> 26)) + ',0.5)'; nq.beginPath(); nq.arc(i * 8 + 4 + (j % 2 ? 4 : 0), j * 8 + 4, 2.0, 0, 7); nq.fill(); }
+    var nonskid = std(0xffffff, 0.93, 0, { map: tex(nc, AN, true) });
+    var tc = canvas(64, 64), tq = tc.getContext('2d'); tq.fillStyle = '#a8825c'; tq.fillRect(0, 0, 64, 64); for (i = 0; i < 40; i++) { sd = (sd * 1664525 + 1013904223) >>> 0; tq.fillStyle = 'rgba(' + (sd % 2 ? '120,88,58' : '190,150,110') + ',0.18)'; tq.fillRect(0, (sd >>> 8) % 64, 64, 1 + (sd >>> 20) % 2); }
+    tq.fillStyle = '#2e241c'; tq.fillRect(0, 0, 64, 3); tq.fillRect(0, 32, 64, 3);
+    var teak = std(0xffffff, 0.86, 0, { map: tex(tc, AN, true) });
+    function uvD(p) { return [p[0] * 9, p[2] * 9]; } function uvT(p) { return [p[0] * 4, p[2] * 9]; }
+    function cab(x) { var c = H.cabin(x); if (c) return c; return x > 1 ? [0, Math.max(0.02, 0.24 * (1 - (x - CB[1]) / 0.6))] : [0, 0.93]; }
+    function co(x) { return Math.min(0.98, bh(x) - 0.28); }                                   // Außenkante des Sülls: läuft aus der Aufbauseite nach achtern
+    var SD = 0.46;                                                                            // Tiefe der Plicht unter Deck
+    function profC(x) { var ys = ysf(x), b = bh(x), c = co(x); return [[b, ys], [b - 0.05, ys + 0.035], [c, ys + 0.045], [c - 0.05, ys + 0.21], [c - 0.10, ys + 0.25], [c - 0.17, ys + 0.21], [c - 0.21, ys - 0.07], [0.33, ys - 0.07], [0.31, ys - SD], [0, ys - SD]]; }
+    function profD(x) { var ys = ysf(x), b = bh(x), c = cab(x), w = Math.max(0.01, Math.min(c[1], b - 0.14)), kk = Math.min(1, c[0] / 0.12), y0 = ys + 0.045;
+      return [[b, ys], [Math.max(b - 0.05, Math.min(b, w + 0.07)), ys + 0.035], [Math.min(b, w + 0.06), y0], [Math.max(0.008, w - 0.13 * kk), y0 + 0.78 * c[0]], [Math.max(0.005, w - 0.30 * kk), y0 + c[0]], [0, y0 + c[0] + 0.07 * kk]]; }
+    function strip(prof, xa, xb, n, j0, mat, uv) { [1, -1].forEach(function (sg) { var rows = [], q; for (q = 0; q <= n; q++) { var x = xa + (xb - xa) * q / n, p = prof(x); rows.push([[x, p[j0][1], sg * p[j0][0]], [x, p[j0 + 1][1], sg * p[j0 + 1][0]]]); } hull.add(loft(rows, mat, uv || uvD)); }); }
+    var XA = xT(ysf(L0 + 0.3)), XB = L1 - 0.03, ys0 = ysf(XA);
+    [gel, nonskid, gel, gel, nonskid].forEach(function (m, j0) { strip(profD, XCK, XB, 44, j0, m); });
+    [[gel], [nonskid], [gel], [gel], [gel], [gel], [nonskid], [gel], [nonskid]].forEach(function (m, j0) { strip(profC, XA, XCK, 24, j0, m[0], m[1]); });
+    // Aufbauseite: drei kleine, dunkle Fenster mit runden Enden (klein achtern, länger im Salon, klein vor dem Mast)
+    function sideBand(xa, xb, t0, t1, mat, off, round) { [1, -1].forEach(function (sg) { var rows = [], n = Math.max(6, Math.round((xb - xa) / 0.06)); for (i = 0; i <= n; i++) { var s = i / n, x = lerp(xa, xb, s), p = profD(x), hh = round ? Math.pow(Math.sin(PI * s), 0.28) : 1, tm = 0.5 * (t0 + t1), a = [];
+          [tm - 0.5 * (t1 - t0) * hh, tm + 0.5 * (t1 - t0) * hh].forEach(function (t) { a.push([x, lerp(p[2][1], p[3][1], t), sg * (lerp(p[2][0], p[3][0], t) + off)]); }); rows.push(a); } var w = loft(rows, mat); w.userData.noShadow = true; hull.add(w); }); }
+    [[mx - 1.72, mx - 1.42], [mx - 0.72, mx - 0.15], [mx + 0.58, mx + 0.82]].forEach(function (w) { sideBand(w[0], w[1], 0.32, 0.74, acryl, 0.008, true); });
+    function roofY(x) { return profD(x)[5][1]; }
+    function hatch(x, lx, lz) { var sl = Math.atan2(roofY(x + 0.05) - roofY(x - 0.05), 0.1), a = box(lx + 0.06, 0.02, lz + 0.06, alu, x, roofY(x) - 0.004, 0), b = box(lx, 0.024, lz, acryl, x, roofY(x) - 0.002, 0); a.rotation.z = b.rotation.z = sl; hull.add(a); hull.add(b); }      // liegt auf der Neigung des Aufbaus
+    hatch(mx + 1.12, 0.46, 0.46); hatch(mx + 0.42, 0.40, 0.40);                                // große Vorschiffsluke auf der abfallenden Front vor dem Mast, kleine Luke hinter dem Mast
+    (function () { var xa = L1 - 1.02, xb = L1 - 0.42, n = 10, f = [], k;                     // Ankerkastendeckel: weiße Klappe mit schmaler Fuge, folgt dem Vorschiff
+      for (k = 0; k <= n; k++) { var x = lerp(xa, xb, k / n), w = Math.max(0.06, Math.min(0.30, bh(x) - 0.16)), y = profD(x)[5][1] + 0.004; f.push([x, y, w]); }
+      var edge = []; f.forEach(function (q) { edge.push([q[0], q[1], q[2]]); }); for (k = n; k >= 0; k--) edge.push([f[k][0], f[k][1], -f[k][2]]); edge.push(edge[0]);
+      hull.add(bent(edge, 0.004, std(0x9aa1a6, 0.6), 4, 0.5)); hull.add(box(0.05, 0.02, 0.04, steel, xb - 0.05, f[n][1] + 0.01, 0)); })();
+    [1, -1].forEach(function (sg) {             // Handläufe, Leinenkanäle, Klemmen und Winschen auf dem Aufbau
+      var hr = []; for (i = 0; i <= 6; i++) { var x = lerp(XCK + 0.95, XCK + 2.45, i / 6), p = profD(x); hr.push([x, p[4][1] + 0.055, sg * (p[4][0] - 0.05)]); } hull.add(bent(hr, 0.011, steel, 6, 0.3)); [0, 3, 6].forEach(function (q) { hull.add(tube([hr[q][0], hr[q][1] - 0.06, hr[q][2]], hr[q], 0.009, steel, 5)); });
+      var xa = XCK + 0.30; hull.add(box(2.45, 0.03, 0.13, gel, xa + 1.25, roofY(xa + 1.25) - 0.012, sg * 0.34)); hull.add(box(0.14, 0.05, 0.16, black, xa + 0.18, roofY(xa) + 0.02, sg * 0.34));
+      hull.add(cyl(0.055, 0.065, 0.11, steel, XCK + 0.12, roofY(XCK + 0.1) + 0.05, sg * 0.52, 14));
+      var xw = XCK - 1.00, pw = profC(xw); hull.add(cyl(0.065, 0.075, 0.13, steel, xw, pw[4][1] + 0.06, sg * pw[4][0], 14));                    // Genuawinsch auf dem Süll
+      hull.add(box(1.2, 0.02, 0.03, alu, XCK + 0.55, ysf(XCK + 0.55) + 0.055, sg * (bh(XCK + 0.55) - 0.20)));                                      // Genuaschiene
+    });
+    // Niedergangsschott, Steckschott (dunkel), Schiebeluk
+    var pc = profC(XCK), pd = profD(XCK), bp = [], bi = [];
+    [1, -1].forEach(function (sg) { var o = bp.length / 3, pts = [[0, pc[9][1]], pc[8], pc[7], pc[6], pc[5], pc[4], pd[3], pd[4], pd[5]]; pts.forEach(function (p) { bp.push(XCK, p[1], sg * p[0]); }); for (k = 1; k < pts.length - 1; k++) bi.push(o, o + k, o + k + 1); });
+    hull.add(mesh(bp, bi, gel)); hull.add(box(0.014, pd[5][1] - pc[7][1] - 0.06, 0.58, acryl, XCK - 0.008, 0.5 * (pd[5][1] + pc[7][1]) + 0.01, 0)); hull.add(box(0.62, 0.02, 0.64, acryl, XCK + 0.36, roofY(XCK + 0.36) + 0.012, 0));
+    // achtere Plichtwand bis Süllhöhe (in der Mitte nur bis Bankhöhe: Durchgang zur Badeplattform), Fußleiste, Stufe und Badeleiter am Spiegel
+    var pa = profC(XA), wp = [], wi = [], topY = pa[4][1];
+    [1, -1].forEach(function (sg) { for (k = 2; k < 9; k++) { var o = wp.length / 3; var tk = k >= 7 ? pa[7][1] : topY; wp.push(XA, pa[k][1], sg * pa[k][0], XA, pa[k + 1][1], sg * pa[k + 1][0], XA, Math.max(tk, pa[k + 1][1]), sg * pa[k + 1][0], XA, Math.max(tk, pa[k][1]), sg * pa[k][0]); wi.push(o, o + 1, o + 2, o, o + 2, o + 3); } });
+    hull.add(mesh(wp, wi, gel)); [1, -1].forEach(function (sg) { hull.add(box(0.06, 0.03, pa[2][0] - 0.33, gel, XA + 0.01, topY, sg * 0.5 * (pa[2][0] + 0.33))); });
+    var trc = canvas(32, 16), trq = trc.getContext('2d'); trq.fillStyle = '#c3c7cb'; trq.fillRect(0, 0, 32, 16); trq.fillStyle = '#3a3d42'; trq.beginPath(); trq.ellipse(16, 8, 9, 3, 0, 0, 7); trq.fill(); var railM = std(0xffffff, 0.4, 0.7, { map: tex(trc, AN, true) });
+    [1, -1].forEach(function (sg) { var rows = [], q; for (q = 0; q <= 70; q++) { var x = lerp(XA + 0.02, L1 - 0.10, q / 70), b = bh(x), y = ysf(x); rows.push([[x, y + 0.028, sg * (b - 0.010)], [x, y + 0.085, sg * (b - 0.022)]]); } hull.add(loft(rows, railM, function (p, ii, jj) { return [p[0] * 11, jj]; })); });      // gelochte Alu-Fußleiste
+    hull.add(box(0.15, 0.04, 0.84, gel, xT(0.40) - 0.06, 0.40, 0)); hull.add(box(0.13, 0.006, 0.78, nonskid, xT(0.40) - 0.06, 0.423, 0));     // Stufe im Spiegel
+    [0.17, -0.17].forEach(function (z) { hull.add(tube([xT(0.30) - 0.03, 0.30, z], [xT(ys0 + 0.25) - 0.04, ys0 + 0.25, z], 0.012, steel, 6)); }); [0.45, 0.70, 0.95].forEach(function (y) { hull.add(tube([xT(y) - 0.035, y, -0.17], [xT(y) - 0.035, y, 0.17], 0.011, steel, 6)); });
+
+    /* ---------- Kiel mit Ballastbombe, Spatenruder, Pinne mit Ausleger ---------- */
+    function nacaT(s) { return 0.6 * (0.2969 * Math.sqrt(s) - 0.126 * s - 0.3516 * s * s + 0.2843 * s * s * s - 0.1015 * s * s * s * s); }
+    function foilMesh(xLE, c0, c1x, yT, yB, th, mat, rake) {
+      var rows = [], n = 12, q; for (i = 0; i <= 10; i++) { var t = i / 10, y = lerp(yT, yB, t), c = lerp(c0, c1x, t), xl = xLE - (rake || 0) * t, r = [];
+        for (q = 0; q <= n; q++) { var s = q / n; r.push([xl - c * s, y, c * th * nacaT(s)]); } for (q = n - 1; q >= 0; q--) { var s2 = q / n; r.push([xl - c * s2, y, -c * th * nacaT(s2)]); } rows.push(r); }
+      return loft(rows, mat);
+    }
+    var K = H.keel, kc = 0.5 * (K.x0 + K.x1);
+    hull.add(foilMesh(K.x1, K.x1 - K.x0, (K.x1 - K.x0) * 0.74, H.keelY(kc) + 0.05, K.yBot + 0.10, 1.0, anti, 0.20));
+    var bpf = []; for (i = 0; i <= 18; i++) { var s3 = i / 18; bpf.push(new THREE.Vector2(0.115 * Math.pow(Math.sin(PI * Math.pow(s3, 0.8)), 0.7) + 0.001, (s3 - 0.5) * 1.25)); }
+    var bulb = new THREE.Mesh(new THREE.LatheGeometry(bpf, 16), anti); bulb.rotation.z = -PI / 2; bulb.scale.z = 1.6; bulb.position.set(kc - 0.16, K.yBot + 0.11, 0); hull.add(bulb);
+    var XR = H.rudder.x, rud = new THREE.Group(); rud.position.set(XR, 0, 0); hull.add(rud);
+    rud.add(foilMesh(0.13, 0.46, 0.28, H.keelY(XR) + 0.03, H.rudder.yBot, 1.0, anti, 0.05));
+    var flW = ysf(XR) - SD, XH = XR + 0.75, yTil = flW + 0.50, TL = 1.02, til = new THREE.Group(); til.position.set(XR, 0, 0); hull.add(til);
+    til.add(cyl(0.022, 0.022, 0.52, steel, 0, flW + 0.25, 0, 10)); til.add(box(0.10, 0.07, 0.06, steel, 0.02, yTil, 0));                                        // Ruderschaft und Pinnenbeschlag
+    var tw = std(0xa9743f, 0.55); til.add(bent([[0.04, yTil, 0], [0.45, yTil + 0.07, 0], [TL, yTil + 0.11, 0]], 0.021, tw, 8, 0.4));                            // Holzpinne, leicht nach oben geschwungen
+    var knob = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), tw); knob.position.set(TL, yTil + 0.11, 0); til.add(knob);
+    var ext = tube([0, 0, 0], [0, 1, 0], 0.011, black, 6);                                                                                       // Pinnenausleger zur Hand des Rudergängers
+
+
+
+    /* ---------- Bug- und Heckkorb, Stützen mit zwei Durchzügen, Anker, Rettungskragen, Flagge ---------- */
+    var RH = 0.60;
+    [1, -1].forEach(function (sg) {
+      function tp(x, dz) { return [x, ysf(x) + RH, sg * (bh(x) - (dz || 0.07))]; } function ft(x, dz) { return [x, ysf(x) + 0.03, sg * (bh(x) - (dz || 0.07))]; }
+      var xp = [L1 - 1.35, L1 - 0.45], aftX = [XA + 0.85, XA + 0.06];
+      hull.add(bent([ft(xp[0]), tp(xp[0]), tp(xp[1], 0.05), [L1 - 0.06, ysf(L1) + RH + 0.05, sg * 0.11]], 0.0125, steel, 6, 0.3)); hull.add(tube(ft(xp[1], 0.05), tp(xp[1], 0.05), 0.0125, steel, 6));
+      hull.add(bent([[xp[0], ysf(xp[0]) + 0.32, sg * (bh(xp[0]) - 0.07)], [xp[1], ysf(xp[1]) + 0.32, sg * (bh(xp[1]) - 0.05)], [L1 - 0.06, ysf(L1) + 0.34, sg * 0.11]], 0.010, steel, 6, 0.3));
+      hull.add(bent([ft(aftX[0]), tp(aftX[0]), tp(aftX[1], 0.10), [XA + 0.02, ys0 + RH, sg * 0.42]], 0.0125, steel, 6, 0.3)); hull.add(tube(ft(aftX[1], 0.10), tp(aftX[1], 0.10), 0.0125, steel, 6));
+      hull.add(bent([[aftX[0], ysf(aftX[0]) + 0.32, sg * (bh(aftX[0]) - 0.07)], [aftX[1], ys0 + 0.32, sg * (bh(aftX[1]) - 0.10)], [XA + 0.02, ys0 + 0.32, sg * 0.42]], 0.010, steel, 6, 0.3)); hull.add(tube([XA + 0.02, ys0 + 0.25, sg * 0.42], [XA + 0.02, ys0 + RH, sg * 0.42], 0.0125, steel, 6));
+      var stx = [L1 - 2.65, L1 - 4.0, L1 - 5.35, L1 - 6.55], pts = [tp(xp[0])]; stx.forEach(function (x) { hull.add(tube(ft(x), tp(x), 0.011, steel, 6)); pts.push(tp(x)); }); pts.push(tp(aftX[0]));
+      for (k = 0; k < pts.length - 1; k++) { hull.add(tube(pts[k], pts[k + 1], 0.0035, wire, 5)); hull.add(tube([pts[k][0], pts[k][1] - 0.28, pts[k][2]], [pts[k + 1][0], pts[k + 1][1] - 0.28, pts[k + 1][2]], 0.003, wire, 5)); }
+      [L1 - 0.70, L1 - 3.9, XA + 0.40].forEach(function (x) { hull.add(box(0.22, 0.035, 0.05, alu, x, ysf(x) + 0.06, sg * (bh(x) - 0.10))); });       // Klampen
+    });
+    hull.add(tube([L1 - 0.06, ysf(L1) + RH + 0.05, -0.11], [L1 - 0.06, ysf(L1) + RH + 0.05, 0.11], 0.0125, steel, 6));
+    var yB = ysf(L1) + 0.02; hull.add(box(0.46, 0.06, 0.13, steel, L1 - 0.02, yB + 0.02, 0)); hull.add(tube([L1 + 0.16, yB + 0.02, 0], [L1 - 0.55, yB + 0.06, 0], 0.016, steel, 6));         // Bugbeschlag, Anker in der Rolle
+    [1, -1].forEach(function (sg) { hull.add(mesh([L1 + 0.20, yB + 0.02, 0, L1 + 0.02, yB - 0.20, sg * 0.01, L1 - 0.05, yB - 0.10, sg * 0.15, L1 + 0.08, yB + 0.0, sg * 0.04], [0, 1, 2, 0, 2, 3], steel)); });
+    var buoy = bent([[0, 0, 0.13], [0, 0.20, 0.17], [0, 0.38, 0.12], [0, 0.44, 0], [0, 0.38, -0.12], [0, 0.20, -0.17], [0, 0, -0.13]], 0.05, yellow, 8, 0.4); buoy.position.set(XA + 0.40, ys0 + 0.16, -(bh(XA + 0.4) - 0.06)); buoy.rotation.y = 0.12; hull.add(buoy);
+    // Bundesflagge am Flaggenstock an Steuerbord achtern
+    var fz = bh(XA + 0.1) - 0.16, staffA = [XA + 0.02, ys0 + RH - 0.05, fz], staffB = [XA - 0.30, ys0 + RH + 1.05, fz]; hull.add(tube(staffA, staffB, 0.011, std(0xb98a55, 0.6), 6));
+    var fc = canvas(48, 32), fq = fc.getContext('2d'); fq.fillStyle = '#111111'; fq.fillRect(0, 0, 48, 11); fq.fillStyle = '#d2261c'; fq.fillRect(0, 11, 48, 10); fq.fillStyle = '#f1c40f'; fq.fillRect(0, 21, 48, 11);
+    var FU = 10, FV = 4, fg = new THREE.PlaneGeometry(0.78, 0.47, FU, FV), flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: tex(fc, AN), roughness: 0.9, side: THREE.DoubleSide })); flag.frustumCulled = false; hull.add(flag);
+    var fBase = fg.attributes.position.array.slice(), fTop = [lerp(staffA[0], staffB[0], 0.97), lerp(staffA[1], staffB[1], 0.97), fz];
+
+    /* ---------- Sprayhood: graues Tuch über zwei Bügeln, vorn drei Klarsichtscheiben ---------- */
+    var NA = 36, NS = 10, hp = [], hiC = [], hiW = [], W0 = pd[2][0] - 0.02, HB = 0.55;
+    var yCr = roofY(XCK + 0.10), xF0 = XCK + 0.90, yTopA = yCr + HB + 0.05;
+    function hood(s, a) { var sn = Math.sin(a), cs = Math.cos(a), sf = Math.pow(sn, 0.55), hy = Math.pow(sn, 0.22), hz = (cs < 0 ? -1 : 1) * Math.pow(Math.abs(cs), 0.62);      // Querschnitt eckig gerundet: flaches Dach, fast senkrechte Seiten
+      var xf = xF0 + 0.06 * sn, xa = XCK - 0.16, x = lerp(xf, xa, s), w = lerp(W0 * 0.92, W0 + 0.04, Math.pow(s, 0.7));
+      var pr = profD(Math.max(XCK, x)), base = lerp(pr[2][1], pc[4][1], sat(1 - (x - XCK) / 0.5) * (1 - sf)), yRoof = lerp(base, pr[5][1] + 0.012, sf);
+      var top = s < 0.42 ? lerp(roofY(xF0) + 0.012, yCr + HB - 0.02, Math.pow(s / 0.42, 0.75)) : lerp(yCr + HB - 0.02, yTopA, (s - 0.42) / 0.58);      // schräge Frontscheibe, dann leicht steigendes Dach bis zum hinteren Bügel, dem höchsten Punkt
+      var crown = pr[5][1] + 0.012; return [x, yRoof + Math.max(0, top - crown) * hy, w * hz]; }
+    for (i = 0; i <= NS; i++) for (j = 0; j <= NA; j++) { var p8 = hood(i / NS, PI * j / NA); hp.push(p8[0], p8[1], p8[2]); }
+    for (i = 0; i < NS; i++) for (j = 0; j < NA; j++) { var a0 = i * (NA + 1) + j, win = i >= 1 && i <= 4 && ((j >= 4 && j <= 12) || (j >= 14 && j <= 21) || (j >= 23 && j <= 31)); (win ? hiW : hiC).push(a0, a0 + NA + 1, a0 + 1, a0 + 1, a0 + NA + 1, a0 + NA + 2); }
+    hull.add(mesh(hp.slice(), hiC, cloth)); var hw = mesh(hp.slice(), hiW, std(0x6d8594, 0.10, 0, { transparent: true, opacity: 0.38, depthWrite: false })); hw.userData.noShadow = true; hw.renderOrder = 2; hull.add(hw);
+    var hoop = []; for (j = 0; j <= 12; j++) hoop.push(hood(1, PI * j / 12)); hull.add(bent(hoop, 0.013, steel, 6, 0.4));
+
+    /* ---------- Rigg: toppgetakelt, ein gepfeiltes Salingpaar, Ober- und Unterwanten, Rollgenua, Achterstag mit Hahnepot ---------- */
+    var yM = roofY(mx) + 0.02, yHead = H.boomY + H.P, yTop = yHead + 0.30, yF = yTop - 0.06, fA = [H.stemX, ysf(H.stemX) + 0.10, 0], fB = [mx + 0.08, yF, 0];
+    var mast = tube([mx, yM, 0], [mx + 0.03, yTop, 0], 0.066, alu, 14); mast.scale.z = 0.70; hull.add(mast);
+    hull.add(tube(fA, fB, 0.005, wire, 5));
+    [1, -1].forEach(function (sg) { var cp = [mx - 0.26, ysf(mx - 0.26) + 0.05, sg * (bh(mx - 0.26) - 0.20)], y1 = lerp(yM, yTop, 0.49), s1 = [mx - 0.22, y1 + 0.05, sg * 0.82];
+      hull.add(tube([mx + 0.01, y1, 0], s1, 0.014, alu, 6)); hull.add(tube(cp, s1, 0.0042, wire, 5)); hull.add(tube(s1, [mx + 0.02, yTop - 0.05, 0], 0.0042, wire, 5));                // Oberwant über die Saling zum Topp
+      hull.add(tube([cp[0] + 0.07, cp[1], cp[2] - sg * 0.03], [mx, y1 - 0.12, 0], 0.004, wire, 5)); hull.add(box(0.06, 0.06, 0.02, steel, cp[0], cp[1], cp[2])); });                    // Unterwant bis unter die Saling
+    var bsY = ys0 + 2.6; hull.add(tube([mx - 0.02, yTop, 0], [XA + 0.30, bsY, 0], 0.004, wire, 5)); [1, -1].forEach(function (sg) { hull.add(tube([XA + 0.30, bsY, 0], [XA + 0.04, ys0 + 0.06, sg * (bh(XA) - 0.14)], 0.0036, wire, 5)); });
+    hull.add(tube([mx + 0.03, yTop, 0.04], [mx + 0.03, yTop + 0.75, 0.04], 0.004, black, 4));
+    var vane = new THREE.Group(); vane.position.set(mx + 0.03, yTop + 0.30, -0.05); vane.add(box(0.26, 0.012, 0.004, ropeR, -0.06, 0, 0)); vane.add(tube([0, -0.30, 0], [0, 0, 0], 0.003, black, 4)); hull.add(vane);
+    var boomG = new THREE.Group(); boomG.position.set(mx - 0.08, H.boomY, 0); hull.add(boomG);
+    var boomT = tube([0, 0, 0], [-H.E - 0.20, 0, 0], 0.055, alu, 12); boomT.scale.z = 0.72; boomG.add(boomT);
+    boomG.add(tube([-1.15, -0.05, 0], [0.05, yM + 0.18 - H.boomY, 0], 0.014, alu, 6));
+    var bag = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, H.E - 0.1, 12, 1, false), cloth); bag.rotation.z = PI / 2; bag.position.set(-0.5 * H.E - 0.02, 0.15, 0); boomG.add(bag);
+    var XS = XCK + 1.05, travY = roofY(XS) + 0.03; hull.add(box(0.05, 0.03, 1.10, alu, XS, travY, 0));                                 // Großschottraveller auf dem Aufbau vor der Sprayhood
+    var sheetM = tube([0, 0, 0], [0, 1, 0], 0.006, ropeW, 5), sheetJ = tube([0, 0, 0], [0, 1, 0], 0.006, ropeB, 5); hull.add(sheetM); hull.add(sheetJ);
+    var furl = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8), cloth); hull.add(furl);
+    hull.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 12), black).translateX(fA[0]).translateY(fA[1] + 0.06));
+
+    /* ---------- Segel: weißes Tuch, Groß mit kurzen Latten, Genua mit grauem UV-Schutz an Achter- und Unterliek ---------- */
+    function sailGeo(nu, nv) { var g = new THREE.BufferGeometry(), n = (nu + 1) * (nv + 1), idx = [], u, v; for (v = 0; v < nv; v++) for (u = 0; u < nu; u++) { var a = v * (nu + 1) + u; idx.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); }
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(idx);
+      for (v = 0, k = 0; v <= nv; v++) for (u = 0; u <= nu; u++) { g.attributes.uv.array[k++] = u / nu; g.attributes.uv.array[k++] = v / nv; } return g; }
+    function sailMat(cv) { var m = new THREE.MeshStandardMaterial({ map: tex(cv, AN), roughness: 0.85, side: THREE.DoubleSide });
+      m.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[ 0 ].color * max(dot(-geometry.normal, directionalLights[ 0 ].direction), 0.0) * 0.32;\n#endif'); }; return m; }
+    var mc = canvas(256, 512), mq = mc.getContext('2d'); mq.fillStyle = '#f2f0e8'; mq.fillRect(0, 0, 256, 512); mq.strokeStyle = 'rgba(120,120,112,0.28)'; mq.lineWidth = 1.2; for (i = 1; i < 13; i++) { mq.beginPath(); mq.moveTo(0, 512 * i / 13); mq.lineTo(256, 512 * i / 13 + 6); mq.stroke(); }
+    mq.strokeStyle = 'rgba(96,98,102,0.5)'; mq.lineWidth = 4; [0.21, 0.41, 0.61, 0.81].forEach(function (v) { mq.beginPath(); mq.moveTo(0, 512 * (1 - v)); mq.lineTo(256, 512 * (1 - v) + 5); mq.stroke(); });
+    var jc = canvas(256, 512), jq = jc.getContext('2d'); jq.fillStyle = '#f2f0e8'; jq.fillRect(0, 0, 256, 512); jq.strokeStyle = 'rgba(120,120,112,0.28)'; jq.lineWidth = 1.2; for (i = 1; i < 12; i++) { jq.beginPath(); jq.moveTo(0, 512 * i / 12); jq.lineTo(256, 512 * i / 12 + 14); jq.stroke(); }
+    jq.fillStyle = '#8a9096'; jq.fillRect(234, 0, 22, 512); jq.fillRect(0, 492, 256, 20);
+    var NU = 12, NV = 22, gMn = sailGeo(NU, NV), main = new THREE.Mesh(gMn, sailMat(mc)); main.frustumCulled = false; hull.add(main);
+    var JU = 10, JV = 20, gJ = sailGeo(JU, JV), jib = new THREE.Mesh(gJ, sailMat(jc)); jib.frustumCulled = false; hull.add(jib);
+
+    /* ---------- Zwei Personen auf der Luvbank: Rudergänger am Pinnenausleger, Vorschoter weiter vorn ---------- */
+    var skin = std(0xd3a07c, 0.75), suit = std(0x23324f, 0.88), suit2 = std(0xb8402e, 0.85), shoe = std(0x101113, 0.8), pants = std(0x2a2d33, 0.9);
+    function ball(r, sx, sy, sz, mat, x, y, z) { var m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); return m; }
+    function person(top, capC, fwd) {                // sitzende Figur, Blick nach +x (fwd 2: vordere Hand am Pinnenausleger)
+      var g = new THREE.Group(); g.add(ball(0.2, 0.80, 1.45, 1.02, top, 0, 0.29, 0)); g.add(ball(0.2, 0.68, 0.60, 1.12, top, 0, 0.50, 0)); g.add(ball(0.1, 0.95, 1.08, 0.92, skin, 0.02, 0.735, 0)); g.add(ball(0.105, 0.98, 0.78, 0.97, std(capC, 0.9), 0.008, 0.782, 0));
+      [1, -1].forEach(function (q) { g.add(tube([0, 0, 0.10 * q], [0.42, -0.03, 0.13 * q], 0.074, pants, 7)); g.add(tube([0.42, -0.03, 0.13 * q], [0.46, -0.40, 0.13 * q], 0.058, pants, 7)); g.add(ball(0.066, 1.5, 0.72, 0.9, shoe, 0.52, -0.41, 0.13 * q));
+        var t2 = fwd === 2 && q > 0, sh = [0, 0.50, 0.20 * q], el = t2 ? [0.17, 0.30, 0.27] : [0.08, 0.25, 0.235 * q], hd = t2 ? [0.36, 0.27, 0.25] : [0.32, 0.18, 0.18 * q]; g.add(tube(sh, el, 0.05, top, 7)); g.add(tube(el, hd, 0.042, top, 7)); g.add(ball(0.042, 1, 1, 1, skin, hd[0], hd[1], hd[2])); });
+      return g;
+    }
+    var helm = new THREE.Group(), hp2 = person(suit, 0xe8e8e4, 2); hp2.rotation.y = PI / 2; hp2.position.set(XH, ysf(XH) + 0.03, 0.62); helm.add(hp2); var crewG = new THREE.Group(); hull.add(crewG); crewG.add(helm);          // blickt nach innen, sitzt in Luv
+    var mate = new THREE.Group(), mp = person(suit2, 0x15171a, false), xm = XCK - 0.50; mp.rotation.y = PI / 2; mp.position.set(xm, ysf(xm) + 0.03, 0.62); mate.add(mp); crewG.add(mate); crewG.add(ext);     // blickt nach innen, sitzt an Steuerbord; gespiegelt für Backbord
+
+    boat.traverse(function (o) { if (o.isMesh) { var tr = o.userData.noShadow || o.material.transparent; o.castShadow = !tr; o.receiveShadow = !o.userData.noShadow; } });
+    var st = { t: 0, crewSide: -1, awa: 0, eye: [XH, ysf(XH) + 1.08, 0] }, pA = [0, 0, 0], pB = [0, 0, 0];
+    function update(b, dt) {
+      st.t += dt; var sailing = b.mode === 'sail', rf = b.rf, u, v, kk, out = b.out, lee = b.side || 1;
+      rud.rotation.y = b.rudder; til.rotation.y = b.rudder; boomG.rotation.y = b.boom;
+      main.visible = jib.visible = sailing; bag.scale.set(sailing ? 0.55 : 1, 1, sailing ? 0.42 : 0.62);
+      var bm = b.boom, sgn = bm < 0 ? -1 : 1, cbm = Math.cos(bm), sbm = Math.sin(bm);
+      if (sailing) {
+        // Groß: gerefft sitzt ein kleineres Dreieck am Baum (Fläche nach rf.m)
+        var Pm = gMn.attributes.position.array, sc = Math.sqrt(Math.max(0.2, rf.m)), luffM = out.luffM || b.reefing, x0 = mx - 0.085, PH = H.P * sc, EC = H.E * sc; kk = 0;
+        for (v = 0; v <= NV; v++) for (u = 0; u <= NU; u++) {
+          var vv = v / NV, uu = u / NU, ch = EC * (Math.pow(1 - vv, 0.86) + 0.20 * Math.sin(PI * vv) * (1 - vv)) + 0.10 * vv, be = bm * (1 + 0.26 * vv) + sgn * 0.06 * vv * vv, cb2 = Math.cos(be), sb = Math.sin(be);
+          var dep = ch * (luffM ? 0.03 : 0.085 * (0.55 + 0.45 * b.power)) * Math.sin(PI * Math.pow(uu, 0.72)) * sgn * (1 - 0.3 * vv);
+          if (luffM) dep += 0.07 * ch * Math.sin(st.t * 21 + uu * 9 + vv * 7) * Math.sin(PI * uu);
+          Pm[kk++] = x0 + 0.05 * vv * sc - ch * uu * cb2 + sb * dep; Pm[kk++] = H.boomY + 0.10 + (PH - 0.10) * vv - 0.05 * uu * (1 - vv); Pm[kk++] = ch * uu * sb + cb2 * dep;
+        }
+        gMn.attributes.position.needsUpdate = true; gMn.computeVertexNormals();
+        // Rollgenua: eingerollt wird sie kürzer und niedriger
+        var Q = gJ.attributes.position.array, g = rf.g, jb = Math.abs(b.jib) < 0.03 ? 0.03 * lee : b.jib, sj = jb < 0 ? -1 : 1, foot = 4.15 * Math.pow(g, 0.85), hv = 0.55 + 0.45 * Math.pow(g, 0.5), luffG = out.luffG;
+        jib.visible = g > 0.04; kk = 0;
+        for (v = 0; v <= JV; v++) for (u = 0; u <= JU; u++) {
+          var v2 = (0.03 + 0.93 * v / JV) * hv, u2 = u / JU, lx = lerp(fA[0], fB[0], v2), ly = lerp(fA[1], fB[1], v2), c2 = foot * Math.pow(1 - v / JV, 0.95) + 0.05, b2 = jb * (1 + 0.32 * v / JV) + sj * 0.03, cj = Math.cos(b2), sjn = Math.sin(b2);
+          var d2 = c2 * (luffG ? 0.03 : 0.10 * (0.55 + 0.45 * b.power)) * Math.sin(PI * Math.pow(u2, 0.7)) * sj; if (luffG) d2 += 0.07 * c2 * Math.sin(st.t * 23 + u2 * 8 + v * 0.6) * Math.sin(PI * u2);
+          Q[kk++] = lx - c2 * u2 * cj + sjn * d2; Q[kk++] = ly + 0.16 * c2 * u2 * (1 - v / JV); Q[kk++] = c2 * u2 * sjn + cj * d2;
+        }
+        gJ.attributes.position.needsUpdate = true; gJ.computeVertexNormals();
+        pA[0] = Q[JU * 3]; pA[1] = Q[JU * 3 + 1]; pA[2] = Q[JU * 3 + 2]; var xj = XCK + 0.55; pB[0] = xj; pB[1] = ysf(xj) + 0.07; pB[2] = sj * (bh(xj) - 0.20); sheetJ.visible = g > 0.25; if (sheetJ.visible) setTube(sheetJ, pA, pB);
+        setTube(furl, [lerp(fA[0], fB[0], 0.03), lerp(fA[1], fB[1], 0.03), 0], [lerp(fA[0], fB[0], 0.96), lerp(fA[1], fB[1], 0.96), 0]); furl.visible = g < 0.97; furl.scale.x = furl.scale.z = 0.014 + 0.045 * (1 - g);
+      } else { sheetJ.visible = false; furl.visible = true; setTube(furl, [lerp(fA[0], fB[0], 0.03), lerp(fA[1], fB[1], 0.03), 0], [lerp(fA[0], fB[0], 0.96), lerp(fA[1], fB[1], 0.96), 0]); furl.scale.x = furl.scale.z = 0.06; }
+      var bd = 1.70; pA[0] = mx - 0.08 - bd * cbm; pA[1] = H.boomY - 0.07; pA[2] = bd * sbm; pB[0] = XS; pB[1] = travY + 0.03; pB[2] = Math.max(-0.45, Math.min(0.45, pA[2] * 0.6)); setTube(sheetM, pA, pB);
+      var aw = out.awa * D2R, da = Math.atan2(Math.sin(aw - st.awa), Math.cos(aw - st.awa)); st.awa += da * Math.min(1, dt * 3); vane.rotation.y = Math.atan2(Math.sin(st.awa), -Math.cos(st.awa));
+      // Flagge weht im scheinbaren Wind
+      var F = fg.attributes.position.array, fa = st.awa, dxw = -Math.cos(fa), dzw = -Math.sin(fa), wv = Math.min(1, out.aws / 8) + 0.15;
+      for (kk = 0; kk < F.length; kk += 3) { var fu = fBase[kk] / 0.78 + 0.5, fv = fBase[kk + 1], wob = Math.sin(st.t * 9 * wv - fu * 7) * 0.06 * fu * wv, dr = fu * 0.78;
+        F[kk] = fTop[0] + dxw * dr - dzw * wob; F[kk + 1] = fTop[1] - 0.235 + fv - 0.20 * fu * fu * (1.1 - wv); F[kk + 2] = fTop[2] + dzw * dr + dxw * wob; }
+      fg.attributes.position.needsUpdate = true; fg.computeVertexNormals();
+      // beide sitzen in Luv; der Pinnenausleger folgt Pinne und Hand
+      st.crewSide += (-lee - st.crewSide) * Math.min(1, dt * 2); var cs1 = st.crewSide < 0 ? -1 : 1; mate.scale.z = helm.scale.z = cs1; st.eye[2] = 0.98 * st.crewSide;                 // Blick von Bord: vom Süll aus an der Sprayhood vorbei
+      pA[0] = XR + TL * Math.cos(b.rudder); pA[1] = yTil + 0.11; pA[2] = -TL * Math.sin(b.rudder); pB[0] = XH + 0.25; pB[1] = ysf(XH) + 0.30; pB[2] = 0.26 * cs1; setTube(ext, pA, pB);
+    }
+    function place(b, ox, oz) {
+      var R = b.R, m = boat.matrix.elements, tx = b.pos[0] - ox - (R[0] * b.xg + R[1] * b.yg), ty = b.pos[1] - (R[3] * b.xg + R[4] * b.yg), tz = b.pos[2] - oz - (R[6] * b.xg + R[7] * b.yg);
+      m[0] = R[0]; m[1] = R[3]; m[2] = R[6]; m[3] = 0; m[4] = R[1]; m[5] = R[4]; m[6] = R[7]; m[7] = 0; m[8] = R[2]; m[9] = R[5]; m[10] = R[8]; m[11] = 0; m[12] = tx; m[13] = ty; m[14] = tz; m[15] = 1;
+      boat.matrixWorldNeedsUpdate = true;
+    }
+    boat.matrixAutoUpdate = false;
+    return { group: boat, update: update, place: place, crew: crewG, state: st };
+  }
+  JS.buildMotte = buildMotte;
+})();
+
 /* ================= Spiel: selbst segeln und Regatta =================
    Die Simulation bleibt die Grundlage. Im Spiel übernimmt der Spieler Pinne, Schoten und Segelfläche (oder überlässt
    Schoten und Reffen der Crew). Regatta: Start über die Linie zwischen Startschiff und Tonne, Luv- und Leetonne an
@@ -4655,7 +4912,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   if (!JS.Hulls[S.bA]) { S.bA = (S.fleet === 'both' ? S.lead : S.fleet) === 'maverick' ? 'maverick' : 'jantje'; S.bB = S.fleet === 'both' ? (S.bA === 'jantje' ? 'maverick' : 'jantje') : ''; }    // ältere Einstellungen übernehmen
   if (S.bB === S.bA || !JS.Hulls[S.bB]) S.bB = '';
   var leadId = S.bA, GENKEY = { jantje: 'genJ', maverick: 'genM' };
-  function buildModel(Hx) { return Hx.id === 'jantje' ? JS.buildBoat(renderer) : Hx.id === 'maverick' ? JS.buildSport(renderer, Hx) : JS.buildCruiser(renderer, Hx); }
+  function buildModel(Hx) { return Hx.id === 'jantje' ? JS.buildBoat(renderer) : Hx.id === 'maverick' ? JS.buildSport(renderer, Hx) : Hx.id === 'motte' ? JS.buildMotte(renderer, Hx) : JS.buildCruiser(renderer, Hx); }
   var HH = JS.Hulls[leadId], boat = new JS.Boat(sea, HH), o1 = {}, boat2 = null, model2 = null, cmpS = { p1: 0, p2: 0, r1: 0, r2: 0, lee: 1 };
   if (S.bB) { boat2 = new JS.Boat(sea, JS.Hulls[S.bB]); boat2.br = boat.br; boat2.brSkip = true; boat2.rng = 4711; }
   function applyBoat() {
