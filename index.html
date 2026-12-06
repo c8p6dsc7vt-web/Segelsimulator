@@ -438,7 +438,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     <section>
       <h2>Boote</h2>
       <div class="seg" id="bA" role="group" aria-label="Gesteuertes Boot"><button type="button" data-v="jantje">Jantje</button><button type="button" data-v="maverick">Maverick</button><button type="button" data-v="landsend">Land’s End</button><button type="button" data-v="motte">Motte</button></div>
-      <p class="hint">Jantje: Dufour 32 Classic. Maverick: Melges 24. Land’s End: Bavaria 30 Cruiser (Flachkiel 1,40 m, Lattengroß). Motte: Oceanis 281 von 1998 (Kiel 1,22 m, Pinne, toppgetakelt). Dieses Boot wird gesteuert und verfolgt.</p>
+      <p class="hint">Jantje: Dufour 32 Classic. Maverick: Melges 24. Land’s End: Bavaria 30 Cruiser (Flachkiel 1,40 m, Lattengroß). Motte: Oceanis 281 von 1998 (Kiel 1,22 m, Pinne, toppgetakelt, gelber Gennaker). Dieses Boot wird gesteuert und verfolgt.</p>
       <h2 style="margin-top:14px">Zum Vergleich</h2>
       <div class="seg" id="bB" role="group" aria-label="Vergleichsboot"><button type="button" data-v="">Allein</button><button type="button" data-v="jantje">Jantje</button><button type="button" data-v="maverick">Maverick</button><button type="button" data-v="landsend">Land’s End</button><button type="button" data-v="motte">Motte</button></div>
       <p class="hint">Das zweite Boot segelt in derselben See mit eigener Fahrt; die Werte stehen links. Ist eines weit enteilt, startet das schnellere wieder hinter dem langsameren. Mit „… wechseln“ oder Taste X steuerst du das andere. Die Ansicht lädt beim Umschalten neu.</p>
@@ -1501,7 +1501,7 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
       trimM: [0.030, 0.15, 0.36], keelA: 1.40, keelSl: 3.2, keelK: 0.14, keelY: -0.92, rudA: 0.48, wa: [5.4, 11.5, 14.5, 2.0, 2.5], jibX: 1.65,
       aM: 24.2, aG: 24.6, awRef: [0.9, 6.0], jibY: 1.3, mw: [2, 3], thrust: [2000, 6000], crewRM: 0, noReef: false } };
   /* Motte, Beneteau Oceanis 281 (Finot, gebaut 1994–2001, hier Bj. 1998): Rumpf 8,35 m (über alles 8,70 m), Wasserlinie 7,38 m, Breite 2,93 m, Kiel mit Bombe 1,22 m,
-     3,0 t leer (davon 0,79 t Gusseisen), toppgetakelt mit einem gepfeilten Salingpaar: I 10,16 m, J 3,05 m, P 9,0 m, E 3,45 m, Groß 17 m², Rollgenua 21,6 m², Pinne.
+     3,0 t leer (davon 0,79 t Gusseisen), toppgetakelt mit einem gepfeilten Salingpaar: I 10,16 m, J 3,05 m, P 9,0 m, E 3,45 m, Groß 17 m², Rollgenua 21,6 m², Pinne. Dazu ein gelber Gennaker von rund 46 m² am Bugbeschlag (Fläche aus dem Rigg geschätzt).
      Breiter, fülliger Fahrtenrumpf mit negativem Spiegel und Badeplattform, langer runder Aufbau. Spantform aus den Hauptmaßen und Fotos geschätzt (kein Linienriss). */
   var MOTTE = { tr: 0.36, id: 'motte', name: 'Motte', type: 'Oceanis 281 · 8,35 m', L0: -4.175, L1: 4.175, XM: -0.85, BMAX: 1.465, TC: 0.41, XT: -0.2, WLF: 3.66, WLA: -3.72,
     sh: [0.98, 0.19], bow: 1.9, stern: 0.19, stem: [2.5, 3.71, 0.07], rise: 0.08, sa: [2.9, 1.6, 0.5], sb: [2.2, 0.95, 0.15], cab: [-1.60, 3.05, 0.45, 0.11, 0.31, 0.93, 0.30, 6],
@@ -1509,7 +1509,8 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     keel: { x0: -0.30, x1: 0.80, yTop: -0.38, yBot: -1.22 }, rudder: { x: -3.42, yTop: 0.0, yBot: -1.12, chord: 0.38 },
     par: { mass: 3350, GM: 1.05, kV: 0.135, ky: -0.88, keelAdd: 950, k: [1.38, 2.08, 2.04], rigI: 2400, LWL: 7.38, wetL: 5.2, wetS: 17.6, app: 0.011, frt: null,
       trimM: [0.030, 0.15, 0.36], keelA: 1.02, keelSl: 3.1, keelK: 0.15, keelY: -0.82, rudA: 0.42, wa: [4.6, 9.6, 12.0, 1.9, 2.3], jibX: 1.50,
-      aM: 17.0, aG: 21.6, awRef: [0.8, 5.3], jibY: 1.25, mw: [1.9, 2.6], thrust: [1800, 5400], crewRM: 0, noReef: false } };
+      aM: 17.0, aG: 21.6, awRef: [0.8, 5.3], jibY: 1.25, mw: [1.9, 2.6], thrust: [1800, 5400], crewRM: 0, noReef: false,
+      gen: { A: 46, x: 2.75, y: 5.2, k: 0.94, up: 0.16, on: 104, off: 90, max: 20, tUp: 12, tDn: 9, jibOff: 99, shade: [118, 158], def: 'off' } } };
   JS.makeHull = make; JS.HullData = { jantje: JANTJE, maverick: MAVERICK, landsend: LANDSEND, motte: MOTTE }; JS.Hulls = { jantje: make(JANTJE), maverick: make(MAVERICK), landsend: make(LANDSEND), motte: make(MOTTE) }; JS.Hull = JS.Hulls.jantje;
 })();
 
@@ -3470,9 +3471,9 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     function sat(x) { return x < 0 ? 0 : x > 1 ? 1 : x; } function lerp(a, b, t) { return a + (b - a) * t; }
     for (j = 0; j < GV; j++) for (i = 0; i < GU; i++) { var a0 = j * (GU + 1) + i; idx.push(a0, a0 + 1, a0 + GU + 1, a0 + 1, a0 + GU + 2, a0 + GU + 1); }
     gG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nn * 3), 3)); gG.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nn * 3), 3)); gG.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nn * 2), 2)); gG.setIndex(idx);
-  var gc = canvas(512, 512), gq = gc.getContext('2d'); gq.fillStyle = '#f7f7f3'; gq.fillRect(0, 0, 512, 512); gq.strokeStyle = 'rgba(150,155,160,0.30)'; gq.lineWidth = 1.5;
+  var gc = canvas(512, 512), gq = gc.getContext('2d'); gq.fillStyle = C.color || '#f7f7f3'; gq.fillRect(0, 0, 512, 512); gq.strokeStyle = C.seam || 'rgba(150,155,160,0.30)'; gq.lineWidth = 1.5;
   for (i = 0; i <= 8; i++) { var a8 = i / 8; gq.beginPath(); gq.moveTo(0, 512); gq.lineTo(256 * a8 + 60, 512 - 250 - 60 * a8); gq.stroke(); gq.beginPath(); gq.moveTo(512, 512); gq.lineTo(512 - 256 * a8 - 60, 512 - 250 - 60 * a8); gq.stroke(); gq.beginPath(); gq.moveTo(256, 0); gq.lineTo(110 + 292 * a8, 215); gq.stroke(); }
-  gq.strokeStyle = 'rgba(150,155,160,0.35)'; gq.beginPath(); gq.moveTo(0, 262); gq.quadraticCurveTo(256, 300, 512, 262); gq.stroke(); gq.beginPath(); gq.moveTo(60, 215); gq.quadraticCurveTo(256, 240, 452, 215); gq.stroke();
+  gq.strokeStyle = C.seam || 'rgba(150,155,160,0.35)'; gq.beginPath(); gq.moveTo(0, 262); gq.quadraticCurveTo(256, 300, 512, 262); gq.stroke(); gq.beginPath(); gq.moveTo(60, 215); gq.quadraticCurveTo(256, 240, 452, 215); gq.stroke();
   var genMat = new THREE.MeshStandardMaterial({ map: tex(gc, C.AN), roughness: 0.78, side: THREE.DoubleSide });
   genMat.onBeforeCompile = function (s) {         // dünnes Tuch lässt Licht durch: die sonnenabgewandte Seite leuchtet
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[ 0 ].color * max(dot(-geometry.normal, directionalLights[ 0 ].direction), 0.0) * 0.5;\n#endif'); };
@@ -4027,7 +4028,7 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
 /* ================= 3D-Modell der Motte (Beneteau Oceanis 281, Bj. 1998) nach Fotos des Bootstyps =================
    Weißer Rumpf mit schwarzem Unterwasserschiff, dunklem Wasserpass und doppelter Zierlinie, in der vor dem Mast ein Rumpffenster sitzt; negativer Spiegel mit Stufe und Badeleiter, gelochte Alu-Fußleiste;
    langer, runder Aufbau mit drei kleinen Fenstern je Seite und zwei Luken vor dem Mast, graue Sprayhood, Pinne mit Ausleger,
-   Topprigg mit einem gepfeilten Salingpaar, Groß mit grauem Lazy-Bag, Rollgenua mit grauem UV-Schutz, Bundesflagge am Heck. Ohne Werftzeichen, nur der Bootsname.
+   Topprigg mit einem gepfeilten Salingpaar, Groß mit grauem Lazy-Bag, Rollgenua mit grauem UV-Schutz, gelber Gennaker, Bundesflagge am Heck. Ohne Werftzeichen, nur der Bootsname.
    Gleiche Schnittstelle wie die anderen Modelle: group, update(b, dt), place(b, ox, oz), crew (Rudergänger), state */
 (function () {
   var JS = (globalThis.JS = globalThis.JS || {}), D2R = Math.PI / 180, PI = Math.PI;
@@ -4227,9 +4228,12 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     var mate = new THREE.Group(), mp = person(suit2, 0x15171a, false), xm = XCK - 0.50; mp.rotation.y = PI / 2; mp.position.set(xm, ysf(xm) + 0.03, 0.62); mate.add(mp); crewG.add(mate); crewG.add(ext);     // blickt nach innen, sitzt an Steuerbord; gespiegelt für Backbord
 
     boat.traverse(function (o) { if (o.isMesh) { var tr = o.userData.noShadow || o.material.transparent; o.castShadow = !tr; o.receiveShadow = !o.userData.noShadow; } });
+    /* Gelber Gennaker am Bugbeschlag: Hals an kurzer Halsleine, Kopf am Topp, Schot über den Holepunkt am Heckkorb */
+    var GEN = M.gennaker({ parent: hull, AN: AN, color: '#f4cb1c', seam: 'rgba(140,105,0,0.40)', head: [mx + 0.12, yTop - 0.10], stow: ysf(2.4) + 0.9, clewY: ysf(0) + 1.6, Lf: 5.0,
+      sheet: function (lee, o) { o[0] = XA + 0.35; o[1] = ysf(XA + 0.35) + 0.08; o[2] = lee * (bh(XA + 0.35) - 0.10); } }), gTk = [H.stemX + 0.08, ysf(H.stemX) + 0.10, 0];
     var st = { t: 0, crewSide: -1, awa: 0, eye: [XH, ysf(XH) + 1.08, 0] }, pA = [0, 0, 0], pB = [0, 0, 0];
     function update(b, dt) {
-      st.t += dt; var sailing = b.mode === 'sail', rf = b.rf, u, v, kk, out = b.out, lee = b.side || 1;
+      st.t += dt; var sailing = b.mode === 'sail', rf = b.rf, u, v, kk, out = b.out, lee = b.side || 1; GEN.update(b, dt, st.t, sailing ? b.gen || 0 : 0, gTk, 0.6, lee);
       rud.rotation.y = b.rudder; til.rotation.y = b.rudder; boomG.rotation.y = b.boom;
       main.visible = jib.visible = sailing; bag.scale.set(sailing ? 0.55 : 1, 1, sailing ? 0.42 : 0.62);
       var bm = b.boom, sgn = bm < 0 ? -1 : 1, cbm = Math.cos(bm), sbm = Math.sin(bm);
@@ -4902,7 +4906,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   var T0 = performance.now(), JS = globalThis.JS, D2R = Math.PI / 180, KN = JS.KN, $ = function (id) { return document.getElementById(id); };
   var S = { wind: 14, couple: true, hs: 0.8, tp: 4.0, depth: 25, current: 0, swH: 0, swT: 9, swDir: -40, gust: true,
     course: 50, mode: 'sail', throttle: 70, helm: 'hand', reef: -1, view: 'orbit', pause: false,
-    play: 'sim', aTrim: 'crew', aReef: 'crew', keyMode: 'boat', spring: true, len: 'k', laps: 1, pre: 60, seenKeys: false, notice: 0, gfx: 'auto', fleet: 'jantje', lead: 'jantje', bA: '', bB: '', genJ: 'off', genM: 'auto',
+    play: 'sim', aTrim: 'crew', aReef: 'crew', keyMode: 'boat', spring: true, len: 'k', laps: 1, pre: 60, seenKeys: false, notice: 0, gfx: 'auto', fleet: 'jantje', lead: 'jantje', bA: '', bB: '', genJ: 'off', genM: 'auto', genT: 'off',
     warp: 1, anSp: 1, rev: 'see', wdir: 250, lkL: 'auto', lkR: 'auto', lkE: 'auto', lkB: 'DS', lkSeq: '', lkLaid: null, lkTurn: 0, menu: '', ghosts: true, naRef: null, pgDate: '', pgTime: '18:00', lkSide: 'bb', lkShift: 8, lkGust: 1, lkTherm: 1, lkSeed: 0, best: {} };
   try { var sv = JSON.parse(localStorage.getItem('jantje-seegang') || 'null'); if (sv) for (var k in S) if (sv[k] !== undefined && typeof sv[k] === typeof S[k]) S[k] = sv[k]; } catch (e) {}
   S.pause = false; S.warp = 1; S.lkSide = 'bb';
@@ -4917,7 +4921,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   // Boote: das erste wird gesteuert, verfolgt und angezeigt; bei „beide“ segelt das andere als zweites in derselben See mit (welches vorn ist, lässt sich wechseln)
   if (!JS.Hulls[S.bA]) { S.bA = (S.fleet === 'both' ? S.lead : S.fleet) === 'maverick' ? 'maverick' : 'jantje'; S.bB = S.fleet === 'both' ? (S.bA === 'jantje' ? 'maverick' : 'jantje') : ''; }    // ältere Einstellungen übernehmen
   if (S.bB === S.bA || !JS.Hulls[S.bB]) S.bB = '';
-  var leadId = S.bA, GENKEY = { jantje: 'genJ', maverick: 'genM' };
+  var leadId = S.bA, GENKEY = { jantje: 'genJ', maverick: 'genM', motte: 'genT' };
   function buildModel(Hx) { return Hx.id === 'jantje' ? JS.buildBoat(renderer) : Hx.id === 'maverick' ? JS.buildSport(renderer, Hx) : Hx.id === 'motte' ? JS.buildMotte(renderer, Hx) : JS.buildCruiser(renderer, Hx); }
   var HH = JS.Hulls[leadId], boat = new JS.Boat(sea, HH), o1 = {}, boat2 = null, model2 = null, cmpS = { p1: 0, p2: 0, r1: 0, r2: 0, lee: 1 };
   if (S.bB) { boat2 = new JS.Boat(sea, JS.Hulls[S.bB]); boat2.br = boat.br; boat2.brSkip = true; boat2.rng = 4711; }
@@ -5750,7 +5754,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   $('cmpN').textContent = HH.name; if (boat2) $('cmpM').textContent = boat2.H.name;
   /* Gennaker des gesteuerten Boots: Aus, Automatik (die Crew setzt und birgt ihn nach Kurs und Wind) oder von Hand gesetzt */
   var gKey = GENKEY[HH.id] || 'genJ', uGen = bindSeg('gen', gKey, function () { applyBoat(); anQueue(); }); $('genBox').hidden = !HH.par.gen;
-  $('genHint').textContent = HH.id === 'jantje' ? 'Der 56-m²-Gennaker der Melges am Bugbeschlag der Jantje; die Genua wird dazu weggerollt. „Gesetzt“ lässt ihn auf jedem Kurs oben, auch wenn er nicht mehr steht. Taste N setzt und birgt.' : 'Automatik: Die Crew setzt ihn raumschots und birgt ihn vor dem Anluven. „Gesetzt“ lässt ihn auf jedem Kurs oben. Taste N setzt und birgt.';
+  $('genHint').textContent = HH.id === 'motte' ? 'Der gelbe Gennaker der Motte (rund 46 m²) am Bugbeschlag; die Genua wird dazu weggerollt. „Gesetzt“ lässt ihn auf jedem Kurs oben, auch wenn er nicht mehr steht. Taste N setzt und birgt.' : HH.id === 'jantje' ? 'Der 56-m²-Gennaker der Melges am Bugbeschlag der Jantje; die Genua wird dazu weggerollt. „Gesetzt“ lässt ihn auf jedem Kurs oben, auch wenn er nicht mehr steht. Taste N setzt und birgt.' : 'Automatik: Die Crew setzt ihn raumschots und birgt ihn vor dem Anluven. „Gesetzt“ lässt ihn auf jedem Kurs oben. Taste N setzt und birgt.';
   function toggleGen() { if (!HH.par.gen) { setMsg('Die ' + HH.name + ' fährt hier keinen Gennaker', 3); return; } S[gKey] = boat.genUp ? 'off' : 'on'; uGen(); applyBoat(); save(); anQueue(); setMsg(S[gKey] === 'on' ? 'Gennaker wird gesetzt' : 'Gennaker wird geborgen', 3); }
   function swapBoat() { if (!boat2) return; S.bB = HH.id; S.bA = boat2.H.id; save(); setTimeout(function () { location.reload(); }, 120); }
   $('swap').hidden = !boat2; if (boat2) { $('swap').textContent = 'Auf die ' + boat2.H.name + ' wechseln'; $('swap').addEventListener('click', swapBoat); }
