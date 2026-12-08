@@ -355,7 +355,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
     <div class="brtools">
       <span class="brstep"><button type="button" class="btn" data-br="kn-1" aria-label="Wind 1 kn weniger">−</button><span id="brKn"></span><button type="button" class="btn" data-br="kn+1" aria-label="Wind 1 kn mehr">+</button></span>
       <span class="brstep"><button type="button" class="btn" data-br="d-5" aria-label="Wind 5° weiter links">−</button><span id="brDir"></span><button type="button" class="btn" data-br="d+5" aria-label="Wind 5° weiter rechts">+</button></span>
-      <select id="brGuide" aria-label="Wantentabelle"><option value="n1">North · Ronstan-Spanner</option><option value="n2">North · festes Vorstag</option><option value="q">Quantum · offene Spanner</option></select>
+      <select id="brGuide" aria-label="Wantentabelle"><option value="n1">North · Drahtfall, Ronstan-Spanner</option><option value="n1o">North · Drahtfall, offene Spanner</option><option value="n2">North · festes Vorstag</option><option value="q">Quantum · offene Spanner</option></select>
       <button type="button" class="btn" id="brPrint" hidden>Drucken</button>
       <button type="button" class="btn go" id="brClose">Schließen</button>
     </div>
@@ -4979,12 +4979,14 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
 
   /* Wantentabellen: [von kn, bis kn, Oberwanten, Unterwanten (Umdrehungen ab Grundtrimm), Zusatz] */
   B.RIG = {
-    n1: { name: 'North · Ronstan-Spanner, Draht-Fockfall', base: 'Grundtrimm (6–8 kn): Mastfall 11,14 m, Oberwanten 16 auf Loos B, Unterwanten so, dass der Mast am Wind etwa 2 cm nach Lee durchhängt.',
+    n1: { name: 'North · Fock am Drahtfall (ihr Vorliekdraht ist das Vorstag), Ronstan-Spanner', base: 'Grundtrimm (6–8 kn): Mastfall 11,14 m, Oberwanten 16 auf Loos B, Unterwanten so, dass der Mast am Wind etwa 2 cm nach Lee durchhängt.',
       rows: [[0, 6, -2, -1], [6, 8, 0, 0], [8, 10, 3, 2], [10, 11, 6, 4], [11, 12, 9, 6], [12, 13, 12, 8], [13, 15, 15, 11], [15, 17, 18, 14], [17, 19, 20, 17], [19, 21, 23, 20], [21, 23, 25, 24], [23, 99, 29, 27, 'Vorstag 5 Umdrehungen lösen']] },
-    n2: { name: 'North · festes Vorstag, Vectran-Fockfall', base: 'Grundtrimm (6–8 kn): Mastfall 11,14 m, Oberwanten 16 auf Loos B, Unterwanten so, dass der Mast am Wind etwa 2 cm nach Lee durchhängt.',
+    n2: { name: 'North · festes Vorstag, Fock am Tauwerkfall', base: 'Grundtrimm (6–8 kn): Mastfall 11,14 m, Oberwanten 16 auf Loos B, Unterwanten so, dass der Mast am Wind etwa 2 cm nach Lee durchhängt.',
       rows: [[0, 6, -2, -1], [6, 8, 0, 0], [8, 10, 2, 1.5, 'Vorstagspanner 6 Umdrehungen lösen'], [10, 11, 5, 3.5, 'Vorstagspanner 6 Umdrehungen gelöst'], [11, 12, 8, 5.5, 'Vorstagspanner 6 Umdrehungen gelöst'], [12, 13, 10, 7.5, 'Vorstagspanner 12 Umdrehungen lösen'], [13, 15, 12, 9, 'Vorstagspanner 12 Umdrehungen gelöst'], [15, 17, 15, 12, 'Vorstagspanner 18 Umdrehungen lösen'], [17, 19, 18, 14, 'Vorstagspanner 18 Umdrehungen gelöst'], [19, 99, 21, 16, 'Vorstagspanner 18 Umdrehungen gelöst']] },
     q: { name: 'Quantum · offene Spanner, Dyform-Wanten', base: 'Grundtrimm (5–6 kn): Mastfall 11,14 m, Oberwanten 15 auf Loos PT-2.',
       rows: [[0, 5, -1, -2], [5, 7, 0, 0], [7, 9, 3, 2], [9, 12, 6, 4], [12, 15, 10, 8], [15, 19, 14, 12], [19, 21, 16, 14], [21, 25, 18, 16], [25, 99, 20, 20]] } };
+  /* offene Wantenspanner: laut North eine halbe Umdrehung, wo der Ronstan-Spanner eine ganze braucht */
+  B.RIG.n1o = { name: 'North · Fock am Drahtfall, offene Wantenspanner (halbe Umdrehungen)', base: B.RIG.n1.base, rows: B.RIG.n1.rows.map(function (r) { return [r[0], r[1], r[2] / 2, r[3] / 2].concat(r[4] ? [r[4]] : []); }) };
   B.rig = function (g, kn) { var T = B.RIG[g] || B.RIG.n1, i = 0; while (i < T.rows.length - 1 && kn >= T.rows[i][1]) i++; return { T: T, i: i, row: T.rows[i], next: T.rows[i + 1] || null, prev: i ? T.rows[i - 1] : null }; };
   function rigTxt(r) { return r[2] === 0 && r[3] === 0 ? 'Grundtrimm' : 'Oberwanten ' + sg(r[2]) + ', Unterwanten ' + sg(r[3]); }
 
