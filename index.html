@@ -2459,29 +2459,64 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
   /* Himmel: Farbverlauf mit Dunst und Sonnenhof, darüber eine Wolkenschicht, die von der Sonnenseite her beleuchtet ist.
      Dieselbe Funktion liefert dem Wasser sein Spiegelbild (bias = Unschärfe für raue See). */
   var SKY = [
-    'uniform vec3 uSun; uniform float uOver, uTime; uniform sampler2D uTex; uniform vec2 uWind;',
+    'uniform vec3 uSun; uniform float uOver, uTime; uniform sampler2D uTex, uSky; uniform vec2 uWind;',
+    // Farbverlauf des Himmels. Steht die Sonne tief, wird der Horizont zur Sonne hin warm und hell, gegenüber blass blau-rosa, der Zenit tiefer blau.
     'vec3 skyBase(vec3 d){',
-    '  float h = clamp(d.y, 0.0, 1.0), s = max(dot(d, uSun), 0.0);',
-    '  vec3 zen = mix(vec3(0.055, 0.19, 0.53), vec3(0.27, 0.31, 0.36), uOver);',
-    '  vec3 hor = mix(vec3(0.47, 0.65, 0.84), vec3(0.55, 0.59, 0.63), uOver);',
-    '  vec3 c = mix(hor, zen, pow(h, 0.48));',
+    '  float h = clamp(d.y, 0.0, 1.0), s = max(dot(d, uSun), 0.0), low = 1.0 - smoothstep(0.16, 0.62, uSun.y);',
+    '  float az = 0.5 + 0.5 * dot(normalize(d.xz + vec2(1e-5)), normalize(uSun.xz)), tw = az * az * az;',
+    '  vec3 zen = mix(mix(vec3(0.055, 0.19, 0.53), vec3(0.026, 0.120, 0.40), low), vec3(0.27, 0.31, 0.36), uOver);',
+    '  vec3 horD = vec3(0.47, 0.65, 0.84), horL = mix(vec3(0.42, 0.56, 0.78), vec3(0.90, 0.68, 0.42), tw);',
+    '  vec3 hor = mix(mix(horD, horL, low), vec3(0.55, 0.59, 0.63), uOver);',
+    '  vec3 c = mix(hor, zen, pow(h, mix(0.48, 0.46 - 0.16 * tw, low)));',
     '  c += vec3(0.30, 0.28, 0.24) * exp(-h * 13.0) * (1.0 - 0.75 * uOver) * (0.30 + 0.70 * s * s);',
-    '  c += vec3(1.0, 0.85, 0.64) * (pow(s, 7.0) * 0.18 + pow(s, 110.0) * 0.65) * (1.0 - 0.8 * uOver);',
+    '  c += mix(vec3(1.0, 0.85, 0.64), vec3(1.0, 0.72, 0.42), low) * (pow(s, mix(7.0, 12.0, low)) * (0.18 + 0.10 * low) + pow(s, 110.0) * mix(0.65, 0.42, low) + pow(s, 2.5) * 0.08 * low * exp(-h * 5.0)) * (1.0 - 0.8 * uOver);',
     '  return c;',
     '}',
-    'float cloudN(vec2 p, float bias){ vec2 dr = uWind * uTime; return texture2D(uTex, p + dr * 0.0030, bias).a * 0.52 + texture2D(uTex, p * 2.7 + 0.37 + dr * 0.0055, bias).a * 0.30 + texture2D(uTex, p * 7.1 + 0.11 + dr * 0.009, bias).a * 0.18; }',
+    // Wolken: fertig beleuchtet aus der Wolkenkarte (Halbkugel, vom Zenit aus flach gedrückt), Farbe mit der Deckung vormultipliziert
     'vec4 cloudLayer(vec3 d, float bias){',
     '  if (d.y <= 0.002) return vec4(0.0);',
-    '  vec2 p = d.xz / (d.y + 0.14) * 0.21; float n = cloudN(p, bias), cov = mix(0.555, 0.30, uOver);',
-    '  float a = smoothstep(cov, cov + mix(0.15, 0.30, uOver), n); if (a <= 0.001) return vec4(0.0);',
-    '  float n2 = cloudN(p + normalize(uSun.xz) * 0.022, bias), lit = clamp(0.5 + (n - n2) * 5.5, 0.0, 1.0), thick = smoothstep(cov, cov + 0.34, n);',
-    '  float s = max(dot(d, uSun), 0.0);',
-    '  vec3 shC = mix(vec3(0.50, 0.57, 0.68), vec3(0.36, 0.39, 0.43), uOver);',
-    '  vec3 col = shC * (1.0 - 0.30 * thick) + vec3(1.30, 1.24, 1.14) * (1.0 - 0.80 * uOver) * (lit * (1.0 - 0.60 * thick) + 0.55 * pow(s, 10.0) * (1.0 - thick));',
-    '  col = mix(col, vec3(0.60, 0.63, 0.67) * (1.12 - 0.62 * thick), uOver * 0.7);',
-    '  return vec4(col, a * 0.96 * smoothstep(0.0, 0.085, d.y));',
+    '  vec2 uv = 0.5 + 0.49 * d.xz / (1.0 + d.y); vec4 c = texture2D(uSky, uv, bias);',
+    '  if (bias < 0.0 && c.a > 0.02 && c.a < 0.98) { float n = texture2D(uTex, uv * 23.0).b * 0.6 + texture2D(uTex, uv * 61.0 + 0.3).b * 0.4, a2 = clamp((c.a - 0.5 + (n - 0.5) * 0.20) * 1.5 + 0.5, 0.0, 1.0); c = vec4(c.rgb * (a2 / c.a), a2); }',
+    '  return vec4(c.rgb * 2.0, c.a) * smoothstep(0.0, 0.035, d.y);',
     '}',
-    'vec3 skyFull(vec3 d, float bias){ vec3 c = skyBase(d); vec4 cl = cloudLayer(d, bias); return mix(c, cl.rgb, cl.a); }'].join('\n');
+    'vec3 skyFull(vec3 d, float bias){ vec3 c = skyBase(d); vec4 cl = cloudLayer(d, bias); return c * (1.0 - cl.a) + cl.rgb; }'].join('\n');
+  /* Wolkenkarte: Haufenwolken als Schicht mit flacher Unterseite und quellender Oberseite. Je Bildpunkt läuft ein Strahl durch die Schicht;
+     an jedem Schritt zählt, wie viel Wolke noch zwischen dort und der Sonne liegt. Daraus kommen helle Sonnenseiten und Ränder, graublaue
+     Schattenseiten und dunklere Unterseiten. Die Karte wird reihum in Kacheln nachgerechnet, weil Wolken langsam ziehen. */
+  var CLOUDFS = [SKY, 'uniform float uCT; varying vec2 vUv;',
+    'float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }',
+    'const float TH = 0.42;',                                                      // Dicke der Schicht in Vielfachen der Höhe ihrer Unterseite
+    'float dens(vec2 xz, float hg, float det){',
+    '  vec2 q = xz * 0.25 + uWind * uCT * 0.0035;',
+    '  float b = texture2D(uTex, q).a * 0.56 + texture2D(uTex, q * 2.3 + 0.37).a * 0.27 + texture2D(uTex, q * 5.3 + 0.11).a * 0.12 + texture2D(uTex, q * 11.9 + 0.71).a * 0.05;',
+    '  float cov = mix(0.575, 0.27, uOver), top = smoothstep(cov, cov + mix(0.20, 0.10, uOver), b);',          // wie hoch die Wolke an dieser Stelle quillt
+    '  float prof = smoothstep(0.0, 0.07, hg) * (1.0 - smoothstep(0.30 + 0.45 * top, 0.42 + 0.60 * top, hg));',
+    '  float d = (b - cov) * prof;',
+    '  if (det > 0.5) d -= (texture2D(uTex, q * 11.0 + hg * vec2(0.31, 0.17)).b * 0.5 + texture2D(uTex, q * 27.0 - hg * vec2(0.23, 0.41)).b * 0.5 - 0.30) * 0.20 * (0.35 + 0.65 * hg);',
+    '  return smoothstep(0.0, mix(0.085, 0.12, uOver), d);',
+    '}',
+    'void main(){',
+    '  vec2 q = (vUv - 0.5) / 0.49; float r2 = dot(q, q); if (r2 > 1.03) { gl_FragColor = vec4(0.0); return; }',
+    '  float dy = max((1.0 - r2) / (1.0 + r2), 0.0); vec3 d = normalize(vec3(q.x * (1.0 + dy), dy, q.y * (1.0 + dy)));',
+    '  float ye = d.y + 0.085, low = 1.0 - smoothstep(0.16, 0.62, uSun.y), cs = dot(d, uSun);',
+    '  vec2 dh = d.xz / ye; vec3 Ls = normalize(uSun); vec2 Lh = Ls.xz;',
+    '  vec3 sunC = mix(vec3(1.0, 0.94, 0.84), vec3(1.0, 0.76, 0.50), low) * (1.0 - 0.82 * uOver) * 1.25;',
+    '  vec3 ambT = mix(mix(vec3(0.46, 0.56, 0.74), vec3(0.34, 0.41, 0.60), low), vec3(0.50, 0.53, 0.57), uOver), ambB = mix(mix(vec3(0.28, 0.33, 0.43), vec3(0.21, 0.24, 0.34), low), vec3(0.28, 0.30, 0.33), uOver);',
+    '  float g1 = 0.72, ph = mix((1.0 - g1 * g1) / pow(1.0 + g1 * g1 - 2.0 * g1 * cs, 1.5) * 0.30, 1.0, 0.62);',        // zur Sonne hin leuchten dünne Ränder auf
+    '  float T = 1.0, jit = hash(gl_FragCoord.xy), stp = TH / max(ye, 0.30); vec3 col = vec3(0.0);',
+    '  for (int i = 0; i < 22; i++) {',
+    '    float hg = (float(i) + jit) / 22.0; vec2 xz = dh * (1.0 + TH * hg); float dn = dens(xz, hg, 1.0); if (dn <= 0.0) continue;',
+    '    float tl = dens(xz + Lh * 0.035, hg + Ls.y * 0.035 / TH, 0.0) * 0.035 + dens(xz + Lh * 0.10, hg + Ls.y * 0.10 / TH, 0.0) * 0.065 + dens(xz + Lh * 0.24, hg + Ls.y * 0.24 / TH, 0.0) * 0.14 + dn * 0.012;',
+    '    float lit = exp(-tl * 11.0) * 0.82 + exp(-tl * 2.2) * 0.18;',
+    '    float a = 1.0 - exp(-dn * stp / 22.0 * mix(24.0, 22.0, uOver));',
+    '    vec3 c = sunC * lit * ph * (0.60 + 0.40 * dn) + mix(ambB, ambT, smoothstep(0.0, 0.75, hg)) * (0.50 + 0.50 * lit);',
+    '    col += T * a * c; T *= 1.0 - a; if (T < 0.015) break;',
+    '  }',
+    '  float al = 1.0 - T;',
+    '  float fa = 1.0 - exp(-pow(0.125 / ye, 2.2)); vec3 hz = skyBase(normalize(vec3(d.x, max(d.y, 0.02), d.z)));',          // ferne Wolken verblassen im Dunst zur Himmelsfarbe
+    '  col = mix(col, hz * al * (1.0 + 0.25 * low), fa * 0.92); al *= 1.0 - 0.35 * fa;',
+    '  gl_FragColor = vec4(col * 0.5 + (hash(gl_FragCoord.yx + 7.3) - 0.5) / 255.0, al);',
+    '}'].join('\n');
 
   /* Rumpfform des verfolgten Boots für den Ausschnitt im Wasser (dieselben Formeln wie in hull.js, Zahlen des jeweiligen Boots) */
   function cutGL(D) {
@@ -2507,13 +2542,20 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
   function Ocean(scene, sea, renderer, opt) {
     opt = opt || {}; this.renderer = renderer || null; this.warmN = opt.warm || 26; this.ftex = foamTexture();
     this.sea = sea; this.tex = noiseTexture(); this.nrm = rippleTexture();
-    var sun = new THREE.Vector3(-0.52, 0.56, -0.64).normalize();
-    this.sun = sun;
+    var sun = new THREE.Vector3(); this.sun = sun; this.setSun(opt.sunAz == null ? 16 : opt.sunAz, opt.sunEl == null ? 19 : opt.sunEl);
     /* ---------- Himmel ---------- */
-    this.skyU = { uSun: { value: sun }, uOver: { value: 0.2 }, uTime: { value: 0 }, uTex: { value: this.tex }, uWind: { value: new THREE.Vector2(0, 1) }, uDisc: { value: 1 } };
+    this.skyU = { uSun: { value: sun }, uOver: { value: 0.2 }, uTime: { value: 0 }, uTex: { value: this.tex }, uSky: { value: null }, uWind: { value: new THREE.Vector2(0, 1) }, uDisc: { value: 1 } };
+    /* Wolkenkarte: zwei Bilder im Wechsel, eines wird gezeigt, das andere reihum kachelweise neu gerechnet */
+    var blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat); blank.needsUpdate = true; this.skyU.uSky.value = blank; this.cA = null;
+    if (renderer) { var CS = opt.skySize || (opt.fine ? 2048 : 1024), co = { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping, depthBuffer: false, stencilBuffer: false, generateMipmaps: true };
+      this.cA = new THREE.WebGLRenderTarget(CS, CS, co); this.cB = new THREE.WebGLRenderTarget(CS, CS, co); this.cA.texture.anisotropy = this.cB.texture.anisotropy = 4; this.cS = CS; this.cN = opt.fine || opt.small ? 8 : 4; this.cK = -1; this.cOver = -1;      // je Bild eine Kachel: auf dem Handy 1/64 der Karte, sonst 1/16
+      this.cU = { uSun: this.skyU.uSun, uOver: { value: 0.2 }, uTime: this.skyU.uTime, uTex: this.skyU.uTex, uSky: { value: blank }, uWind: this.skyU.uWind, uCT: { value: 0 } };
+      this.cScene = new THREE.Scene(); this.cCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      var cq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.cU, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: CLOUDFS }));
+      cq.frustumCulled = false; this.cScene.add(cq); }
     var skyFS = [SKY, 'uniform float uDisc; varying vec3 vD;',
       'void main(){',
-      '  vec3 d = normalize(vD), du = vec3(d.x, max(d.y, 0.0), d.z); vec3 c = skyBase(du); vec4 cl = cloudLayer(du, 0.0); c = mix(c, cl.rgb, cl.a);',
+      '  vec3 d = normalize(vD), du = vec3(d.x, max(d.y, 0.0), d.z); vec3 c = skyBase(du); vec4 cl = cloudLayer(du, -0.5); c = c * (1.0 - cl.a) + cl.rgb;',
       '  if (d.y < 0.0) c = mix(c, vec3(0.05, 0.10, 0.12) * (1.0 - 0.3 * uOver), smoothstep(0.0, -0.04, d.y));',     // unter dem Horizont: See (nur für das Umgebungslicht von Belang)
       '  c += vec3(1.0, 0.93, 0.78) * smoothstep(0.99965, 0.9999, dot(d, uSun)) * 40.0 * uDisc * (1.0 - cl.a) * (1.0 - 0.9 * uOver);',
       '  gl_FragColor = vec4(c, 1.0);',
@@ -2542,7 +2584,7 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     this.bk1 = new Float32Array(NB * 4); this.bk2 = new Float32Array(NB * 4); this.bk3 = new Float32Array(NB * 4);
     var white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true;
     this.U = {
-      uA: { value: this.uA }, uPh: { value: this.uPh }, uSun: { value: sun }, uOver: { value: 0.2 }, uTex: { value: this.tex }, uNrm: { value: this.nrm }, uTime: { value: 0 },
+      uA: { value: this.uA }, uPh: { value: this.uPh }, uSun: { value: sun }, uOver: { value: 0.2 }, uTex: { value: this.tex }, uSky: this.skyU.uSky, uNrm: { value: this.nrm }, uTime: { value: 0 },
       uOrigin: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2(0, 1) }, uFoamT: { value: 0.6 }, uSlope: { value: 0.2 }, uCap: { value: 0.2 },
       uBPos: { value: new THREE.Vector3() }, uBRot: { value: new THREE.Matrix3() }, uBCg: { value: new THREE.Vector2() }, uBVel: { value: new THREE.Vector3(1, 0, 0) }, uSlam: { value: 0 }, uHs: { value: 1 }, uStreak: { value: 0 },
       uBk1: { value: this.bk1 }, uBk2: { value: this.bk2 }, uBk3: { value: this.bk3 },
@@ -2660,14 +2702,15 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
       '  float inR = 1.0 - smoothstep(0.40, 0.465, length(vX) / uFoamL);',
       '  vec4 fm = texture2D(uFoam, vX / uFoamL + uFoamOrg);',
       '  float fFar = (1.0 - smoothstep(uFoamT - 0.13, uFoamT + 0.05, vJ + (fn - 0.5) * 0.40 + (fn2 - 0.5) * 0.20)) * (0.50 + 0.38 * smoothstep(0.30, 0.62, fn3 * 0.6 + fn2 * 0.4)) * smoothstep(0.30, 0.60, texture2D(uTex, wr * 0.027 + 0.4).b * 0.62 + fn * 0.38);',
-      '  float dens = mix(fFar, fm.r, inR), hz = mix(fFar * 0.7, fm.g, inR), act = mix(fFar, fm.b, inR);',
+      '  float dens = mix(fFar, fm.r, inR), hz = mix(fFar * 0.7, fm.g, inR), act = mix(fFar, fm.b, inR), wake = fm.a * inR;',
+      '  hz = max(hz, wake * 0.95); dens = max(dens, smoothstep(0.12, 0.80, wake) * (0.34 + 0.46 * fn2 + 0.22 * fn));',
       '  float stk = texture2D(uTex, vec2(wrp.x * 0.19, wrp.y * 0.021) + 0.11).b * 0.65 + texture2D(uTex, vec2(wrp.x * 0.47, wrp.y * 0.05)).b * 0.35;',
       '  float stkA = smoothstep(0.645, 0.735, texture2D(uTex, vec2((wrp.x + (fn - 0.5) * 2.2) * 0.43, wrp.y * 0.034) + 0.11).b * 0.6 + stk * 0.4) * min(1.0, uStreak * 1.6) * smoothstep(0.40, 0.62, fn2 * 0.5 + fn3 * 0.5);',
       '  dens = max(dens, stkA * 0.42); hz = max(hz, stkA * 0.5);',
       '  float bs = uBVel.x, hsd = 1.0;',
       '  if (abs(hl.x) < 60.0 && abs(hl.z) < 14.0) {',
       '    float side = abs(hl.z) - hb;',
-      '    float bow = (1.0 - smoothstep(0.0, 0.55, side)) * smoothstep(-0.2, 0.05, side) * smoothstep(-3.5, 2.5, hl.x) * (1.0 - smoothstep(4.7, 5.3, hl.x)) * clamp(bs * bs * 0.028 + uSlam * 0.8, 0.0, 0.9) * smoothstep(0.2, 0.6, fn2 + 0.15);',
+      '    float bow = (1.0 - smoothstep(0.0, 0.55, side)) * smoothstep(-0.2, 0.05, side) * smoothstep(-3.5, 2.5, hl.x) * (1.0 - smoothstep(4.7, 5.3, hl.x)) * clamp(bs * bs * 0.046 + uSlam * 0.8, 0.0, 0.9) * smoothstep(0.2, 0.6, fn2 + 0.15);',
       '    dens = max(dens, bow * (0.45 + 0.55 * fn)); hz = max(hz, bow);',
       '    hsd = 1.0 - 0.32 * (1.0 - smoothstep(0.0, 0.9, side)) * smoothstep(-5.2, -4.4, hl.x) * (1.0 - smoothstep(4.4, 5.2, hl.x));',   // dicht am Rumpf fehlt ein Teil des Himmelslichts
       '  }',
@@ -2692,8 +2735,8 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
       '  fc = mix(fc, fc * vec3(0.80, 0.88, 0.92), rw * (1.0 - turb));',
       '  float hzM = hz * (0.28 + 0.22 * q2.b + 0.12 * fn2) * (1.0 - smoothstep(600.0, 1800.0, dist));',
       // Wasserfarbe der Nordsee: dunkles Graugrün, an durchleuchteten Kämmen heller
-      '  vec3 deep = mix(vec3(0.008, 0.030, 0.042), vec3(0.012, 0.028, 0.034), uOver);',
-      '  vec3 scat = mix(vec3(0.034, 0.088, 0.088), vec3(0.036, 0.070, 0.068), uOver);',
+      '  vec3 deep = mix(vec3(0.004, 0.027, 0.052), vec3(0.012, 0.028, 0.034), uOver);',
+      '  vec3 scat = mix(vec3(0.020, 0.086, 0.104), vec3(0.036, 0.070, 0.068), uOver);',
       '  deep = mix(deep, vec3(0.016, 0.026, 0.014), uLake); scat = mix(scat, vec3(0.062, 0.080, 0.042), uLake);',      // Binnensee: trübes, grünbraunes Wasser
       '  float sunL = max(dot(N, uSun), 0.0), dayl = 1.0 - 0.45 * uOver;',
       '  vec3 sh = normalize(vec3(uSun.x, 0.0, uSun.z));',
@@ -2706,13 +2749,13 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
       // Sonnenglitzern: Spiegelung der Sonne an den Facetten, Breite aus der nicht aufgelösten Rauigkeit
       '  vec3 Hh = normalize(uSun + V); float nh = max(dot(N, Hh), 0.001), c2 = nh * nh, m2 = 2.0 * sig2 + 0.0006;',
       '  float Dg = exp((c2 - 1.0) / (c2 * m2)) / (3.1416 * m2 * c2 * c2), fh = 0.02 + 0.98 * pow(1.0 - max(dot(V, Hh), 0.0), 5.0);',
-      '  col += uSunC * min(Dg * fh * 0.785 * uGlit.x / max(nv, uGlit.z), uGlit.y) * shd * step(0.0, dot(N, uSun));',
+      '  col += uSunC * min(Dg * fh * 0.785 * uGlit.x / max(nv, uGlit.z), uGlit.y) * shd * step(0.0, dot(N, uSun)) * mix(1.0, 0.13, 1.0 - smoothstep(0.16, 0.62, uSun.y));',
       '  if (uGust.x > 0.0) col *= 1.0 - 2.2 * uGust.x * smoothstep(-0.1, 0.8, gustP(wp, uGust.y));',
       '  if (uTherm.x > 0.0) { float tc = thermP(wp, uTherm.y, uTherm.z); col *= 1.0 + min(0.55, 1.1 * uTherm.x) * (0.30 * smoothstep(0.0, -0.8, tc) - smoothstep(0.05, 0.8, tc)); }',      // Böenfelder: dunklere, rauere Flecken, die mit dem Wind ziehen
       '  col *= hsd; col = mix(col, fc, fAl);',
       // Dunst zum Horizont
       '  vec3 fog = skyBase(normalize(vec3(-V.x, 0.012, -V.z))); fog = mix(fog, vec3(0.60, 0.63, 0.67), uOver * 0.35);',
-      '  col = mix(col, fog, 1.0 - exp(-pow(dist / mix(2600.0, 1100.0, uOver), 1.6)));',
+      '  col = mix(col, fog, 1.0 - exp(-pow(dist / mix(mix(2600.0, 1700.0, 1.0 - smoothstep(0.16, 0.62, uSun.y)), 1100.0, uOver), 1.6)));',
       '  gl_FragColor = vec4(col, 1.0);',
       '  #include <tonemapping_fragment>', '  #include <encodings_fragment>', '}'].join('\n');
     this.mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: vs, fragmentShader: fs }));
@@ -2744,7 +2787,7 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
         '  float inj = 1.0 - smoothstep(uFoamT - 0.06, uFoamT + 0.02, J + (n1 - 0.5) * 0.24 + (n2 - 0.5) * 0.20 + (n3 - 0.5) * 0.14);',
         '  inj = max(inj, (1.0 - smoothstep(uFoamT - 0.02, uFoamT + 0.20, J)) * smoothstep(0.56, 0.82, n1 * 0.5 + n3 * 0.5) * 0.45 * uCap);',
         '  inj *= smoothstep(0.30, 0.60, texture2D(uTex, wr * 0.027 + 0.4).b * 0.62 + n1 * 0.38);',     // ein Kamm bricht nie auf ganzer Länge: Schaumköpfe statt Bänder
-        '  float act = inj;',
+        '  float act = inj, winj = 0.0;',
         '  for (int i = 0; i < NB; i++) {',
         '    vec4 b2 = uBk2[i]; if (b2.x <= 0.0) continue; vec4 b1 = uBk1[i]; vec2 e = P.xz - b1.xy;',
         '    float xi = dot(e, b1.zw), ze = (-e.x * b1.w + e.y * b1.z) / b2.x, w = 1.0 - ze * ze; if (w <= 0.0) continue;',
@@ -2754,15 +2797,17 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
         // Bugwelle, Slamming und Schraubenwasser bzw. Heckwasser des Boots: bleiben als Kielwasser im Wasser stehen
         '  if (uHull > 0.5) { vec3 hl = uBRot * (P - uBPos); hl.x += uBCg.x; hl.xz /= uHS;',
         '    if (abs(hl.x) < 14.0 && abs(hl.z) < 7.0) { float V = max(uBVel.x, 0.0), hx = clamp(hl.x, -4.97, 4.95), side = abs(hl.z) - deckHalf(hx), aft = -4.6 - hl.x;',
-        '      float bow = (1.0 - smoothstep(0.0, 0.7, side)) * smoothstep(-0.3, 0.05, side) * smoothstep(-3.5, 2.5, hl.x) * (1.0 - smoothstep(4.7, 5.4, hl.x)) * clamp(V * V * 0.028 + uSlam * 0.9, 0.0, 1.0);',
+        '      float bow = (1.0 - smoothstep(0.0, 0.7, side)) * smoothstep(-0.3, 0.05, side) * smoothstep(-3.5, 2.5, hl.x) * (1.0 - smoothstep(4.7, 5.4, hl.x)) * clamp(V * V * 0.046 + uSlam * 0.9, 0.0, 1.0);',
         '      float wk = aft > 0.0 ? (1.0 - smoothstep(0.25, 0.85 + 0.15 * aft, abs(hl.z))) * (1.0 - smoothstep(0.8, 2.6, aft)) * clamp(V * 0.26, 0.0, 0.85) : 0.0;',
+        '      winj = aft > -0.6 ? (1.0 - smoothstep(0.45, 1.25 + 0.10 * max(aft, 0.0), abs(hl.z))) * (1.0 - smoothstep(1.0, 3.2, aft)) * clamp(V * 0.36 - 0.12, 0.0, 1.0) * (0.60 + 0.40 * n2) : 0.0; winj = max(winj, bow * 0.7);',
         '      float sl = uSlam * (1.0 - smoothstep(0.3, 1.8, side)) * smoothstep(0.5, 3.0, hl.x) * (1.0 - smoothstep(5.0, 6.5, hl.x));',
         '      inj = max(inj, max(max(bow, wk), sl) * (0.48 + 0.62 * n2)); } }',
         '  vec4 pv = texture2D(uPrev, vUv);',
         '  float d = max(pv.r * exp(-uDt / (5.0 - 4.0 * min(pv.r, 1.0))) - uDt * 0.012, 0.0), hz = max(pv.g * exp(-uDt / 7.0) - uDt * 0.006, 0.0), ac = max(pv.b * exp(-uDt / 0.45) - uDt * 0.1, 0.0);',
         '  d = max(d, inj); hz = max(hz, min(inj * 1.2, 1.0)); ac = max(ac, act);',
+        '  float wa = max(max(pv.a * exp(-uDt / 24.0) - uDt * 0.004, 0.0), winj);',
         '  float fade = 1.0 - smoothstep(0.475, 0.495, max(abs(xr.x), abs(xr.y)) / uL);',
-        '  gl_FragColor = vec4(vec3(d, hz, ac) * fade + (hash(gl_FragCoord.xy + uSeed) - 0.5) * uDith, 1.0);',
+        '  gl_FragColor = vec4(vec3(d, hz, ac) * fade + (hash(gl_FragCoord.xy + uSeed) - 0.5) * uDith, wa * fade);',
         '}'].join('\n');
       this.fScene = new THREE.Scene(); this.fCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       var fq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.fU, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: ffs }));
@@ -2832,6 +2877,18 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     var sea = this.sea, i, A = this.uA, P = this.uPh, TWO = Math.PI * 2;
     for (i = 0; i < N; i++) { A[i * 4] = sea.kx[i]; A[i * 4 + 1] = sea.kz[i]; A[i * 4 + 2] = sea.a[i]; A[i * 4 + 3] = sea.q[i]; var p = sea.pht[i] + sea.kx[i] * ox + sea.kz[i] * oz; P[i] = p - TWO * Math.floor(p / TWO); }
   };
+  /* Wolkenkarte fortschreiben: je Aufruf eine Kachel; ist das Bild fertig, wird es gezeigt und das nächste begonnen.
+     Nur beim ersten Bild und nach einem neuen Sonnenstand wird die ganze Karte auf einmal gerechnet; neue Bewölkung zieht mit dem nächsten Durchgang ein. */
+  Ocean.prototype.stepSky = function (t) {
+    if (!this.cA) return; var r = this.renderer, keep = r.getRenderTarget(), n = this.cN, S = this.cS, u = this.cU, full = this.cK < 0 || this.skyDirty, x, B = this.cB;
+    if (full || this.cK === 0) { u.uCT.value = t; u.uOver.value = this.over; this.cOver = this.over; this.cK = 0; }
+    if (full) { this.skyDirty = false; B.scissorTest = false; r.setRenderTarget(B); r.render(this.cScene, this.cCam); this.cK = n * n; }
+    else { var w = S / n; B.scissorTest = true; B.scissor.set((this.cK % n) * w, Math.floor(this.cK / n) * w, w, w); r.setRenderTarget(B); r.render(this.cScene, this.cCam); this.cK++; }
+    r.setRenderTarget(keep);
+    if (this.cK >= n * n) { x = this.cA; this.cA = this.cB; this.cB = x; this.skyU.uSky.value = this.cA.texture; this.cK = 0; }
+  };
+  /* Sonnenstand: Richtung, aus der die Sonne kommt (Kompass, 0 = Nord, 90 = Ost) und Höhe über dem Horizont in Grad */
+  Ocean.prototype.setSun = function (az, el) { var a = az * Math.PI / 180, e = el * Math.PI / 180; this.sun.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); this.skyDirty = true; };
   Ocean.prototype.stepFoam = function (dt, hull) {
     if (!this.fA || !(dt > 0)) return;
     var r = this.renderer, u = this.fU, keep = r.getRenderTarget(), t;
@@ -2855,13 +2912,15 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     var over = Math.max(0.12, Math.min(0.95, (windKn - 12) / 30));
     U.uOver.value = over; this.skyU.uOver.value = over; this.over = over;
     // Licht: Sonne durch die Bewölkung gedämpft, Himmelslicht als Grundhelligkeit (gleiche Werte wie für das Boot)
-    var sunI = 2.6 * (1 - 0.74 * over), dayl = 1 - 0.40 * over; this.sunI = sunI;
-    U.uSunC.value.set(sunI, sunI * 0.94, sunI * 0.84); U.uAmb.value.set(0.50 * dayl + 0.12 * over, 0.57 * dayl + 0.10 * over, 0.68 * dayl + 0.06 * over);
-    this.pU.uCol.value.set(0.56 * dayl + 0.42 * sunI, 0.62 * dayl + 0.40 * sunI, 0.70 * dayl + 0.37 * sunI);
+    var sunI = 2.6 * (1 - 0.74 * over), dayl = 1 - 0.40 * over;
+    var sy = this.sun.y, lw = 1 - Math.max(0, Math.min(1, (sy - 0.16) / 0.46)); lw = lw * lw * (3 - 2 * lw); lw *= 1 - over; this.low = lw;         // tief stehende Sonne: wärmeres, etwas schwächeres Licht, kühleres Himmelslicht
+    var sg = 0.94 - 0.22 * lw, sb = 0.84 - 0.50 * lw; this.sunCol = [1, sg, sb]; sunI *= 1 - 0.32 * lw; this.sunI = sunI;
+    U.uSunC.value.set(sunI, sunI * sg, sunI * sb); U.uAmb.value.set((0.50 - 0.05 * lw) * dayl + 0.12 * over, (0.57 - 0.03 * lw) * dayl + 0.10 * over, (0.68 + 0.02 * lw) * dayl + 0.06 * over);
+    this.pU.uCol.value.set(0.56 * dayl + 0.42 * sunI, 0.62 * dayl + 0.40 * sunI * sg / 0.94, 0.70 * dayl + 0.37 * sunI * sb / 0.84);
     U.uSlope.value = Math.sqrt(0.003 + 0.00512 * Math.min(u10, 22)) * 0.92;       // Streuung der Wellenneigung nach Cox und Munk
     U.uStreak.value = Math.max(0, Math.min(0.55, (windKn - 26) / 30));
     U.uTime.value = t; U.uOrigin.value.set(ox % 10000, oz % 10000); U.uHs.value = inf.hs;
-    U.uWind.value.set(sea.tx, sea.tz); this.skyU.uTime.value = t; this.skyU.uWind.value.set(sea.tx, sea.tz);
+    U.uWind.value.set(sea.tx, sea.tz); this.skyU.uTime.value = t; this.skyU.uWind.value.set(sea.tx, sea.tz); this.stepSky(t);
     var BR = sea.breakers, b1 = this.bk1, b2 = this.bk2, b3 = this.bk3;
     for (i = 0; i < NB; i++) {
       var b = BR ? BR.b[i] : null;
@@ -3393,7 +3452,7 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
     function sailMat(map) {
       var m = new THREE.MeshStandardMaterial({ map: map, roughness: 0.82, side: DS });
       m.onBeforeCompile = function (s) {            // Tuch lässt Licht durch: die sonnenabgewandte Seite leuchtet
-        s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[ 0 ].color * max(dot(-geometry.normal, directionalLights[ 0 ].direction), 0.0) * 0.34;\n#endif');
+        s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.93, 0.80) * directionalLights[ 0 ].color * max(dot(-geometry.normal, directionalLights[ 0 ].direction), 0.0) * 0.52;\n#endif');
       };
       return m;
     }
@@ -4015,7 +4074,7 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(idx);
       for (v = 0, k = 0; v <= nv; v++) for (u = 0; u <= nu; u++) { g.attributes.uv.array[k++] = u / nu; g.attributes.uv.array[k++] = v / nv; } return g; }
     function sailMat(cv) { var m = new THREE.MeshStandardMaterial({ map: tex(cv, AN), roughness: 0.85, side: THREE.DoubleSide });
-      m.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[ 0 ].color * max(dot(-geometry.normal, directionalLights[ 0 ].direction), 0.0) * 0.32;\n#endif'); }; return m; }
+      m.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.93, 0.80) * directionalLights[ 0 ].color * max(dot(-geometry.normal, directionalLights[ 0 ].direction), 0.0) * 0.52;\n#endif'); }; return m; }
     var mc = canvas(256, 512), mq = mc.getContext('2d'); mq.fillStyle = '#f2f0e8'; mq.fillRect(0, 0, 256, 512); mq.strokeStyle = 'rgba(120,120,112,0.28)'; mq.lineWidth = 1.2; for (i = 1; i < 13; i++) { mq.beginPath(); mq.moveTo(0, 512 * i / 13); mq.lineTo(256, 512 * i / 13 + 6); mq.stroke(); }
     mq.strokeStyle = 'rgba(96,98,102,0.5)'; mq.lineWidth = 4; [0.21, 0.41, 0.61, 0.81].forEach(function (v) { mq.beginPath(); mq.moveTo(0, 512 * (1 - v)); mq.lineTo(256, 512 * (1 - v) + 5); mq.stroke(); });
     var jc = canvas(256, 512), jq = jc.getContext('2d'); jq.fillStyle = '#f2f0e8'; jq.fillRect(0, 0, 256, 512); jq.strokeStyle = 'rgba(120,120,112,0.28)'; jq.lineWidth = 1.2; for (i = 1; i < 12; i++) { jq.beginPath(); jq.moveTo(0, 512 * i / 12); jq.lineTo(256, 512 * i / 12 + 14); jq.stroke(); }
@@ -4267,7 +4326,7 @@ var MAVERICK = { id: 'maverick', name: 'Maverick', type: 'Melges 24 · 7,32 m', 
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(idx);
       for (v = 0, k = 0; v <= nv; v++) for (u = 0; u <= nu; u++) { g.attributes.uv.array[k++] = u / nu; g.attributes.uv.array[k++] = v / nv; } return g; }
     function sailMat(cv) { var m = new THREE.MeshStandardMaterial({ map: tex(cv, AN), roughness: 0.85, side: THREE.DoubleSide });
-      m.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[ 0 ].color * max(dot(-geometry.normal, directionalLights[ 0 ].direction), 0.0) * 0.32;\n#endif'); }; return m; }
+      m.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.93, 0.80) * directionalLights[ 0 ].color * max(dot(-geometry.normal, directionalLights[ 0 ].direction), 0.0) * 0.52;\n#endif'); }; return m; }
     var mc = canvas(256, 512), mq = mc.getContext('2d'); mq.fillStyle = '#f2f0e8'; mq.fillRect(0, 0, 256, 512); mq.strokeStyle = 'rgba(120,120,112,0.28)'; mq.lineWidth = 1.2; for (i = 1; i < 13; i++) { mq.beginPath(); mq.moveTo(0, 512 * i / 13); mq.lineTo(256, 512 * i / 13 + 6); mq.stroke(); }
     mq.strokeStyle = 'rgba(96,98,102,0.5)'; mq.lineWidth = 4; [0.21, 0.41, 0.61, 0.81].forEach(function (v) { mq.beginPath(); mq.moveTo(0, 512 * (1 - v)); mq.lineTo(256, 512 * (1 - v) + 5); mq.stroke(); });
     var jc = canvas(256, 512), jq = jc.getContext('2d'); jq.fillStyle = '#f2f0e8'; jq.fillRect(0, 0, 256, 512); jq.strokeStyle = 'rgba(120,120,112,0.28)'; jq.lineWidth = 1.2; for (i = 1; i < 12; i++) { jq.beginPath(); jq.moveTo(0, 512 * i / 12); jq.lineTo(256, 512 * i / 12 + 14); jq.stroke(); }
@@ -5210,7 +5269,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   renderer.toneMapping = post ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.8;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.12, 9000);
-  var ocean = new JS.Ocean(scene, sea, renderer, { fine: ultra, foamSize: window.FOAMSIZE || (ultra ? 2048 : small ? 512 : 1024), warm: window.FOAMWARM, foamL: ultra ? 440 : small ? 230 : 320, hull: HH.id }), model = buildModel(HH); scene.add(model.group);
+  var ocean = new JS.Ocean(scene, sea, renderer, { fine: ultra, foamSize: window.FOAMSIZE || (ultra ? 2048 : small ? 512 : 1024), warm: window.FOAMWARM, foamL: ultra ? 440 : small ? 230 : 320, hull: HH.id, small: small, sunAz: S.rev === 'zm' ? 280 : 16, sunEl: 19 }), model = buildModel(HH); scene.add(model.group);
   if (LK) { LK.build(scene); ocean.U.uLake.value = 1; }
   if (HH.id === 'maverick') ocean.U.uSailC.value.set(0.07, 0.07, 0.08);        // schwarze Segel spiegeln sich dunkel
   if (boat2) { model2 = buildModel(boat2.H); scene.add(model2.group); cmpS.lee = boat.side || 1; boat2.course = S.course; boat2.reset(S.course, 4); tether(0, true); }
@@ -5293,6 +5352,10 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
         if (ev.bow > 12 && s.x > 2.6 && bowN < 2) {                    // Bugwelle: bei Fahrt gegen die See fliegt sie als Gischt nach Lee und achtern
           bowN++; m = 2 + Math.sqrt(ev.bow) * 0.45; n = Math.min(260, (ev.bow - 12) * 10) * dt * 0.5;
           for (k = 0; k < 2; k++) { wy = k ? s.wy2 : s.wy1; wz = k ? s.wz2 : s.wz1; sd = wz >= 0 ? 1 : -1; dirW(0.35, 0.7, 0.6 * sd, m); puff(s.x, wy + 0.05, wz, ox, oz, 0.4, n * 1.4, 0.65, 0.16, 1.4); }
+        }
+        else if (o.stw > 4.2 && s.x > 2.6 && bowN < 1) {               // ruhige Fahrt: die Bugwelle wirft beiderseits einen feinen Schleier auf
+          bowN++; n = Math.min(1, (o.stw - 4.2) / 3) * Math.min(1, sea.info.hs / 0.6) * 30 * dt; m = 1.0 + 0.22 * o.stw;
+          for (k = 0; k < 2; k++) { wy = k ? s.wy2 : s.wy1; wz = k ? s.wz2 : s.wz1; sd = wz >= 0 ? 1 : -1; dirW(0.25, 0.55, 0.75 * sd, m); puff(s.x, wy + 0.04, wz, ox, oz, 0.3, n, 0, 0.055, 1.0); }
         }
       }
       if (spJ[j] > 250) {                                              // Walze eines Brechers trifft die Bordwand: Wasser steigt daran hoch und fliegt über das Deck
@@ -5801,7 +5864,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     ocean.sky.position.copy(camera.position);
     if (window.GLIT) ocean.U.uGlit.value.fromArray(window.GLIT); else if (S.view === 'board') ocean.U.uGlit.value.set(0.30, 5.5, 0.30); else ocean.U.uGlit.value.set(0.8, 20, 0.12);   // von Bord aus (flacher Blick) blendet die Sonnenbahn sonst alles weg
     ocean.update(boat.t, ox, oz, boat, S.wind);
-    var over = ocean.over; sunL.intensity = ocean.sunI; updateEnv(now);
+    var over = ocean.over; sunL.intensity = ocean.sunI; if (ocean.sunCol) sunL.color.setRGB(1, ocean.sunCol[1], ocean.sunCol[2]); updateEnv(now);
     sunL.target.position.set(0, boat.pos[1] + 5.5, 0); sunL.position.copy(ocean.sun).multiplyScalar(75).add(sunL.target.position);
     if (sunL.shadow.map && sunL.castShadow) { ocean.U.uShMap.value = sunL.shadow.map.texture; ocean.U.uShOn.value = 1; }
     var expo = 0.78 * (1 + 0.40 * over);                                  // die Kamera belichtet bei trübem Wetter reichlicher
