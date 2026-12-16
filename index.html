@@ -247,11 +247,12 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 /* ---------- Regattaplotter: eigene Betriebsart über der 3D-Ansicht, für Sonne und nasse Finger: dunkel, große Ziffern, große Tasten ---------- */
 #plot { position: fixed; inset: 0; z-index: 30; background: #0b161d; color: #f2f6f8; font-family: var(--body); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 #plC { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.pltopw { position: absolute; left: 0; right: 0; top: 0; padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) 0 max(6px, env(safe-area-inset-left, 0px)); display: grid; gap: 6px; pointer-events: none; }
+#plot::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--pl-st, 0px); background: #000; z-index: 2; }      /* Streifen hinter der Statusleiste des Geräts */
+.pltopw { position: absolute; left: 0; right: 0; top: 0; padding: calc(var(--pl-st, 0px) + 6px) max(6px, env(safe-area-inset-right, 0px)) 0 max(6px, env(safe-area-inset-left, 0px)); display: grid; gap: 6px; pointer-events: none; }
 .pltop { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 5px; }
 .pltile { background: rgba(8, 18, 26, 0.86); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 9px; padding: 4px 8px 5px; min-width: 0; display: grid; }
 .pltile span { font-family: var(--display); font-weight: 600; font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; color: #a9bcc6; }
-.pltile b { font-family: var(--display); font-weight: 600; font-size: 26px; overflow: hidden; line-height: 1.02; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pltile b { font-family: var(--display); font-weight: 600; font-size: 26px; overflow: hidden; display: block; line-height: 1.02; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pltile small { font-size: 11.5px; line-height: 1.2; color: #c9d6dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pltile.ok { border-color: #4fd37f; } .pltile.ok small { color: #8fe6ae; }
 .pltile.warn { border-color: #ffb347; background: rgba(60, 34, 4, 0.9); } .pltile.warn small { color: #ffd596; }
@@ -272,6 +273,30 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 .plf input { width: 15ch; max-width: 100%; min-height: 44px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 9px; padding: 6px 10px; color: #fff; font: inherit; font-size: 16px; }
 .plpan input[type=range] { flex: 1 1 180px; min-width: 120px; min-height: 44px; accent-color: var(--amber); }
 @media (orientation: landscape) and (min-width: 700px) { .plpan { justify-self: end; width: min(100%, 430px); max-height: calc(100vh - 150px); border-left: 1px solid rgba(255, 255, 255, 0.16); border-top-left-radius: 10px; } }
+.pltop.pre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pltile.wide { grid-column: 1 / -1; text-align: center; } .pltile.wide b { font-size: 64px; color: var(--amber); }
+.pllock { padding: 6px max(6px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); background: #08121a; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.pllock button { width: 100%; min-height: 46px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.22); color: #c9d6dc; font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: 0.03em; background: linear-gradient(90deg, var(--amber), var(--amber)) no-repeat left / 0% 100%; -webkit-touch-callout: none; touch-action: none; }
+.pllock button.hold { background-size: 100% 100%; color: #fff; transition: background-size 1.9s linear; }
+/* helle Anzeige für die Sonne: schwarze Ziffern auf Weiß, Meldungen als ganze Farbfläche */
+#plot.day .pltile { background: #fdfdfb; border-color: #fdfdfb; color: #0a0f12; } #plot.day .pltile span { color: #3a474e; } #plot.day .pltile small { color: #1c272d; }
+#plot.day .pltile.ok { background: #35d07f; border-color: #35d07f; } #plot.day .pltile.warn { background: #ffb020; border-color: #ffb020; } #plot.day .pltile.ok small, #plot.day .pltile.warn small { color: #0a0f12; }
+#plot.day .pltile.wide b { color: #0a0f12; }
+/* Tablett am Niedergang: Ziffern, die man vom Steuer aus liest. Hochkant sechs Felder oben, quer eine Spalte links und die Karte rechts. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .pltop { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .pltopw { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  .pltile { padding: 8px 14px 10px; border-radius: 14px; border-width: 2px; }
+  .pltile span { font-size: 22px; } .pltile small { font-size: 23px; font-weight: 500; }
+  .pltile b { font-size: min(14.5vw, 11.5vh); line-height: 0.98; } .pltop.pre { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pltile.wide b { font-size: min(30vw, 19vh); line-height: 0.9; }
+  .plnav button, .pllock button { min-height: 56px; font-size: 20px; } .plb { min-height: 50px; font-size: 18px; } .plpan p { font-size: 16px; } .plpan p.pls { font-size: 14.5px; }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: landscape) {
+  .pltopw { right: auto; width: 43%; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); padding-right: 0; grid-template-rows: minmax(0, 1fr); }
+  .pltop { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); min-height: 0; } .pltop.pre { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pltile { align-content: center; min-height: 0; overflow: hidden; }
+  .pltile b { font-size: min(10.5vw, 16.5vh); } .pltile.wide b { font-size: min(21vw, 21vh); }
+  .plpan { width: min(100%, 520px); }
+}
 .plnav { display: flex; gap: 5px; padding: 6px max(6px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); background: #08121a; border-top: 1px solid rgba(255, 255, 255, 0.16); }
 .plnav button { flex: 1 1 0; min-width: 0; min-height: 46px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.22); background: transparent; color: #f2f6f8; font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: 0.02em; padding: 0 2px; cursor: pointer; }
 .plnav button.on { background: var(--amber); border-color: var(--amber); color: #1a1205; }
@@ -384,12 +409,13 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 </div>
 <div id="plot" hidden>
   <canvas id="plC" aria-label="Karte des Zwischenahner Meeres mit Standort, Tonnen, Startlinie, Laylines und Windbild"></canvas>
-  <div class="pltopw"><div class="pltop" id="plTop" aria-live="off"></div><div class="plclock" id="plClock" hidden></div></div>
-  <div class="plbot">
+  <div class="pltopw"><div class="pltop" id="plTop" aria-live="off"></div></div>
+  <div class="plbot" id="plBot">
     <div class="plpan" id="plPan" hidden></div>
     <nav class="plnav" id="plNav" aria-label="Regattaplotter">
       <button type="button" data-tab="start">Start</button><button type="button" data-tab="tonne">Tonnen</button><button type="button" data-tab="wind">Wind</button><button type="button" data-tab="lage">Lage</button><button type="button" data-tab="quelle">Quelle</button><button type="button" class="x" data-a="close" aria-label="Plotter schließen, zurück zum Simulator">&#x2715;</button>
     </nav>
+    <div class="pllock" id="plLock" hidden><button type="button" id="plUnlock">Bedienung gesperrt · zum Entsperren 2 Sekunden halten</button></div>
   </div>
 </div>
 <div class="modal" id="brief" hidden>
@@ -5387,10 +5413,10 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   var C = null, app = null, cv, cx, W = 0, H = 0, DPR = 1, tab = '', dirty = true, lastDraw = 0;
-  var ST = { luv: null, P: null, T: null, seq: '', wdir: null, kn: null, th: null, ov: 1, north: 1, zoom: 1, cal: null, aft: 1, beep: 1, ts: null };      // bleibt im Gerät gespeichert
+  var ST = { luv: null, P: null, T: null, seq: '', wdir: null, kn: null, th: null, ov: 1, north: 1, zoom: 4, cal: null, aft: 1, beep: 1, ts: null, alock: 1, day: 1, pad: 0, v: 2 };      // bleibt im Gerät gespeichert
   var src = { kind: '', watch: null, acc: 0, age: 0, err: '', K: null, rec: null, i: 0, sp: 4, play: false, tl: 0 }, tStart = null, beepT = -1, actx = null;
-  var sen = { on: false, d: null, heel: null, trim: null, raw: null }, wl = null, gz = { key: '', g: null };
-  function load() { try { var o = JSON.parse(localStorage.getItem('segel-plotter') || '{}'), k; for (k in o) if (k in ST) ST[k] = o[k]; } catch (e) {} tStart = ST.ts && ST.ts > Date.now() / 1000 - 3 * 3600 ? ST.ts : null; }
+  var sen = { on: false, d: null, heel: null, trim: null, raw: null }, wl = null, gz = { key: '', g: null }, locked = false, autoFor = null, holdT = 0;
+  function load() { try { var o = JSON.parse(localStorage.getItem('segel-plotter') || '{}'), k; for (k in o) if (k in ST) ST[k] = o[k]; if (!o.v) ST.zoom = 4; ST.v = 2; } catch (e) {} tStart = ST.ts && ST.ts > Date.now() / 1000 - 3 * 3600 ? ST.ts : null; }
   function store() { try { localStorage.setItem('segel-plotter', JSON.stringify(ST)); } catch (e) {} }
 
   /* ---------- Bahn und Marken ---------- */
@@ -5460,17 +5486,29 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
   /* ---------- Karte ---------- */
   var V = { ce: -40, cn: 440, sc: 0.2, rot: 0 };
   function view() {
-    var z = ST.zoom, e0 = -1640, e1 = 1560, n0 = -1250, n1 = 2140, pts = null, pad = 150, pan = $('plPan'), side = !pan.hidden && pan.offsetWidth < cv.clientWidth * 0.75;
-    var y0 = ($('plTop').offsetHeight + 10) * DPR, y1 = H - ($('plNav').offsetHeight + (pan.hidden || side ? 0 : pan.offsetHeight) + 10) * DPR, x0 = 8 * DPR, x1 = W - (side ? pan.offsetWidth + 8 : 8) * DPR; if (y1 - y0 < 60 * DPR) { y0 = 0; y1 = H; }
+    var z = ST.zoom, e0 = -1640, e1 = 1560, n0 = -1250, n1 = 2140, pts = null, pad = 150, pan = $('plPan'), side = !pan.hidden && pan.offsetWidth < cv.clientWidth * 0.75, hr = $('plTop').getBoundingClientRect(), col = hr.width < cv.clientWidth * 0.7;
+    var bot = $('plBot').offsetHeight - (pan.hidden || !side ? 0 : pan.offsetHeight);      // Fußleiste, dazu das Bedienfeld, wenn es über die ganze Breite geht
+    var y0 = (col ? topPad() + 4 : hr.bottom + 10) * DPR, y1 = H - (bot + 10) * DPR, x0 = (col ? hr.right + 10 : 8) * DPR, x1 = W - (side ? pan.offsetWidth + 8 : 8) * DPR; if (y1 - y0 < 60 * DPR) { y0 = 0; y1 = H; } if (x1 - x0 < 120 * DPR) x1 = W - 8 * DPR;
     V.tb = y0; V.x1 = x1; V.ox = (x0 + x1) / 2 - W / 2; V.oy = (y0 + y1) / 2 - H / 2; var aw = x1 - x0, ah = y1 - y0;
     V.rot = ST.north ? 0 : (C ? Math.round(C.wmean / 5) * 5 : 0);
     if (z === 1 && C) { pts = C.route.concat([lineP(), lineT()]); if (C.pos) pts.push({ e: C.pos[0], n: C.pos[1] }); }
-    if (z >= 2 && C && C.pos) { var r = z === 2 ? 420 : 170; V.ce = C.pos[0]; V.cn = C.pos[1]; V.sc = Math.min(aw, ah) / (2 * r); return; }
+    if (z === 4 && C && C.pos) {                                                          // automatisch: vor dem Start Boot und Linie, im Rennen Boot, Zieltonne und der Punkt der nächsten Wende
+      var me = { e: C.pos[0], n: C.pos[1] }, tg = C.target0(), t0 = start0(); pts = [me]; pad = 90;
+      if (t0 != null && now() < t0) { pts.push(lineP(), lineT()); pad = 110; }
+      else if (tg) { pts.push(tg); var ly = C.lay(tg); if (ly && ly.k !== 'r' && ly.a > 0 && ly.a < 2500) pts.push({ e: me.e + Math.sin(ly.mine * D2R) * ly.a, n: me.n + Math.cos(ly.mine * D2R) * ly.a }); }
+      if (pts.length < 2) pts.push({ e: me.e + 200, n: me.n + 200 }, { e: me.e - 200, n: me.n - 200 }); }
+    if ((z === 2 || z === 3) && C && C.pos) { var r = z === 2 ? 420 : 170; V.ce = C.pos[0]; V.cn = C.pos[1]; V.sc = Math.min(aw, ah) / (2 * r); return; }
     var cr = Math.cos(V.rot * D2R), sr = Math.sin(V.rot * D2R), a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;      // Ausdehnung in Bildrichtung (gedreht)
     if (!pts || pts.length < 2) pts = [{ e: e0, n: n0 }, { e: e1, n: n0 }, { e: e0, n: n1 }, { e: e1, n: n1 }], pad = 0;
     pts.forEach(function (p) { var a = p.e * cr - p.n * sr, b = p.e * sr + p.n * cr; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }); a0 -= pad; a1 += pad; b0 -= pad; b1 += pad;
-    var am = (a0 + a1) / 2, bm = (b0 + b1) / 2; V.ce = am * cr + bm * sr; V.cn = -am * sr + bm * cr; V.sc = Math.min(aw / (a1 - a0), ah / (b1 - b0));
+    var am = (a0 + a1) / 2, bm = (b0 + b1) / 2, sc = Math.min(aw / Math.max(a1 - a0, 320), ah / Math.max(b1 - b0, 320)); if (z === 4) sc = Math.pow(1.12, Math.floor(Math.log(sc) / Math.log(1.12)));      // Maßstab in Stufen, damit das Bild nicht ständig atmet
+    V.ce = am * cr + bm * sr; V.cn = -am * sr + bm * cr; V.sc = sc;
   }
+  /* Rand oben: Statusleiste des iPads (Uhrzeit, Datum, Akku). Die Web-App läuft darunter durch, also Platz lassen. Meldet das Gerät nichts, gilt als Web-App auf dem iPad ein fester Wert; dazu ein Zuschlag von Hand. */
+  var tp = -1;
+  function topPad() { if (tp >= 0) return tp + (ST.pad | 0); var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)'; document.body.appendChild(d); tp = parseFloat(getComputedStyle(d).paddingTop) || 0; document.body.removeChild(d);
+    if (!tp && window.navigator.standalone === true) tp = 24; return tp + (ST.pad | 0); }
+  function layout() { $('plot').style.setProperty('--pl-st', topPad() + 'px'); $('plot').classList.toggle('day', !!ST.day); $('plot').classList.toggle('locked', locked); $('plLock').hidden = !locked; $('plNav').hidden = locked; }
   function X(e, n) { var dx = e - V.ce, dy = n - V.cn, r = V.rot * D2R; return W / 2 + (V.ox || 0) + (dx * Math.cos(r) - dy * Math.sin(r)) * V.sc; }
   function Y(e, n) { var dx = e - V.ce, dy = n - V.cn, r = V.rot * D2R; return H / 2 + (V.oy || 0) - (dx * Math.sin(r) + dy * Math.cos(r)) * V.sc; }
   function ray(e, n, deg, len) { var a = deg * D2R; cx.moveTo(X(e, n), Y(e, n)); cx.lineTo(X(e + Math.sin(a) * len, n + Math.cos(a) * len), Y(e + Math.sin(a) * len, n + Math.cos(a) * len)); }
@@ -5485,7 +5523,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     for (i = 0; i < F.f.length; i++) { var v = 1 - F.f[i], a; if (v > 0) { a = Math.min(0.8, v * 2.6); d[i * 4] = 2; d[i * 4 + 1] = 8; d[i * 4 + 2] = 14; } else { a = Math.min(0.45, -v * 3.4); d[i * 4] = 140; d[i * 4 + 1] = 215; d[i * 4 + 2] = 255; } d[i * 4 + 3] = Math.round(a * 255); }
     q.putImageData(im, 0, 0); fim.c = c; fim.key = key; return c; }
   function draw() {
-    if (!cx) return; view(); var SH = L.shore(), i, k = Math.max(1, Math.min(W, H) / 420), wd = C.wmean, lw = 1.5 * DPR;
+    if (!cx) return; view(); var SH = L.shore(), i, k = Math.max(1, Math.min(W, H) / 420), wd = C.wmean, lw = 1.5 * DPR, us = Math.min(cv.clientWidth, cv.clientHeight) >= 600 ? 1.7 : 1, D1 = DPR; DPR = D1 * us;      // us: Zeichen, Linien und Schrift auf dem Tablett größer (vom Steuer aus lesbar)
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#20301f'; cx.fillRect(0, 0, W, H);
     cx.beginPath(); for (i = 0; i < SH.length; i++) cx[i ? 'lineTo' : 'moveTo'](X(SH[i][0], SH[i][1]), Y(SH[i][0], SH[i][1])); cx.closePath(); cx.fillStyle = '#0e3a4e'; cx.fill();
     if (ST.ov) {                                                                           // Windbild: Abdeckung dunkel, mehr Wind hell, böige Zonen gepunktet, Pfeile für die Richtung am Ort
@@ -5523,32 +5561,54 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
       if (C.sog > 1.2) { cx.strokeStyle = 'rgba(255,255,255,0.9)'; cx.lineWidth = 1.5 * DPR; cx.beginPath(); ray(C.pos[0], C.pos[1], C.cog, Math.max(40, v * 60)); cx.stroke();
         if (ly && ly.k !== 'r' && ly.oth != null) { cx.strokeStyle = 'rgba(255,255,255,0.45)'; cx.setLineDash([5 * DPR, 5 * DPR]); cx.beginPath(); ray(C.pos[0], C.pos[1], ly.oth, Math.max(40, v * 60)); cx.stroke(); cx.setLineDash([]); } }
       var hd = (C.cog - V.rot) * D2R; cx.save(); cx.translate(bx, by); cx.rotate(hd); cx.fillStyle = '#f3b34c'; cx.strokeStyle = '#10202a'; cx.lineWidth = 1.5 * DPR; cx.beginPath(); cx.moveTo(0, -12 * DPR); cx.lineTo(6 * DPR, 9 * DPR); cx.lineTo(-6 * DPR, 9 * DPR); cx.closePath(); cx.fill(); cx.stroke(); cx.restore(); }
+    DPR = D1;
     /* Windpfeil oben rechts: Richtung, aus der der Wind kommt; darunter der Verlauf der letzten 15 Minuten gegen den Mittelwind */
     var ax = V.x1 - 38 * DPR, ay = V.tb + 40 * DPR, ar = 26 * DPR, wa = (C.wdir + 180 - V.rot) * D2R; cx.fillStyle = 'rgba(8,18,26,0.78)'; cx.beginPath(); cx.arc(ax, ay, ar + 8 * DPR, 0, 6.3); cx.fill();
     cx.save(); cx.translate(ax, ay); cx.rotate(wa); cx.fillStyle = '#63d2ff'; cx.beginPath(); cx.moveTo(0, -ar); cx.lineTo(9 * DPR, -ar + 16 * DPR); cx.lineTo(3 * DPR, -ar + 13 * DPR); cx.lineTo(3 * DPR, ar); cx.lineTo(-3 * DPR, ar); cx.lineTo(-3 * DPR, -ar + 13 * DPR); cx.lineTo(-9 * DPR, -ar + 16 * DPR); cx.closePath(); cx.fill(); cx.restore();
-    cx.fillStyle = '#dfe9ee'; cx.font = '600 ' + Math.round(11 * DPR) + 'px "Barlow Condensed", Arial, sans-serif'; cx.fillText(ST.north ? 'N oben' : 'Wind oben', ax, ay + ar + 18 * DPR);
+    cx.fillStyle = '#dfe9ee'; cx.font = '600 ' + Math.round(11 * DPR) + 'px "Barlow Condensed", Arial, sans-serif'; var big = us > 1 ? 1.5 : 1; cx.font = '600 ' + Math.round(15 * big * DPR) + 'px "Barlow Condensed", Arial, sans-serif'; cx.fillStyle = '#fff'; cx.strokeStyle = 'rgba(8,18,26,0.85)'; cx.lineWidth = 4 * DPR; cx.lineJoin = 'round'; var wl2 = d3(C.wdir) + ' · ' + Math.round(C.kn) + ' kn'; cx.textAlign = 'right'; cx.strokeText(wl2, ax + ar + 8 * DPR, ay + ar + (14 + 9 * big) * DPR); cx.fillText(wl2, ax + ar + 8 * DPR, ay + ar + (14 + 9 * big) * DPR);
+    cx.font = '600 ' + Math.round(11 * big * DPR) + 'px "Barlow Condensed", Arial, sans-serif'; cx.fillStyle = '#dfe9ee'; var wl3 = ST.north ? 'N oben' : 'Wind oben'; cx.strokeText(wl3, ax + ar + 8 * DPR, ay + ar + (16 + 23 * big) * DPR); cx.fillText(wl3, ax + ar + 8 * DPR, ay + ar + (16 + 23 * big) * DPR); cx.textAlign = 'center';
   }
 
   /* ---------- Anzeigen ---------- */
   function tile(l, v, s, c) { return '<div class="pltile' + (c ? ' ' + c : '') + '"><span>' + l + '</span><b>' + v + '</b><small>' + (s || '&nbsp;') + '</small></div>'; }
+  /* Anzeigen: sechs Felder, groß genug für den Blick vom Steuer. Vor dem Start die Uhr und die Linie, danach Fahrt, VMG, Dreher, Layline, Lage und Trimm.
+     Alles schaltet von selbst um (Zieltonne, Kreuz oder Vorwind, Ausschnitt): nach dem Start muss niemand das Gerät anfassen. */
   function hud() {
-    var ts = C.target(), pc = ts > 0.5 && C.mode !== '–' ? Math.round(100 * C.sog / ts) : 0, sh = C.shift, sd = C.side > 0 ? 1 : -1, tg = C.target0(), ly = tg ? C.lay(tg) : null, h = '';
-    h += tile('Fahrt', f1(C.sog) + ' kn', pc ? pc + ' % der Polare' : '');
-    h += tile('Kurs', d3(C.cog), C.mode === 'u' ? 'Kreuz · Wind ' + (sd > 0 ? 'Stb' : 'Bb') : C.mode === 'd' ? 'Vorwind · Wind ' + (sd > 0 ? 'Stb' : 'Bb') : C.mode === 'r' ? 'Halbwind' : 'kaum Fahrt');
-    h += tile('Wind', d3(C.wdir), Math.round(C.kn) + ' kn · ' + (C.wsrc === 'man' ? 'gemessen' : C.wsrc === 'bug' ? 'aus Kurs' : 'Vorgabe'));
-    /* Dreher gegen den Mittelwind: rechts = Wind dreht im Uhrzeigersinn. Am Wind raumt ein Rechtsdreher bei Wind von Steuerbord und schralt bei Wind von Backbord. */
-    var lift = C.mode === 'u' ? (sh * sd > 0) : null, big = Math.abs(sh) >= 4;
-    h += tile('Dreher', big ? Math.abs(Math.round(sh)) + '° ' + (sh > 0 ? 're' : 'li') : 'keiner', big && lift != null ? (lift ? 'Raumer · weiter' : 'Schraler · wenden?') : big ? (sh > 0 ? 'rechts' : 'links') + ' · Mittel ' + d3(C.wmean) : 'Mittel ' + d3(C.wmean), big && lift != null ? (lift ? 'ok' : 'warn') : '');
-    if (ly) h += tile(tg.fin ? 'Ziel' : 'Tonne ' + tg.id, Math.round(ly.dist) + ' m', ly.k === 'r' ? 'Anlieger' + (ly.eta ? ' · ' + mmss(ly.eta) : ' ' + d3(ly.brg)) : ly.over ? 'über der Layline' : ly.tLay > 0 ? 'Layline in ' + mmss(ly.tLay) : 'Layline ' + Math.round(ly.a || 0) + ' m', ly.over ? 'warn' : '');
-    if (sen.heel != null) { var so = soll(fmode(), C.kn), lee = -sen.heel * sd, okh = lee >= so.h[0] && lee <= so.h[1], okt = sen.trim >= so.t[0] && sen.trim <= so.t[1];
-      h += tile('Lage', Math.round(Math.abs(sen.heel)) + '° ' + (sen.heel > 0 ? 'Stb' : 'Bb'), (okh ? '' : lee > so.h[1] ? 'zu viel · ' : lee < -2 ? 'nach Luv · ' : 'zu wenig · ') + 'Soll ' + so.h[0] + '–' + so.h[1] + '°', okh && okt ? 'ok' : 'warn'); }
-    $('plTop').innerHTML = h;
-    /* Starttimer */
-    var t0 = start0(), el = $('plClock'); if (t0 == null) { el.hidden = true; return; } var dt = t0 - now(), ln = C.line(lineP(), lineT()); el.hidden = false;
-    if (dt > 0) { var s = '<b>' + mmss(dt) + '</b>'; if (ln.d != null) { s += '<span>' + (ln.d >= 0 ? Math.round(ln.d) + ' m vor der Linie' : Math.round(-ln.d) + ' m ÜBER der Linie') + '</span>'; if (ln.tt > 0) { var df = dt - ln.tt; s += '<span class="' + (df < -1 ? 'warn' : 'ok') + '">auf diesem Kurs ' + (df >= 0 ? Math.round(df) + ' s Luft' : Math.round(-df) + ' s zu früh') + '</span>'; } } el.innerHTML = s; el.className = 'plclock' + (ln.d != null && ln.d < 0 ? ' over' : '');
-      if (src.kind !== 'rep') { var sec = Math.ceil(dt); if (sec !== beepT) { beepT = sec; if (sec % 60 === 0 || sec === 30 || sec === 20 || sec <= 10) beep(sec <= 5 ? 1320 : 880, sec % 60 === 0 ? 450 : 120); } } }
-    else { if (beepT !== 0 && src.kind !== 'rep' && dt > -2) { beepT = 0; beep(1760, 900); } el.innerHTML = '<b class="run">' + mmss(-dt) + '</b><span>im Rennen</span>'; el.className = 'plclock'; }
+    var ts = C.target(), pc = ts > 0.5 && C.mode !== '–' ? Math.round(100 * C.sog / ts) : 0, sh = C.shift, sd = C.side > 0 ? 1 : -1, tg = C.target0(), ly = tg ? C.lay(tg) : null, h = '', t0 = start0(), dt = t0 == null ? -1 : t0 - now(), md = fmode();
+    var wind = tile('Wind', d3(C.wdir), Math.round(C.kn) + ' kn · ' + (C.wsrc === 'man' ? 'gemessen' : C.wsrc === 'bug' ? 'aus Kurs' : 'Vorgabe')), fahrt = tile('Fahrt kn', f1(C.sog), pc ? pc + ' % der Polare' : '');
+    if (dt > 0) {                                                                         // ---- vor dem Start ----
+      var ln = C.line(lineP(), lineT()), over = ln.d != null && ln.d < 0, burn = ln.tt > 0 ? dt - ln.tt : null;
+      h += tile('Start in', mmss(dt), '', 'wide' + (over ? ' warn' : ''));
+      h += tile('Linie m', ln.d == null ? '–' : Math.round(Math.abs(ln.d)), ln.d == null ? 'kein Standort' : over ? 'ÜBER der Linie' : 'vor der Linie', over ? 'warn' : '');
+      h += tile('Luft s', burn == null ? '–' : (burn >= 0 ? '+' : '−') + Math.round(Math.abs(burn)), burn == null ? 'kein Kurs' : burn >= 0 ? 'übrig' : 'zu früh', burn != null && burn < -1 ? 'warn' : burn != null ? 'ok' : '');
+      h += tile('Bevorzugt', Math.abs(ln.adv) < 2 ? 'gleich' : ln.adv > 0 ? 'Tonne' : 'Prahm', Math.abs(ln.adv) < 2 ? 'beide Enden' : Math.round(Math.abs(ln.adv)) + ' m in Luv');
+      h += tile('Fahrt kn', f1(C.sog), ST.P || ST.T ? '' : 'Linie nicht gepeilt');
+      if (src.kind !== 'rep') { var sec = Math.ceil(dt); if (sec !== beepT) { beepT = sec; if (sec % 60 === 0 || sec === 30 || sec === 20 || sec <= 10) beep(sec <= 5 ? 1320 : 880, sec % 60 === 0 ? 450 : 120); } }
+    } else {                                                                              // ---- im Rennen (oder ohne Timer) ----
+      if (t0 != null && beepT !== 0 && src.kind !== 'rep' && dt > -2) { beepT = 0; beep(1760, 900); }
+      if (t0 != null && src.kind === 'gps' && autoFor !== t0) { autoFor = t0; if (tab) { tab = ''; panel(); } if (ST.alock) lock(true); }      // Startschuss: Bedienfeld zu, Bedienung sperren
+      h += fahrt;
+      /* VMG: Fahrt in Richtung der Zieltonne. Dazu die Fahrt auf der Windachse (hoch am Wind nach Luv, vorm Wind nach Lee) gegen den Bestwert der Polare. */
+      var A = L.angles('maverick', C.kn), vw = md === 'd' ? -C.vmg : C.vmg, vs = md === 'd' ? A.dnV * Math.cos((180 - A.dnC) * D2R) : A.upV * Math.cos(A.upC * D2R), vm = ly && C.sog > 0.5 ? C.sog * Math.cos(ad(C.cog, ly.brg) * D2R) : null;
+      if (vm != null) h += tile(tg.fin ? 'VMG Ziel kn' : 'VMG Tonne kn', (vm < 0 ? '−' : '') + f1(Math.abs(vm)), md === 'u' || md === 'd' ? (md === 'd' ? 'Lee ' : 'Luv ') + f1(Math.max(0, vw)) + ' · Soll ' + f1(vs) : 'Anlieger');
+      else h += tile('Kurs', d3(C.cog), C.mode === '–' ? 'kaum Fahrt' : '');
+      /* Dreher gegen den Mittelwind: rechts = Wind dreht im Uhrzeigersinn. Raumt der Wind, fährt man am Wind weiter und halst vorm Wind; schralt er, ist es umgekehrt. */
+      var lift = md === 'u' || md === 'd' ? (sh * sd > 0) : null, big = Math.abs(sh) >= 4, good = lift == null ? null : md === 'u' ? lift : !lift;
+      h += tile('Dreher', big ? Math.abs(Math.round(sh)) + '° ' + (sh > 0 ? 're' : 'li') : '0°', big && lift != null ? (lift ? 'Raumer · ' : 'Schraler · ') + (good ? 'weiter' : md === 'u' ? 'wenden?' : 'halsen?') : big ? (sh > 0 ? 'rechts' : 'links') + ' · Mittel ' + d3(C.wmean) : 'Mittelwind ' + d3(C.wmean), big && good != null ? (good ? 'ok' : 'warn') : '');
+      if (ly) { var nm = tg.fin ? 'Ziel' : 'Tonne ' + tg.id, dm = Math.round(ly.dist) + ' m';
+        if (ly.k === 'r') h += tile(nm + ' min', ly.eta ? mmss(ly.eta) : '–', 'Anlieger · ' + dm);
+        else h += tile('Layline min', ly.over ? 'drüber' : ly.tLay > 0 ? mmss(ly.tLay) : '–', nm + ' · ' + dm, ly.over ? 'warn' : ''); }
+      else h += tile('Tonne', '–', 'keine Bahn');
+      if (sen.heel != null) { var so = soll(md, C.kn), lee = -sen.heel * sd, okh = lee >= so.h[0] && lee <= so.h[1], okt = sen.trim >= so.t[0] && sen.trim <= so.t[1], g1 = function (x) { return x % 1 ? f1(x) : String(x); }, tsoll = so.t[0] >= 0 ? g1(so.t[0]) + '–' + g1(so.t[1]) + '° tiefer' : so.t[1] <= 0 ? g1(-so.t[1]) + '–' + g1(-so.t[0]) + '° höher' : 'eben';
+        h += tile('Lage' + (Math.abs(sen.heel) < 0.5 ? '' : sen.heel > 0 ? ' nach Stb' : ' nach Bb'), Math.round(Math.abs(sen.heel)) + '°', (okh ? 'gut · ' : lee > so.h[1] ? 'zu viel · ' : lee < -2 ? 'nach Luv · ' : 'zu wenig · ') + 'Soll ' + so.h[0] + '–' + so.h[1] + '°', okh ? '' : 'warn');
+        h += tile(Math.abs(sen.trim) < 0.25 ? 'Trimm' : sen.trim > 0 ? 'Bug tiefer' : 'Bug höher', Math.abs(sen.trim) < 0.25 ? 'eben' : f1(Math.abs(sen.trim)) + '°', okt ? 'Soll ' + tsoll : sen.trim > so.t[1] ? 'Gewicht nach achtern' : 'Gewicht nach vorn', okt ? '' : 'warn'); }
+      else h += wind + tile(md === 'd' ? 'Halsenwinkel' : 'Wendewinkel', Math.round(md === 'd' ? C.gybeA : C.tackA) + '°', (md === 'd' ? C.gybeN : C.tackN) ? 'aus den letzten Manövern' : 'nach Polare');
+    }
+    var top = $('plTop'); top.classList.toggle('pre', dt > 0); top.innerHTML = h; var bs = top.getElementsByTagName('b'), i;      // zu breite Werte verkleinern, statt sie abzuschneiden
+    for (i = 0; i < bs.length; i++) { var b = bs[i]; if (b.scrollWidth > b.clientWidth + 1) b.style.fontSize = Math.floor(parseFloat(getComputedStyle(b).fontSize) * b.clientWidth / b.scrollWidth) + 'px'; }
+    if (locked) $('plUnlock').firstChild.nodeValue = 'Bedienung gesperrt' + (t0 != null && dt <= 0 ? ' · Rennzeit ' + mmss(-dt) : '') + ' · zum Entsperren 2 Sekunden halten';
   }
+  function lock(on) { locked = !!on; if (locked && tab) { tab = ''; } layout(); panel(); dirty = true; }
   function gauge(c, w, h) {
     var q = c.getContext('2d'), so = soll(fmode(), C.kn), sd = C.side > 0 ? 1 : -1, cxm = w * 0.25, cym = h * 0.60, r = w * 0.19, a, F = '"Barlow Condensed", Arial, sans-serif', fs = Math.round(h * 0.078), fb = Math.round(h * 0.15); q.clearRect(0, 0, w, h); q.textAlign = 'center'; q.textBaseline = 'alphabetic';
     /* Lage: Bogen von 30° Bb bis 30° Stb, grün der Sollbereich auf der Leeseite */
@@ -5587,7 +5647,8 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
       h += '<div class="plrow">' + (src.kind === 'rep' ? '<p>In der Wiedergabe gilt die Startzeit der Wettfahrt.</p>' : btn('t5', '5 min') + btn('t4', '4 min') + btn('t1', '1 min') + btn('tsync', 'auf volle Minute') + btn('tm', '−1') + btn('tp', '+1') + btn('toff', 'Timer aus')) + '</div>';
       h += '<div class="plrow">' + btn('setP', 'Prahm hier setzen', 'go') + btn('setT', 'Starttonne hier setzen', 'go') + btn('lineOff', 'Linie zurücksetzen') + '</div>';
       h += '<p><b>Linie:</b> ' + Math.round(ln.len) + ' m lang' + (ST.P || ST.T ? '' : ' (angenommen: am Prahm, quer zum Wind, bis sie gepeilt ist)') + '. ' + (Math.abs(ln.adv) < 2 ? 'Beide Enden liegen gleich hoch am Wind.' : '<b>' + (ln.adv > 0 ? 'Tonnenende' : 'Prahmende') + ' bevorzugt:</b> liegt ' + Math.round(Math.abs(ln.adv)) + ' m weiter in Luv (' + Math.round(Math.abs(ln.ang)) + '°).') + '</p>';
-      h += '<p class="pls">Setzen: mit dem Bug dicht an Prahm oder Tonne fahren und tippen. Es zählt der Ort des Handys. Signaltöne: jede volle Minute, 30, 20 und die letzten 10 Sekunden ' + btn('beep', ST.beep ? 'Ton an' : 'Ton aus') + '</p>'; }
+      h += '<p class="pls">Setzen: mit dem Bug dicht an Prahm oder Tonne fahren und tippen. Es zählt der Ort des Handys. Signaltöne: jede volle Minute, 30, 20 und die letzten 10 Sekunden ' + btn('beep', ST.beep ? 'Ton an' : 'Ton aus') + '</p>';
+      h += '<div class="plrow">' + btn('lock', 'Bedienung jetzt sperren') + btn('alock', ST.alock ? 'Sperre beim Start: an' : 'Sperre beim Start: aus', ST.alock ? 'on' : '') + '</div><p class="pls">Mit dem Startschuss schließt sich dieses Feld, und die Bedienung wird gesperrt, damit Spritzwasser nichts verstellt. Zieltonne, Kreuz oder Vorwind, Laylines und Kartenausschnitt schalten danach von selbst. Entsperren: die Leiste unten zwei Sekunden halten.</p>'; }
     if (tab === 'tonne') {
       h += '<div class="plrow">' + btn('setL', 'Luvtonne hier setzen', 'go') + (ST.luv ? btn('delL', 'gesetzte Luvtonne löschen') : '') + '</div>';
       h += '<div class="plrow"><label class="plf">Bahn <input id="plSeq" type="text" inputmode="text" autocomplete="off" value="' + esc(src.kind === 'rep' ? src.rec.o.seq : (ST.seq || defSeq())) + '"' + (src.kind === 'rep' ? ' disabled' : '') + '></label>' + (src.kind === 'rep' ? '' : btn('seq', 'übernehmen') + btn('seqDef', 'aus dem Simulator')) + '</div>';
@@ -5610,13 +5671,13 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
       if (src.kind !== 'gps') h += '<p class="pls">GPS und Lagesensor brauchen die Web-App auf dem Handy (im Browser geöffnet oder zum Startbildschirm hinzugefügt) und die Freigabe für Standort und Bewegung. Der Bildschirm bleibt an, solange der Plotter offen ist.</p>';
       h += '<p><b>Gespeicherte Wettfahrten abspielen:</b></p><div class="plrow">' + T.SAVED.map(function (r, k) { var p = r.d.split('-'); return btn('rep' + k, p[2] + '.' + p[1] + '.', src.kind === 'rep' && src.rec === r ? 'on' : ''); }).join('') + '</div>';
       if (src.kind === 'rep') h += '<div class="plrow">' + btn('play', src.play ? 'Pause' : 'Weiter', 'go') + btn('sp1', '1×', src.sp === 1 ? 'on' : '') + btn('sp4', '4×', src.sp === 4 ? 'on' : '') + btn('sp16', '16×', src.sp === 16 ? 'on' : '') + btn('sp60', '60×', src.sp === 60 ? 'on' : '') + '<input id="plScr" type="range" min="0" max="' + (src.K.n - 1) + '" value="' + src.i + '" aria-label="Zeitpunkt der Wiedergabe"></div><p class="pls">Windrichtung als Vorgabe: ' + d3(src.w0.d) + (src.w0.wx ? ' vom Wetterdienst' : ' aus der Nachanalyse') + ', Stärke ' + Math.round(src.w0.k) + ' kn aus der Nachanalyse. Die Wiedergabe speist den Plotter genau wie das GPS, eine Sekunde je Ortung.</p>';
-      h += '<div class="plrow">' + btn('north', ST.north ? 'Karte: Norden oben' : 'Karte: Wind oben') + btn('zoom', 'Ausschnitt: ' + ['ganzer See', 'Bahn', 'Boot 400 m', 'Boot 170 m'][ST.zoom]) + '</div>'; }
+      h += '<div class="plrow">' + btn('north', ST.north ? 'Karte: Norden oben' : 'Karte: Wind oben') + btn('zoom', 'Ausschnitt: ' + ['ganzer See', 'Bahn', 'Boot 400 m', 'Boot 170 m', 'automatisch'][ST.zoom]) + btn('day', ST.day ? 'Anzeige: hell (Sonne)' : 'Anzeige: dunkel') + btn('pad', 'Rand oben: ' + (ST.pad | 0) + ' px') + '</div><p class="pls">Rand oben: schiebt die Anzeigen tiefer, falls die Statusleiste des iPads (Uhrzeit, Datum) sie verdeckt.</p>'; }
     el.innerHTML = h; if (tab === 'lage') gauge($('plGau'), 640, 250); if (tab === 'wind') hist($('plHist'), 600, 80);
   }
   function here() { return C.pos ? [Math.round(C.pos[0] * 10) / 10, Math.round(C.pos[1] * 10) / 10] : null; }
   function act(a) {
     var p = here(), t = Date.now() / 1000, m;
-    if (a === 't5' || a === 't4' || a === 't1') { tStart = t + (+a.slice(1)) * 60; beepT = -1; beep(880, 200); }
+    if (a === 't5' || a === 't4' || a === 't1') { tStart = t + (+a.slice(1)) * 60; beepT = -1; autoFor = null; C.ri = 0; beep(880, 200); }
     else if (a === 'tsync' && tStart) { var r = tStart - t; tStart = t + Math.max(60, Math.round(r / 60) * 60); }
     else if (a === 'tm' && tStart) tStart -= 60; else if (a === 'tp' && tStart) tStart += 60; else if (a === 'toff') tStart = null;
     else if (a === 'setP' && p) ST.P = p; else if (a === 'setT' && p) ST.T = p; else if (a === 'lineOff') { ST.P = ST.T = null; }
@@ -5630,15 +5691,15 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     else if (a === 'sen') senOn(); else if (a === 'cal') { if (!sen.on && !sen.asked) senOn(); if (sen.d) { ST.cal = [sen.d[0], sen.d[1], sen.d[2]]; senCalc(); } } else if (a === 'aft') { ST.aft = ST.aft ? 0 : 1; senCalc(); }
     else if (a === 'gps') { if (src.kind === 'gps') stopSrc(); else gpsOn(); } else if (/^rep\d+$/.test(a)) repOn(+a.slice(3));
     else if (a === 'play') { src.play = !src.play; if (src.play && src.i >= src.K.n - 1) repSeek(Math.max(0, src.rec.o.start - 150)); } else if (/^sp\d+$/.test(a)) src.sp = +a.slice(2);
-    else if (a === 'north') ST.north = ST.north ? 0 : 1; else if (a === 'zoom') ST.zoom = (ST.zoom + 1) % 4;
-    if (src.kind !== 'rep') C.tStart = tStart; ST.ts = tStart; store(); setRoute(); panel(); dirty = true;
+    else if (a === 'north') ST.north = ST.north ? 0 : 1; else if (a === 'zoom') ST.zoom = (ST.zoom + 1) % 5; else if (a === 'day') ST.day = ST.day ? 0 : 1; else if (a === 'pad') ST.pad = ((ST.pad | 0) + 12) % 60; else if (a === 'alock') ST.alock = ST.alock ? 0 : 1; else if (a === 'lock') { store(); lock(true); return; }
+    if (src.kind !== 'rep') C.tStart = tStart; ST.ts = tStart; store(); setRoute(); layout(); panel(); dirty = true;
   }
 
   function size() { DPR = Math.min(2, window.devicePixelRatio || 1); W = Math.round(cv.clientWidth * DPR); H = Math.round(cv.clientHeight * DPR); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } dirty = true; }
   function loop(t) { if (!P.on) return; requestAnimationFrame(loop); repStep(t); var ts = start0(); if (ts != null && ts - now() > -3 && t - lastDraw > 240) dirty = true; if (!dirty && t - lastDraw < 1000) return; if (t - lastDraw < 180) return; lastDraw = t; dirty = false; draw(); hud();
     if (tab === 'lage' && $('plGau')) gauge($('plGau'), 640, 250); if (tab === 'wind' && $('plHist')) hist($('plHist'), 600, 80); if (tab === 'quelle' && src.kind === 'rep' && $('plScr') && document.activeElement !== $('plScr')) $('plScr').value = src.i; }
 
-  P.open = function () { if (P.on || !$('plot')) return; P.on = true; $('plot').hidden = false; if (!C) { load(); newCore(); } size(); panel(); wake(); if (!src.kind && !tab) { tab = 'quelle'; panel(); } requestAnimationFrame(loop); };
+  P.open = function () { if (P.on || !$('plot')) return; P.on = true; $('plot').hidden = false; if (!C) { load(); newCore(); } layout(); size(); panel(); wake(); if (!src.kind && !tab) { tab = 'quelle'; panel(); } requestAnimationFrame(loop); };
   P.close = function () { P.on = false; $('plot').hidden = true; if (wl) { try { wl.release(); } catch (e) {} wl = null; } };
   P.init = function (a) {
     app = a; cv = $('plC'); if (!cv) return; cx = cv.getContext('2d'); window.addEventListener('resize', function () { if (P.on) size(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
@@ -5646,12 +5707,15 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     $('plPan').addEventListener('click', function (e) { var b = e.target.closest('button[data-a]'); if (b) act(b.dataset.a); });
     $('plPan').addEventListener('input', function (e) { if (e.target.id === 'plScr') repSeek(+e.target.value); });
     $('plPan').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter' && e.target.id === 'plSeq') act('seq'); });
-    cv.addEventListener('click', function (e) { if (!C) return; var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * DPR, y = (e.clientY - r.top) * DPR, best = null, bd = 30 * DPR;
+    cv.addEventListener('click', function (e) { if (!C || locked) return; var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * DPR, y = (e.clientY - r.top) * DPR, best = null, bd = 30 * DPR;
       marksAll().concat(C.route.filter(function (m) { return m.fin; })).forEach(function (m) { var d = Math.hypot(X(m.e, m.n) - x, Y(m.e, m.n) - y); if (d < bd) { bd = d; best = m; } }); if (!best) return;
       var i = C.route.indexOf(best, C.ri); if (i < 0) i = C.route.indexOf(best); if (i < 0) { C.route.splice(C.ri, 0, best); i = C.ri; } C.ri = i; C.rMin = 1e9; panel(); dirty = true; });
+    var ub = $('plUnlock'), rel = function () { clearTimeout(holdT); ub.classList.remove('hold'); };
+    ub.addEventListener('pointerdown', function () { rel(); ub.classList.add('hold'); holdT = setTimeout(function () { rel(); lock(false); }, 1900); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { ub.addEventListener(k, rel); });
+    ub.addEventListener('click', function (e) { if (e.detail === 0) lock(false); }); ub.addEventListener('contextmenu', function (e) { e.preventDefault(); });      // Tastatur entsperrt sofort
     if (/plotter/i.test(location.hash)) setTimeout(P.open, 300);
   };
-  P.state = function () { return { core: C, src: src, sen: sen, st: ST }; };
+  P.state = function () { return { core: C, src: src, sen: sen, st: ST, locked: locked }; };
   JS.Plot = P;
 })();
 
