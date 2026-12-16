@@ -264,6 +264,7 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
 .plbot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; }
 .plpan { background: rgba(8, 18, 26, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.16); padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); max-height: 46vh; overflow-y: auto; display: grid; gap: 8px; -webkit-user-select: text; user-select: text; }
 .plpan p { margin: 0; font-size: 14px; line-height: 1.4; color: #e4ecf0; max-width: 78ch; } .plpan p.pls { font-size: 13px; color: #b5c5cd; }
+.plx { position: sticky; top: 0; z-index: 1; justify-self: end; margin-bottom: -4px; min-height: 40px; padding: 6px 14px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.4); background: #1b2a33; color: #fff; font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: 0.03em; cursor: pointer; }
 .plrow { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 .plb { min-height: 44px; padding: 8px 13px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.07); color: #f2f6f8; font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: 0.03em; cursor: pointer; }
 .plb.go { background: var(--amber); border-color: var(--amber); color: #1a1205; } .plb.on { background: #dfe9ee; border-color: #dfe9ee; color: #10202a; }
@@ -5538,7 +5539,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
           cx.moveTo(xa, ya); cx.lineTo(xb, yb); cx.lineTo(xb - gx - gy * 0.6, yb - gy + gx * 0.6); cx.moveTo(xb, yb); cx.lineTo(xb - gx + gy * 0.6, yb - gy - gx * 0.6); } cx.stroke(); }
       cx.restore(); }
     cx.beginPath(); for (i = 0; i < SH.length; i++) cx[i ? 'lineTo' : 'moveTo'](X(SH[i][0], SH[i][1]), Y(SH[i][0], SH[i][1])); cx.closePath(); cx.strokeStyle = 'rgba(200,220,210,0.6)'; cx.lineWidth = lw; cx.stroke();
-    var U = L.ufer(); for (i = 0; i < U.n; i++) { var hh = U.sA[i]; if (hh < 3) continue; cx.fillStyle = 'rgba(' + (hh > 14 ? '70,190,90' : '110,160,100') + ',' + Math.min(0.9, 0.25 + hh / 26).toFixed(2) + ')'; cx.beginPath(); cx.arc(X(U.pos[i][0], U.pos[i][1]), Y(U.pos[i][0], U.pos[i][1]), Math.max(1.5, (1.2 + hh / 9) * k * DPR * 0.8), 0, 6.3); cx.fill(); }
+    var U = L.ufer(); for (i = 0; i < U.n; i++) { var hh = U.sA[i]; if (hh < 3) continue; cx.fillStyle = 'rgba(' + (hh > 14 ? '70,190,90' : '110,160,100') + ',' + Math.min(0.9, 0.25 + hh / 26).toFixed(2) + ')'; cx.beginPath(); cx.arc(X(U.pos[i][0], U.pos[i][1]), Y(U.pos[i][0], U.pos[i][1]), Math.max(1.5, (1.2 + hh / 9) * Math.min(k, 1.6) * D1 * 0.8), 0, 6.3); cx.fill(); }
     /* Bahn, Startlinie */
     var rt = C.route, p0 = lineP(), t0 = lineT(), tg = C.target0();
     cx.strokeStyle = 'rgba(243,179,76,0.5)'; cx.lineWidth = 1.5 * DPR; cx.setLineDash([6 * DPR, 6 * DPR]); cx.beginPath(); cx.moveTo(X(C.from.e, C.from.n), Y(C.from.e, C.from.n)); rt.forEach(function (m) { cx.lineTo(X(m.e, m.n), Y(m.e, m.n)); }); cx.stroke(); cx.setLineDash([]);
@@ -5672,11 +5673,12 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
       h += '<p><b>Gespeicherte Wettfahrten abspielen:</b></p><div class="plrow">' + T.SAVED.map(function (r, k) { var p = r.d.split('-'); return btn('rep' + k, p[2] + '.' + p[1] + '.', src.kind === 'rep' && src.rec === r ? 'on' : ''); }).join('') + '</div>';
       if (src.kind === 'rep') h += '<div class="plrow">' + btn('play', src.play ? 'Pause' : 'Weiter', 'go') + btn('sp1', '1×', src.sp === 1 ? 'on' : '') + btn('sp4', '4×', src.sp === 4 ? 'on' : '') + btn('sp16', '16×', src.sp === 16 ? 'on' : '') + btn('sp60', '60×', src.sp === 60 ? 'on' : '') + '<input id="plScr" type="range" min="0" max="' + (src.K.n - 1) + '" value="' + src.i + '" aria-label="Zeitpunkt der Wiedergabe"></div><p class="pls">Windrichtung als Vorgabe: ' + d3(src.w0.d) + (src.w0.wx ? ' vom Wetterdienst' : ' aus der Nachanalyse') + ', Stärke ' + Math.round(src.w0.k) + ' kn aus der Nachanalyse. Die Wiedergabe speist den Plotter genau wie das GPS, eine Sekunde je Ortung.</p>';
       h += '<div class="plrow">' + btn('north', ST.north ? 'Karte: Norden oben' : 'Karte: Wind oben') + btn('zoom', 'Ausschnitt: ' + ['ganzer See', 'Bahn', 'Boot 400 m', 'Boot 170 m', 'automatisch'][ST.zoom]) + btn('day', ST.day ? 'Anzeige: hell (Sonne)' : 'Anzeige: dunkel') + btn('pad', 'Rand oben: ' + (ST.pad | 0) + ' px') + '</div><p class="pls">Rand oben: schiebt die Anzeigen tiefer, falls die Statusleiste des iPads (Uhrzeit, Datum) sie verdeckt.</p>'; }
-    el.innerHTML = h; if (tab === 'lage') gauge($('plGau'), 640, 250); if (tab === 'wind') hist($('plHist'), 600, 80);
+    el.innerHTML = '<button type="button" class="plx" data-a="closep" aria-label="Bedienfeld schließen">Schließen ✕</button>' + h; if (tab === 'lage') gauge($('plGau'), 640, 250); if (tab === 'wind') hist($('plHist'), 600, 80);
   }
   function here() { return C.pos ? [Math.round(C.pos[0] * 10) / 10, Math.round(C.pos[1] * 10) / 10] : null; }
   function act(a) {
     var p = here(), t = Date.now() / 1000, m;
+    if (a === 'closep') { tab = ''; panel(); dirty = true; return; }
     if (a === 't5' || a === 't4' || a === 't1') { tStart = t + (+a.slice(1)) * 60; beepT = -1; autoFor = null; C.ri = 0; beep(880, 200); }
     else if (a === 'tsync' && tStart) { var r = tStart - t; tStart = t + Math.max(60, Math.round(r / 60) * 60); }
     else if (a === 'tm' && tStart) tStart -= 60; else if (a === 'tp' && tStart) tStart += 60; else if (a === 'toff') tStart = null;
@@ -5708,7 +5710,7 @@ JS.Track.SAVED = [{"t0":1776873450,"e":-306,"n":139,"b":"AAA4Cfo4C/o6Cvo5C/s5Cvs
     $('plPan').addEventListener('input', function (e) { if (e.target.id === 'plScr') repSeek(+e.target.value); });
     $('plPan').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter' && e.target.id === 'plSeq') act('seq'); });
     cv.addEventListener('click', function (e) { if (!C || locked) return; var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * DPR, y = (e.clientY - r.top) * DPR, best = null, bd = 30 * DPR;
-      marksAll().concat(C.route.filter(function (m) { return m.fin; })).forEach(function (m) { var d = Math.hypot(X(m.e, m.n) - x, Y(m.e, m.n) - y); if (d < bd) { bd = d; best = m; } }); if (!best) return;
+      marksAll().concat(C.route.filter(function (m) { return m.fin; })).forEach(function (m) { var d = Math.hypot(X(m.e, m.n) - x, Y(m.e, m.n) - y); if (d < bd) { bd = d; best = m; } }); if (!best) { if (tab) { tab = ''; panel(); dirty = true; } return; }      // Tipp auf die freie Karte schließt das Bedienfeld
       var i = C.route.indexOf(best, C.ri); if (i < 0) i = C.route.indexOf(best); if (i < 0) { C.route.splice(C.ri, 0, best); i = C.ri; } C.ri = i; C.rMin = 1e9; panel(); dirty = true; });
     var ub = $('plUnlock'), rel = function () { clearTimeout(holdT); ub.classList.remove('hold'); };
     ub.addEventListener('pointerdown', function () { rel(); ub.classList.add('hold'); holdT = setTimeout(function () { rel(); lock(false); }, 1900); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { ub.addEventListener(k, rel); });
