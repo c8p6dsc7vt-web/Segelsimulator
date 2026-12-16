@@ -232,6 +232,10 @@ kbd { display: inline-block; min-width: 1.5em; text-align: center; font-family: 
   #map { width: 150px; height: 190px; }
 }
 @media (min-width: 1280px) { .cockpit { flex-direction: row; justify-content: space-between; } .deck, .xport { align-self: flex-end; } }
+@media (min-width: 900px) and (max-width: 1279px) {      /* iPad quer: Karte unten neben die Leiste statt darüber, sonst steht sie mitten im Bild */
+  .cockpit { flex-direction: row; justify-content: space-between; align-items: flex-end; } .deck, .xport { align-self: flex-end; flex: 0 1 520px; min-width: 0; width: auto; }
+  body.lake #map { flex: none; width: clamp(140px, calc(100vw - 960px), 236px); height: auto; aspect-ratio: 236 / 252; }
+}
 @media (max-width: 480px) { .wide { display: none; } .gauge .lab { letter-spacing: 0.04em; font-size: 11px; } .brand { font-size: 17px; } .brand small { display: none; } .gauge .val { font-size: 26px; } .hud .seg button { padding: 6px 8px; font-size: 14px; } .gauge { padding: 5px 7px 6px; } .gauges.g2 .val { font-size: 21px; } #rudTxt { display: none; } #windex { width: 76px; height: 76px; } .sub { display: none; } .deck { padding: 7px; gap: 6px 8px; } .sbtn button { font-size: 13px; letter-spacing: 0; padding: 7px 0; overflow: hidden; } }
 @media (max-height: 520px) and (min-width: 560px) {      /* iPhone quer: nur die wichtigste Anzeigenzeile, Ablaufleiste und Karte nebeneinander */
   .gauges.g2, #status { display: none; } .brand small { display: none; } .cmp { padding: 4px 9px; } .gauge { padding: 4px 8px 5px; } .gauge .val { font-size: 24px; } .gauge .unit, .gauge .incl { display: none; }
